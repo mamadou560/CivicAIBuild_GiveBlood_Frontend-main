@@ -1,0 +1,21 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: giveblood
+      MYSQL_USER: giveblood
+      MYSQL_PASSWORD: giveblood
+    ports:
+      - "3306:3306"
+    volumes:
+      - giveblood_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ugiveblood", "-pgiveblood"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  giveblood_mysql_data:

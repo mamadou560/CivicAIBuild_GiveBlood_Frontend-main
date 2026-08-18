@@ -1,0 +1,1428 @@
+openapi: 3.1.0
+info:
+  title: GiveBlood API
+  version: 1.0.0
+  summary: Blood Donor Matching Platform, The Gambia
+  description: |
+    GiveBlood connects blood donors with hospitals in The Gambia.
+
+    **Field names, enum values, and terms MUST match the GiveBlood Shared Domain Doc (v1.0).**
+    If this spec disagrees with the Shared Doc, the Shared Doc wins.
+
+    **Envelope conventions:**
+    - Success responses wrap payload in `{ "data": ... }`, with optional `meta` for pagination.
+    - Error responses use `{ "error": { "code", "message", "details" } }`.
+
+    **Auth:**
+    - Donors: Phone + OTP via `/auth/donor/otp/send` and `/auth/donor/otp/verify`
+    - Hospital Staff: Email + password via `/auth/staff/login`
+    - Admin: Email + password via `/auth/admin/login`
+    - All non-public endpoints: `Authorization: Bearer {token}`
+  contact:
+    name: Team GiveBlood
+    email: team@giveblood.gm
+  license:
+    name: Internal, Hackathon MVP
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local dev
+  - url: https://giveblood-api.staging.gm/api/v1
+    description: Staging
+tags:
+  - name: Auth (Donor)
+    description: OTP-based authentication for donors
+  - name: Auth (Staff)
+    description: Email/password authentication for hospital staff
+  - name: Auth (Admin)
+    description: Email/password authentication for admins
+  - name: Donors
+    description: Donor profile management
+  - name: Blood Requests
+    description: Hospital blood request management
+  - name: Donor Requests
+    description: Donor-facing request views and responses
+  - name: Responses
+    description: Hospital-side donor response management
+  - name: Inventory
+    description: Hospital blood stock management
+  - name: Centres
+    description: Public donation centre listing
+  - name: Admin
+    description: System administration and analytics
+  - name: Webhooks
+    description: Inbound SMS webhook (Twilio)
+security:
+  - BearerAuth: []
+
+paths:
+  # ============ AUTH (DONOR) ============
+  /auth/donor/otp/send:
+    post:
+      tags: [Auth (Donor)]
+      summary: Send OTP to donor phone
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  pattern: '^\+220\d{7}$'
+                  example: '+2207654321'
+      responses:
+        '200':
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: OTP sent to +220765XXXX
+                      expires_in:
+                        type: integer
+                        example: 300
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/donor/otp/verify:
+    post:
+      tags: [Auth (Donor)]
+      summary: Verify OTP and receive auth token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, otp]
+              properties:
+                phone:
+                  type: string
+                  pattern: '^\+220\d{7}$'
+                otp:
+                  type: string
+                  minLength: 6
+                  maxLength: 6
+                  example: '482910'
+      responses:
+        '200':
+          description: Verified
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      donor:
+                        $ref: '#/components/schemas/Donor'
+        '401':
+          description: Invalid or expired OTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/donor/logout:
+    post:
+      tags: [Auth (Donor)]
+      summary: Revoke donor token
+      responses:
+        '204':
+          description: Logged out
+
+  # ============ AUTH (STAFF) ============
+  /auth/staff/login:
+    post:
+      tags: [Auth (Staff)]
+      summary: Hospital staff login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      staff:
+                        $ref: '#/components/schemas/HospitalStaff'
+                      hospital:
+                        $ref: '#/components/schemas/Hospital'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /auth/staff/logout:
+    post:
+      tags: [Auth (Staff)]
+      summary: Revoke staff token
+      responses:
+        '204':
+          description: Logged out
+
+  # ============ AUTH (ADMIN) ============
+  /auth/admin/login:
+    post:
+      tags: [Auth (Admin)]
+      summary: Admin login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      admin:
+                        $ref: '#/components/schemas/Admin'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /auth/admin/logout:
+    post:
+      tags: [Auth (Admin)]
+      summary: Revoke admin token
+      responses:
+        '204':
+          description: Logged out
+
+  # ============ DONORS ============
+  /donors:
+    post:
+      tags: [Donors]
+      summary: Register a new donor
+      description: Creates donor account. OTP must be verified first via /auth/donor/otp/verify.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDonorRequest'
+      responses:
+        '201':
+          description: Donor registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Donor'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /donors/me:
+    get:
+      tags: [Donors]
+      summary: Get current donor profile
+      responses:
+        '200':
+          description: Donor profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Donor'
+    put:
+      tags: [Donors]
+      summary: Update donor profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDonorRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Donor'
+
+  /donors/me/availability:
+    put:
+      tags: [Donors]
+      summary: Toggle donor availability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [is_available]
+              properties:
+                is_available:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Donor'
+
+  /donors/me/donations:
+    get:
+      tags: [Donors]
+      summary: Get donor's donation history
+      responses:
+        '200':
+          description: Donation list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DonationRecord'
+
+  # ============ BLOOD REQUESTS (Hospital Staff) ============
+  /requests:
+    post:
+      tags: [Blood Requests]
+      summary: Create a new blood request
+      description: |
+        Creates a Blood Request and triggers the matching engine.
+        Wave 1 alerts are dispatched immediately to compatible donors within 5km.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBloodRequestPayload'
+      responses:
+        '201':
+          description: Request created, Wave 1 dispatching
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BloodRequest'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+    get:
+      tags: [Blood Requests]
+      summary: List hospital's blood requests
+      description: Staff see their own hospital's requests only.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/BloodRequestStatus'
+      responses:
+        '200':
+          description: Paginated list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BloodRequest'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+
+  /requests/{id}:
+    get:
+      tags: [Blood Requests]
+      summary: Get request with donor responses
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Request detail with responses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BloodRequestDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /requests/{id}/status:
+    put:
+      tags: [Blood Requests]
+      summary: Update request status (fulfilled/cancelled)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [fulfilled, cancelled]
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BloodRequest'
+
+  /requests/{id}/expand:
+    post:
+      tags: [Blood Requests]
+      summary: Manually trigger next wave early
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Next wave dispatched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BloodRequest'
+
+  # ============ DONOR REQUESTS (Donor-facing) ============
+  /donor/requests/active:
+    get:
+      tags: [Donor Requests]
+      summary: Get active requests matching donor's blood type
+      responses:
+        '200':
+          description: Active compatible requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DonorRequestView'
+
+  /donor/requests/{id}:
+    get:
+      tags: [Donor Requests]
+      summary: Get single request detail (donor view)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Request detail for donor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DonorRequestView'
+
+  /donor/requests/{id}/respond:
+    post:
+      tags: [Donor Requests]
+      summary: Respond to a blood request
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [accepted, declined]
+      responses:
+        '200':
+          description: Response recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DonorResponse'
+        '409':
+          description: Already responded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ============ RESPONSES (Hospital-side) ============
+  /requests/{id}/responses:
+    get:
+      tags: [Responses]
+      summary: List donor responses for a request
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Response list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DonorResponseDetail'
+
+  /responses/{id}/arrived:
+    put:
+      tags: [Responses]
+      summary: Confirm donor arrived at hospital
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Arrival confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DonorResponseDetail'
+
+  /responses/{id}/donated:
+    put:
+      tags: [Responses]
+      summary: Confirm donation completed
+      description: |
+        Updates the donor response AND the donor's record:
+        - Sets last_donation_date to today
+        - Sets next_eligible_date to today + 90 days
+        - Increments total_donations
+        - Increments blood_request.units_fulfilled
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Donation confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DonorResponseDetail'
+
+  # ============ DONOR VERIFICATION ============
+  /donors/{id}/verify:
+    put:
+      tags: [Donors]
+      summary: Verify donor's blood type (hospital staff only)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [blood_type]
+              properties:
+                blood_type:
+                  $ref: '#/components/schemas/BloodType'
+      responses:
+        '200':
+          description: Donor verified
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Donor'
+
+  # ============ INVENTORY ============
+  /hospitals/{id}/inventory:
+    get:
+      tags: [Inventory]
+      summary: Get hospital blood stock levels
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Inventory by blood type
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BloodInventoryItem'
+    put:
+      tags: [Inventory]
+      summary: Update blood stock levels (batch)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [inventory]
+              properties:
+                inventory:
+                  type: array
+                  items:
+                    type: object
+                    required: [blood_type, units_available]
+                    properties:
+                      blood_type:
+                        $ref: '#/components/schemas/BloodType'
+                      units_available:
+                        type: integer
+                        minimum: 0
+      responses:
+        '200':
+          description: Inventory updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BloodInventoryItem'
+
+  # ============ CENTRES (Public) ============
+  /centres:
+    get:
+      tags: [Centres]
+      summary: List all donation centres
+      security: []
+      responses:
+        '200':
+          description: Centre list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Hospital'
+
+  # ============ ADMIN ============
+  /admin/stats/overview:
+    get:
+      tags: [Admin]
+      summary: National dashboard statistics
+      responses:
+        '200':
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AdminStatsOverview'
+
+  /admin/stats/inventory:
+    get:
+      tags: [Admin]
+      summary: National blood stock levels (all hospitals)
+      responses:
+        '200':
+          description: Stock grid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HospitalInventorySummary'
+
+  /admin/donors:
+    get:
+      tags: [Admin]
+      summary: List all donors (searchable, filterable)
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: blood_type
+          in: query
+          schema:
+            $ref: '#/components/schemas/BloodType'
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: is_verified
+          in: query
+          schema:
+            type: boolean
+        - name: search
+          in: query
+          schema:
+            type: string
+            description: Search by name or phone
+      responses:
+        '200':
+          description: Paginated donor list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Donor'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+
+  /admin/donors/{id}/status:
+    put:
+      tags: [Admin]
+      summary: Activate or deactivate a donor
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [is_active]
+              properties:
+                is_active:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated
+
+  /admin/hospitals:
+    get:
+      tags: [Admin]
+      summary: List all hospitals
+      responses:
+        '200':
+          description: Hospital list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Hospital'
+
+  /admin/hospitals/{id}/staff:
+    get:
+      tags: [Admin]
+      summary: List staff for a hospital
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Staff list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HospitalStaff'
+    post:
+      tags: [Admin]
+      summary: Create staff account for a hospital
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStaffRequest'
+      responses:
+        '201':
+          description: Staff created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/HospitalStaff'
+
+  /admin/requests:
+    get:
+      tags: [Admin]
+      summary: List all blood requests across all hospitals
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/BloodRequestStatus'
+        - name: hospital_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Paginated request list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BloodRequest'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+
+  /admin/requests/{id}/cancel:
+    put:
+      tags: [Admin]
+      summary: Cancel any blood request
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Cancelled
+
+  # ============ WEBHOOKS ============
+  /webhooks/twilio/inbound:
+    post:
+      tags: [Webhooks]
+      summary: Inbound SMS from Twilio
+      description: |
+        Parses donor replies: YES (accept), NO (decline), STOP (unsubscribe).
+        Validated via Twilio request signature.
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                From:
+                  type: string
+                Body:
+                  type: string
+                MessageSid:
+                  type: string
+      responses:
+        '200':
+          description: Processed
+          content:
+            text/xml:
+              schema:
+                type: string
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PerPage:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+  responses:
+    Unauthenticated:
+      description: Not authenticated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Not authorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ValidationFailed:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimited:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    BloodType:
+      type: string
+      enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown']
+
+    BloodTypeWithAny:
+      type: string
+      enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'any']
+
+    Urgency:
+      type: string
+      enum: [critical, urgent, routine]
+
+    BloodRequestStatus:
+      type: string
+      enum: [open, partially_fulfilled, fulfilled, cancelled, expired]
+
+    DonorResponseStatus:
+      type: string
+      enum: [accepted, declined, no_response]
+
+    Gender:
+      type: string
+      enum: [male, female]
+
+    NotificationPref:
+      type: string
+      enum: [sms, whatsapp, both]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_FAILED, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, RATE_LIMITED, SERVER_ERROR, OTP_EXPIRED, OTP_INVALID]
+            message:
+              type: string
+            details:
+              type: object
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+
+    Donor:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        blood_type:
+          $ref: '#/components/schemas/BloodType'
+        age:
+          type: integer
+        gender:
+          $ref: '#/components/schemas/Gender'
+        city:
+          type: string
+        latitude:
+          type: [number, 'null']
+        longitude:
+          type: [number, 'null']
+        is_verified:
+          type: boolean
+        is_available:
+          type: boolean
+        notification_pref:
+          $ref: '#/components/schemas/NotificationPref'
+        last_donation_date:
+          type: [string, 'null']
+          format: date
+        next_eligible_date:
+          type: [string, 'null']
+          format: date
+        is_eligible:
+          type: boolean
+          description: Computed field
+        total_donations:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    CreateDonorRequest:
+      type: object
+      required: [name, phone, blood_type, age, gender, city, notification_pref]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        phone:
+          type: string
+          pattern: '^\+220\d{7}$'
+        blood_type:
+          $ref: '#/components/schemas/BloodType'
+        age:
+          type: integer
+          minimum: 18
+          maximum: 65
+        gender:
+          $ref: '#/components/schemas/Gender'
+        city:
+          type: string
+        latitude:
+          type: [number, 'null']
+        longitude:
+          type: [number, 'null']
+        notification_pref:
+          $ref: '#/components/schemas/NotificationPref'
+
+    UpdateDonorRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+          pattern: '^\+220\d{7}$'
+        city:
+          type: string
+        latitude:
+          type: [number, 'null']
+        longitude:
+          type: [number, 'null']
+        notification_pref:
+          $ref: '#/components/schemas/NotificationPref'
+
+    Hospital:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        city:
+          type: string
+        region:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        phone:
+          type: string
+        operating_hours:
+          type: string
+        is_active:
+          type: boolean
+
+    HospitalStaff:
+      type: object
+      properties:
+        id:
+          type: integer
+        hospital_id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [admin, staff]
+        is_active:
+          type: boolean
+
+    CreateStaffRequest:
+      type: object
+      required: [name, email, password, phone, role]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [admin, staff]
+
+    BloodRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        hospital_id:
+          type: integer
+        hospital:
+          $ref: '#/components/schemas/Hospital'
+        staff_id:
+          type: integer
+        blood_type:
+          $ref: '#/components/schemas/BloodTypeWithAny'
+        units_needed:
+          type: integer
+        units_fulfilled:
+          type: integer
+        urgency:
+          $ref: '#/components/schemas/Urgency'
+        status:
+          $ref: '#/components/schemas/BloodRequestStatus'
+        contact_name:
+          type: string
+        contact_phone:
+          type: string
+        current_wave:
+          type: integer
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    BloodRequestDetail:
+      allOf:
+        - $ref: '#/components/schemas/BloodRequest'
+        - type: object
+          properties:
+            patient_notes:
+              type: [string, 'null']
+              description: Internal only, never exposed to donors
+            responses:
+              type: array
+              items:
+                $ref: '#/components/schemas/DonorResponseDetail'
+            waves:
+              type: array
+              items:
+                $ref: '#/components/schemas/AlertWave'
+
+    CreateBloodRequestPayload:
+      type: object
+      required: [blood_type, units_needed, urgency, contact_name, contact_phone]
+      properties:
+        blood_type:
+          $ref: '#/components/schemas/BloodTypeWithAny'
+        units_needed:
+          type: integer
+          minimum: 1
+          maximum: 10
+        urgency:
+          $ref: '#/components/schemas/Urgency'
+        patient_notes:
+          type: [string, 'null']
+          maxLength: 500
+        contact_name:
+          type: string
+        contact_phone:
+          type: string
+
+    DonorRequestView:
+      type: object
+      description: Donor-facing view of a request. Never includes patient_notes.
+      properties:
+        id:
+          type: integer
+        blood_type:
+          $ref: '#/components/schemas/BloodTypeWithAny'
+        units_needed:
+          type: integer
+        urgency:
+          $ref: '#/components/schemas/Urgency'
+        status:
+          $ref: '#/components/schemas/BloodRequestStatus'
+        hospital_name:
+          type: string
+        hospital_city:
+          type: string
+        hospital_latitude:
+          type: number
+        hospital_longitude:
+          type: number
+        distance_km:
+          type: number
+          description: Computed from donor location
+        contact_name:
+          type: [string, 'null']
+          description: Only shown after donor accepts
+        contact_phone:
+          type: [string, 'null']
+          description: Only shown after donor accepts
+        my_response:
+          type: [string, 'null']
+          description: Current donor's response status, if any
+        created_at:
+          type: string
+          format: date-time
+
+    DonorResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        blood_request_id:
+          type: integer
+        donor_id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/DonorResponseStatus'
+        responded_at:
+          type: [string, 'null']
+          format: date-time
+
+    DonorResponseDetail:
+      allOf:
+        - $ref: '#/components/schemas/DonorResponse'
+        - type: object
+          properties:
+            donor_name:
+              type: string
+            donor_blood_type:
+              $ref: '#/components/schemas/BloodType'
+            donor_is_verified:
+              type: boolean
+            distance_km:
+              type: number
+            arrived_at:
+              type: [string, 'null']
+              format: date-time
+            donated_at:
+              type: [string, 'null']
+              format: date-time
+
+    AlertWave:
+      type: object
+      properties:
+        id:
+          type: integer
+        wave_number:
+          type: integer
+        radius_km:
+          type: integer
+        donors_alerted:
+          type: integer
+        status:
+          type: string
+          enum: [pending, dispatched, cancelled]
+        scheduled_at:
+          type: string
+          format: date-time
+        dispatched_at:
+          type: [string, 'null']
+          format: date-time
+
+    BloodInventoryItem:
+      type: object
+      properties:
+        blood_type:
+          $ref: '#/components/schemas/BloodType'
+        units_available:
+          type: integer
+        status:
+          type: string
+          enum: [ok, low, critical, empty]
+        updated_at:
+          type: string
+          format: date-time
+
+    DonationRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        hospital_name:
+          type: string
+        blood_type:
+          $ref: '#/components/schemas/BloodType'
+        donated_at:
+          type: string
+          format: date-time
+
+    HospitalInventorySummary:
+      type: object
+      properties:
+        hospital_id:
+          type: integer
+        hospital_name:
+          type: string
+        city:
+          type: string
+        inventory:
+          type: array
+          items:
+            $ref: '#/components/schemas/BloodInventoryItem'
+
+    AdminStatsOverview:
+      type: object
+      properties:
+        total_donors:
+          type: integer
+        verified_donors:
+          type: integer
+        active_requests:
+          type: integer
+        donations_this_month:
+          type: integer
+        avg_response_time_minutes:
+          type: number
+        donors_by_blood_type:
+          type: array
+          items:
+            type: object
+            properties:
+              blood_type:
+                type: string
+              count:
+                type: integer
+        donors_by_city:
+          type: array
+          items:
+            type: object
+            properties:
+              city:
+                type: string
+              count:
+                type: integer
+        fulfillment_rate:
+          type: object
+          properties:
+            fulfilled:
+              type: integer
+            expired:
+              type: integer
+            cancelled:
+              type: integer
+            total:
+              type: integer
+
+    Admin:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, moh_viewer]
