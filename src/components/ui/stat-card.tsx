@@ -16,17 +16,19 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "rounded-lg border border-slate-200 bg-white p-4 shadow-sm",
+        "surface rounded-2xl p-5 transition-shadow hover:shadow-md",
         className,
       )}
     >
-      <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </p>
-      <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+      <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
         {value}
       </p>
-      {hint ? <p className="mt-1 text-sm text-slate-600">{hint}</p> : null}
+      {hint ? (
+        <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
+      ) : null}
     </div>
   );
 }

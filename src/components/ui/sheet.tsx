@@ -31,7 +31,7 @@ function SheetOverlay({
     <DialogPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/40 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-slate-950/25 duration-150 supports-backdrop-filter:backdrop-blur-sm dark:bg-black/50 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -55,11 +55,11 @@ function SheetContent({
       <DialogPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex h-dvh w-[min(100%,18rem)] flex-col bg-navy text-white shadow-lg outline-none duration-200 data-open:animate-in data-closed:animate-out",
+          "glass fixed z-50 m-2 flex h-[calc(100dvh-1rem)] w-[min(calc(100%-1rem),18rem)] flex-col rounded-3xl text-foreground shadow-lg outline-none duration-200 data-open:animate-in data-closed:animate-out",
           side === "left" &&
-            "inset-y-0 left-0 data-open:slide-in-from-left data-closed:slide-out-to-left",
+            "top-0 left-0 data-open:slide-in-from-left data-closed:slide-out-to-left",
           side === "right" &&
-            "inset-y-0 right-0 data-open:slide-in-from-right data-closed:slide-out-to-right",
+            "top-0 right-0 data-open:slide-in-from-right data-closed:slide-out-to-right",
           className,
         )}
         {...props}
@@ -73,7 +73,7 @@ function SheetContent({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="absolute top-3 right-3 text-white hover:bg-white/15 hover:text-white"
+                className="absolute top-3 right-3"
               />
             }
           >
@@ -90,7 +90,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1 border-b border-white/15 p-4", className)}
+      className={cn("flex flex-col gap-1 border-b border-border p-4", className)}
       {...props}
     />
   );
@@ -100,7 +100,7 @@ function SheetTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-sm font-semibold text-white", className)}
+      className={cn("text-sm font-semibold text-foreground", className)}
       {...props}
     />
   );
@@ -113,7 +113,7 @@ function SheetDescription({
   return (
     <DialogPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-xs text-white/70", className)}
+      className={cn("text-xs text-muted-foreground", className)}
       {...props}
     />
   );
