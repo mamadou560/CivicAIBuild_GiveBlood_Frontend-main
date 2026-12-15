@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  BarChart3,
   Building2,
   ClipboardList,
   LayoutDashboard,
+  UserCog,
   Users,
 } from "lucide-react";
 
@@ -31,6 +33,16 @@ const NAV = [
     href: "/admin/requests",
     label: messages.admin.nav.requests,
     Icon: ClipboardList,
+  },
+  {
+    href: "/admin/analytics",
+    label: messages.admin.nav.analytics,
+    Icon: BarChart3,
+  },
+  {
+    href: "/admin/users",
+    label: messages.admin.nav.users,
+    Icon: UserCog,
   },
 ] as const;
 
