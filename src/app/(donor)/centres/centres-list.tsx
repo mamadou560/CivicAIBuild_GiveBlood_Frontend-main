@@ -9,6 +9,11 @@ import { messages } from "@/lib/i18n/messages";
 import { useCentres } from "@/lib/queries/centres";
 import { cn } from "@/lib/utils";
 
+export function CentresSubtitle({ className }: { className?: string }) {
+  const { data } = useCentres();
+  return <p className={className}>{messages.centres.subtitle(data?.length)}</p>;
+}
+
 export function CentresList() {
   const { data, isPending, isError } = useCentres();
 

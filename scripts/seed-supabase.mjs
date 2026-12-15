@@ -47,7 +47,6 @@ const HOSPITALS = [
   { name: "Soma Health Centre", city: "Soma", region: "Lower River", latitude: 13.4333, longitude: -15.5333, phone: "+2205311045", operating_hours: "Mon–Sat 8:00–18:00" },
   { name: "Bansang Hospital", city: "Bansang", region: "Central River", latitude: 13.4449, longitude: -14.666, phone: "+2205674112", operating_hours: "24/7" },
   { name: "Janjanbureh Health Centre", city: "Janjanbureh", region: "Central River", latitude: 13.5367, longitude: -14.7667, phone: "+2205676090", operating_hours: "Mon–Sun 8:00–20:00" },
-  { name: "Georgetown Health Centre", city: "Georgetown", region: "Central River", latitude: 13.5333, longitude: -14.7667, phone: "+2205677120", operating_hours: "Mon–Sat 8:00–18:00" },
   { name: "Kerewan Health Centre", city: "Kerewan", region: "North Bank", latitude: 13.4922, longitude: -16.0878, phone: "+2207352234", operating_hours: "Mon–Sat 8:00–18:00" },
   { name: "Sulayman Junkung General Hospital (Bwiam General Hospital)", city: "Bwiam", region: "West Coast", latitude: 13.2319, longitude: -16.0767, phone: "+2204489085", operating_hours: "24/7" },
 ];

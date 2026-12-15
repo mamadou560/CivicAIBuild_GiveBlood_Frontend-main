@@ -8,7 +8,7 @@ type DonationRecord = components["schemas"]["DonationRecord"];
 
 const ISO_NOW = new Date().toISOString();
 
-/** Shared Doc §14 seed shape: 11 hospitals, all Blood Transfusion centres. */
+/** Shared Doc §14 seed shape: hospitals, all Blood Transfusion centres. */
 export const HOSPITAL_FIXTURES: Hospital[] = [
   {
     id: 1,

@@ -253,7 +253,10 @@ export const messages = {
   },
   centres: {
     title: "Donation Centres",
-    subtitle: "Gambia's 11 blood transfusion centres.",
+    subtitle: (count?: number) =>
+      count
+        ? `Gambia's ${count} blood transfusion centre${count === 1 ? "" : "s"}.`
+        : "Gambia's blood transfusion centres.",
     callCta: "Call",
     directionsCta: "Directions",
     hoursLabel: "Hours",

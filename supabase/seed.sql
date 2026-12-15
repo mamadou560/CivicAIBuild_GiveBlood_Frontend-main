@@ -11,7 +11,6 @@ INSERT INTO public.hospitals (name, city, region, latitude, longitude, phone, op
   ('Soma Health Centre', 'Soma', 'Lower River', 13.4333, -15.5333, '+2205311045', 'Mon–Sat 8:00–18:00'),
   ('Bansang Hospital', 'Bansang', 'Central River', 13.4449, -14.666, '+2205674112', '24/7'),
   ('Janjanbureh Health Centre', 'Janjanbureh', 'Central River', 13.5367, -14.7667, '+2205676090', 'Mon–Sun 8:00–20:00'),
-  ('Georgetown Health Centre', 'Georgetown', 'Central River', 13.5333, -14.7667, '+2205677120', 'Mon–Sat 8:00–18:00'),
   ('Kerewan Health Centre', 'Kerewan', 'North Bank', 13.4922, -16.0878, '+2207352234', 'Mon–Sat 8:00–18:00'),
   ('Sulayman Junkung General Hospital (Bwiam General Hospital)', 'Bwiam', 'West Coast', 13.2319, -16.0767, '+2204489085', '24/7');
 

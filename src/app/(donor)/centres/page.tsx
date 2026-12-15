@@ -3,7 +3,7 @@ import { Droplets } from "lucide-react";
 
 import { messages } from "@/lib/i18n/messages";
 
-import { CentresList } from "./centres-list";
+import { CentresList, CentresSubtitle } from "./centres-list";
 
 export default function CentresPage() {
   return (
@@ -22,9 +22,7 @@ export default function CentresPage() {
             <h1 className="page-title text-foreground">
               {messages.centres.title}
             </h1>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              {messages.centres.subtitle}
-            </p>
+            <CentresSubtitle className="max-w-2xl text-sm text-muted-foreground" />
           </div>
         </header>
         <CentresList />
