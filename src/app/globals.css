@@ -131,7 +131,7 @@
 
   --radius: 3px;
 
-  --accent-strip: #e11d48;
+  --accent-strip: #dc2626;
 
   /* The reference uses hairline borders, not shadows. Only overlays lift. */
   --elevation-1: none;
@@ -205,7 +205,7 @@
   --series-2: #c79500;
   --series-3: #24b072;
 
-  --accent-strip: #f43f5e;
+  --accent-strip: #dc2626;
 
   --elevation-1: none;
   --elevation-2: none;
