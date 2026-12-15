@@ -29,3 +29,32 @@ export async function createStaffServerClient() {
     },
   );
 }
+
+export interface ActiveStaffCaller {
+  userId: string;
+  staffId: number;
+  hospitalId: number;
+  role: "admin" | "staff";
+}
+
+/** The signed-in, active hospital staff member, or null. */
+export async function getActiveStaffFromCookies(): Promise<ActiveStaffCaller | null> {
+  const supabase = await createStaffServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+
+  const { data: staff, error: staffError } = await supabase
+    .from("hospital_staff")
+    .select("id, hospital_id, role, is_active")
+    .eq("auth_user_id", data.user.id)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (staffError || !staff) return null;
+  return {
+    userId: data.user.id,
+    staffId: staff.id,
+    hospitalId: staff.hospital_id,
+    role: staff.role,
+  };
+}
