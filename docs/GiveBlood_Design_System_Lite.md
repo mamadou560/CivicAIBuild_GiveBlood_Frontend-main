@@ -168,6 +168,9 @@ Heights: `h-9` default, `h-11` on mobile forms and toolbars, `h-12` for page-lev
 ### Cards
 - `surface rounded-md p-5`. No shadow. One `surface-accent` card per group at most.
 - Stat cards: `label-mono` name, Poppins 700 number at 2rem, muted hint.
+- Accent strip: every card keeps its neutral hairline and adds a 2px `--accent-strip` corner mark (44px along the top, 22px down the left). Use `surface`, or add `card-accent` to inline card classes. Never outline a whole card in rose.
+- `surface-accent` (featured) cards carry corner brackets top-left and bottom-right instead.
+- Cards with a `border-l-4` status rail get the top strip only, so the two do not clash.
 
 ### Badges
 - `rounded-sm px-2.5 py-0.5 text-xs font-semibold`.

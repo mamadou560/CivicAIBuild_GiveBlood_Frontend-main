@@ -43,7 +43,7 @@ export function ActiveRequestRow({
       {variant === "card" ? (
         <article
           className={cn(
-            "flex h-full flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:border-primary/40",
+            "card-accent flex h-full flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:border-primary/40",
             urgency === "critical" ? "border-emergency/40" : "border-border",
           )}
         >

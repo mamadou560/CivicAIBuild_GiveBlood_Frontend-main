@@ -15,7 +15,7 @@ export function InstallBanner() {
     <aside
       role="region"
       aria-label={messages.pwa.installTitle}
-      className="relative flex items-start gap-3 rounded-xl border border-border bg-card p-4 shadow-sm"
+      className="card-accent relative flex items-start gap-3 rounded-xl border border-border bg-card p-4 shadow-sm"
     >
       <span
         aria-hidden

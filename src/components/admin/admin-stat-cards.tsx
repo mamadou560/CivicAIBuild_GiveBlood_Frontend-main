@@ -83,7 +83,7 @@ export function AdminStatCards({
         return (
           <li
             key={stat.key}
-            className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
+            className="card-accent rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
           >
             <div className="flex items-start gap-3">
               <span

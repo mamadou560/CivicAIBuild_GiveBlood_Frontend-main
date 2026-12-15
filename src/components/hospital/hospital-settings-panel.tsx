@@ -24,7 +24,7 @@ import {
   updateStaffHospitalSettings,
 } from "@/lib/supabase/staff-settings";
 
-const cardClass = "rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6";
+const cardClass = "card-accent rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6";
 
 const secondaryActionClass =
   "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";

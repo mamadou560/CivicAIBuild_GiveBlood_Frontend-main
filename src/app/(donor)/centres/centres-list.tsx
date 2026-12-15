@@ -26,7 +26,7 @@ export function CentresList() {
 
   if (isError) {
     return (
-      <p className="w-full rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
+      <p className="w-full card-accent rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
         {messages.centres.loadError}
       </p>
     );
@@ -34,7 +34,7 @@ export function CentresList() {
 
   if (!data || data.length === 0) {
     return (
-      <p className="w-full rounded-xl border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-sm">
+      <p className="w-full card-accent rounded-xl border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-sm">
         {messages.centres.empty}
       </p>
     );
@@ -59,7 +59,7 @@ function CentreCard({ hospital }: { hospital: Hospital }) {
       : null;
 
   return (
-    <article className="flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+    <article className="card-accent flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex min-w-0 flex-col gap-2">
         <h2 className="text-base font-semibold text-foreground">{name}</h2>
         {(city || region) && (

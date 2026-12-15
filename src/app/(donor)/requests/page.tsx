@@ -53,7 +53,7 @@ function RequestsContent() {
           <Skeleton className="h-18 w-full rounded-xl" />
         </div>
       ) : isError ? (
-        <div className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-10 text-center shadow-sm">
+        <div className="flex w-full flex-col items-center justify-center gap-3 card-accent rounded-xl border border-border bg-card px-4 py-10 text-center shadow-sm">
           <p className="text-sm text-muted-foreground">
             {messages.dashboard.activeRequestsError}
           </p>
@@ -81,7 +81,7 @@ function RequestsContent() {
           ))}
         </ul>
       ) : (
-        <div className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-12 text-center shadow-sm">
+        <div className="flex w-full flex-col items-center justify-center gap-2 card-accent rounded-xl border border-border bg-card px-4 py-12 text-center shadow-sm">
           <span className="inline-flex size-12 items-center justify-center rounded-full bg-slate-100 text-muted-foreground">
             <Bell aria-hidden className="size-6" />
           </span>

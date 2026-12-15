@@ -34,13 +34,13 @@ export function DonationHistory({ className }: { className?: string }) {
       )}
 
       {!isLoading && isError && (
-        <p className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
+        <p className="card-accent rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
           {messages.profile.donationHistoryError}
         </p>
       )}
 
       {!isLoading && !isError && records.length === 0 && (
-        <p className="rounded-xl border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-sm">
+        <p className="card-accent rounded-xl border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-sm">
           {messages.profile.donationHistoryEmpty}
         </p>
       )}
@@ -52,7 +52,7 @@ export function DonationHistory({ className }: { className?: string }) {
               key={record.id ?? `${record.hospital_name}-${record.donated_at}`}
               className="min-w-0"
             >
-              <article className="flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
+              <article className="card-accent flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-base font-semibold text-foreground">
                     {formatDate(record.donated_at)}
