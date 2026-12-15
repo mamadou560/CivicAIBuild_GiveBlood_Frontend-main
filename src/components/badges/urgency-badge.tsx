@@ -32,7 +32,7 @@ export function UrgencyBadge({ urgency, className, size = "md" }: UrgencyBadgePr
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full font-semibold uppercase tracking-wide",
+        "inline-flex items-center gap-1.5 rounded-sm font-semibold uppercase tracking-wide",
         size === "sm" ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-sm",
         container,
         className,

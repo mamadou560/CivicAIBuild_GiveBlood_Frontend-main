@@ -152,9 +152,9 @@ function AnalyticsBody({ data }: { data: NationalAnalytics }) {
         title={t.trendChart}
         summary={t.trendSummary(data.newDonors, data.requests, data.donations)}
         legend={[
-          { label: t.seriesDonors, color: SERIES[0] },
-          { label: t.seriesRequests, color: SERIES[1] },
-          { label: t.seriesDonations, color: SERIES[2] },
+          { label: t.seriesDonors, color: SERIES[0], dash: "" },
+          { label: t.seriesRequests, color: SERIES[1], dash: "6 4" },
+          { label: t.seriesDonations, color: SERIES[2], dash: "2 3" },
         ]}
         table={{
           columns: [t.csv.date, t.seriesDonors, t.seriesRequests, t.seriesDonations],
@@ -169,8 +169,8 @@ function AnalyticsBody({ data }: { data: NationalAnalytics }) {
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <Tooltip {...TOOLTIP_PROPS} />
             <Line type="monotone" dataKey="donors" name={t.seriesDonors} stroke={SERIES[0]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-            <Line type="monotone" dataKey="requests" name={t.seriesRequests} stroke={SERIES[1]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-            <Line type="monotone" dataKey="donations" name={t.seriesDonations} stroke={SERIES[2]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+            <Line type="monotone" dataKey="requests" name={t.seriesRequests} stroke={SERIES[1]} strokeWidth={2} strokeDasharray="6 4" dot={false} activeDot={{ r: 4 }} />
+            <Line type="monotone" dataKey="donations" name={t.seriesDonations} stroke={SERIES[2]} strokeWidth={2} strokeDasharray="2 3" dot={false} activeDot={{ r: 4 }} />
           </LineChart>
         </ResponsiveContainer>
       </ChartFrame>

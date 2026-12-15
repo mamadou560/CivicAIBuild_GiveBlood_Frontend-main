@@ -15,16 +15,16 @@ export function BrandMark({
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
         aria-hidden
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(127_29_29/0.3),0_6px_14px_-6px_rgb(166_27_27/0.6)]"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"
       >
         <Droplets className="size-[1.15rem]" />
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="text-[0.9375rem] font-semibold tracking-tight text-foreground">
+        <span className="font-display text-[0.9375rem] font-bold tracking-[-0.02em] text-foreground">
           {messages.app.name}
         </span>
         {caption ? (
-          <span className="truncate text-xs text-muted-foreground">
+          <span className="label-mono max-w-[11rem] tracking-[0.1em] whitespace-normal">
             {caption}
           </span>
         ) : null}

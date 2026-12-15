@@ -26,7 +26,7 @@ export function BloodTypeBadge({ type, className, size = "md" }: BloodTypeBadgeP
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full font-semibold",
+        "inline-flex items-center rounded-sm font-semibold",
         sizing,
         palette,
         className,

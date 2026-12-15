@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Droplets, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { RequireAuth } from "@/lib/auth/require-auth";
@@ -46,17 +46,10 @@ function DashboardContent() {
   return (
     <Section>
       <header className="flex flex-col gap-4">
-        <Link
-          href="/dashboard"
-          className="flex w-fit items-center gap-2 text-brand transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          aria-label={messages.app.name}
-        >
-          <Droplets aria-hidden className="size-6" />
-          <span className="text-sm font-semibold">{messages.app.name}</span>
-        </Link>
+        <p className="eyebrow">{messages.app.name}</p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-foreground">
+            <h1 className="page-title text-foreground">
               {messages.dashboard.greeting(period, firstName)}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">

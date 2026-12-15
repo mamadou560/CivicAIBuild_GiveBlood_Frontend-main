@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DashboardHeader } from "@/components/ui/dashboard-header";
+import { messages } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
 /** Standard frame for donor pages: fills the content area, with a page header. */
@@ -25,7 +26,7 @@ export function DonorPage({
       )}
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <DashboardHeader title={title} description={description} />
+        <DashboardHeader eyebrow={messages.app.name} title={title} description={description} />
         {actions}
       </div>
       {children}

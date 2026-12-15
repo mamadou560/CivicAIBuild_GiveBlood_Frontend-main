@@ -43,6 +43,8 @@ export const HBAR_RADIUS: [number, number, number, number] = [0, 4, 4, 0];
 export interface LegendItem {
   label: string;
   color: string;
+  /** Line dash pattern, so the legend matches dashed series. */
+  dash?: string;
 }
 
 export interface TableView {
@@ -117,7 +119,13 @@ export function ChartFrame({
         <ul className="flex flex-wrap gap-x-4 gap-y-1">
           {legend.map((item) => (
             <li key={item.label} className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: item.color }} />
+              {item.dash !== undefined ? (
+                <svg aria-hidden width="20" height="4" className="shrink-0">
+                  <line x1="0" y1="2" x2="20" y2="2" stroke={item.color} strokeWidth="2" strokeDasharray={item.dash || undefined} />
+                </svg>
+              ) : (
+                <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: item.color }} />
+              )}
               {item.label}
             </li>
           ))}

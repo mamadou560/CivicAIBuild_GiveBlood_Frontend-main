@@ -70,9 +70,9 @@ function NavList({
             aria-current={active ? "page" : undefined}
             onClick={onNavigate}
             className={cn(
-              "group inline-flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "group inline-flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
               active
-                ? "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(127_29_29/0.25),0_8px_18px_-8px_rgb(166_27_27/0.6)]"
+                ? "bg-primary-subtle text-brand ring-1 ring-primary/35 ring-inset"
                 : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
             )}
           >
@@ -216,6 +216,7 @@ export function PortalShell({
 
       <main className="flex min-h-dvh w-full flex-col md:pl-64">
         <div className={cn("flex w-full flex-1 flex-col px-4 pt-6 pb-10 sm:px-6 md:px-8 md:pt-8 2xl:px-10", contentClassName)}>
+          <p className="eyebrow mb-5">{caption}</p>
           {children}
         </div>
       </main>

@@ -111,7 +111,7 @@ export function BottomTabs() {
       aria-label={messages.nav.primary}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <div className="glass pointer-events-auto flex w-full max-w-md items-center gap-1 rounded-[1.75rem] p-1.5">
+      <div className="glass pointer-events-auto flex w-full max-w-md items-center gap-1 rounded-md p-1.5">
         <ul className="flex flex-1 items-stretch">
           {tabs.map(({ href, label, Icon }) => {
             const active = isActive(href);
@@ -121,7 +121,7 @@ export function BottomTabs() {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[0.6875rem] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    "flex h-14 flex-col items-center justify-center gap-0.5 rounded-sm text-[0.6875rem] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                     active
                       ? "bg-primary-subtle text-primary"
                       : "text-muted-foreground hover:text-foreground",
@@ -135,7 +135,7 @@ export function BottomTabs() {
           })}
         </ul>
         <span aria-hidden className="h-8 w-px bg-border" />
-        <ThemeIconButton variant="plain" className="size-14 rounded-[1.375rem]" />
+        <ThemeIconButton variant="plain" className="size-14 rounded-sm" />
       </div>
     </nav>
   );
@@ -164,9 +164,9 @@ export function DonorSidebar() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group inline-flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "group inline-flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 active
-                  ? "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(127_29_29/0.25),0_8px_18px_-8px_rgb(166_27_27/0.6)]"
+                  ? "bg-primary-subtle text-brand ring-1 ring-primary/35 ring-inset"
                   : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
               )}
             >
