@@ -25,7 +25,7 @@ function RequestsContent() {
 
   return (
     <div className="dashboard-surface min-h-full">
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6">
+    <section className="flex w-full flex-1 flex-col gap-5 px-4 pt-8 pb-6 sm:px-6 md:px-8 2xl:px-10">
       <header className="flex flex-col gap-4">
         <Link
           href="/dashboard"
@@ -53,7 +53,7 @@ function RequestsContent() {
           <Skeleton className="h-18 w-full rounded-xl" />
         </div>
       ) : isError ? (
-        <div className="flex w-full max-w-xl flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-10 text-center shadow-sm">
+        <div className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-10 text-center shadow-sm">
           <p className="text-sm text-muted-foreground">
             {messages.dashboard.activeRequestsError}
           </p>
@@ -81,7 +81,7 @@ function RequestsContent() {
           ))}
         </ul>
       ) : (
-        <div className="flex w-full max-w-xl flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-12 text-center shadow-sm">
+        <div className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-12 text-center shadow-sm">
           <span className="inline-flex size-12 items-center justify-center rounded-full bg-slate-100 text-muted-foreground">
             <Bell aria-hidden className="size-6" />
           </span>
@@ -100,7 +100,7 @@ function RequestsContent() {
 
 function RequestsSkeleton() {
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6">
+    <section className="flex w-full flex-1 flex-col gap-5 px-4 pt-8 pb-6 sm:px-6 md:px-8 2xl:px-10">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-4 w-72" />

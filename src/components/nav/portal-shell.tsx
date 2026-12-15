@@ -33,7 +33,7 @@ export type PortalShellProps = {
   userDetail?: string;
   logoutLabel: string;
   onLogout: () => void;
-  /** Tailwind max-width class for the page content. */
+  /** Extra classes for the content area. Content spans the full width by default. */
   contentClassName?: string;
   children: React.ReactNode;
 };
@@ -132,7 +132,7 @@ function UserFooter({
 }
 
 /**
- * Staff portal layout: floating glass sidebar on desktop, glass top bar with
+ * Staff portal layout: full-height sidebar flush to the window edge on desktop, glass top bar with
  * a slide-out menu on mobile. Content stays on solid surfaces.
  */
 export function PortalShell({
@@ -144,7 +144,7 @@ export function PortalShell({
   userDetail,
   logoutLabel,
   onLogout,
-  contentClassName = "max-w-7xl",
+  contentClassName,
   children,
 }: PortalShellProps) {
   const pathname = usePathname();
@@ -152,7 +152,7 @@ export function PortalShell({
 
   return (
     <div className="min-h-dvh">
-      <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-64 flex-col rounded-3xl p-3 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card p-3 md:flex">
         <Link
           href={homeHref}
           className="mb-5 rounded-xl px-2 pt-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -170,7 +170,7 @@ export function PortalShell({
         />
       </aside>
 
-      <header className="glass sticky top-3 z-30 mx-3 mt-3 flex h-16 items-center justify-between gap-3 rounded-2xl px-3 md:hidden">
+      <header className="glass sticky top-0 z-30 flex h-16 items-center justify-between gap-3 rounded-none border-x-0 border-t-0 px-3 md:hidden">
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
@@ -214,8 +214,10 @@ export function PortalShell({
         </SheetContent>
       </Sheet>
 
-      <main className="w-full px-4 pt-6 pb-10 md:pt-8 md:pr-8 md:pl-[18.5rem]">
-        <div className={cn("mx-auto w-full", contentClassName)}>{children}</div>
+      <main className="flex min-h-dvh w-full flex-col md:pl-64">
+        <div className={cn("flex w-full flex-1 flex-col px-4 pt-6 pb-10 sm:px-6 md:px-8 md:pt-8 2xl:px-10", contentClassName)}>
+          {children}
+        </div>
       </main>
     </div>
   );

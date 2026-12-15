@@ -1,7 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
 import {
   BottomTabs,
   DonorSidebar,
@@ -10,22 +8,19 @@ import {
 import { cn } from "@/lib/utils";
 
 export function DonorShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const isLanding = pathname === "/";
   const navHidden = useDonorNavHidden();
 
   return (
     <div
       className={cn(
         "relative flex min-h-full w-full flex-col",
-        isLanding && "landing-shell",
       )}
     >
       <DonorSidebar />
       <main
         className={cn(
-          "relative z-1 w-full flex-1",
-          !navHidden && "pb-28 md:pb-8 md:pl-[17.5rem]",
+          "relative z-1 flex w-full flex-1 flex-col",
+          !navHidden && "min-h-dvh pb-28 md:pb-0 md:pl-64",
         )}
       >
         {children}

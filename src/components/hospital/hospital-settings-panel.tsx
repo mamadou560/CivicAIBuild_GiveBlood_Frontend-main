@@ -139,8 +139,8 @@ export function HospitalSettingsPanel() {
   if (!staff) return null;
 
   return (
-    <section className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6">
-      <header className="min-w-0">
+    <section className="grid w-full min-w-0 items-start gap-6 xl:grid-cols-2">
+      <header className="min-w-0 xl:col-span-2">
         <h1 className="text-2xl font-semibold text-foreground">
           {messages.hospital.settings.title}
         </h1>
@@ -349,7 +349,7 @@ export function HospitalSettingsPanel() {
         </Button>
       </form>
 
-      <div className={cn(cardClass, "flex flex-col gap-3")}>
+      <div className={cn(cardClass, "flex flex-col gap-3 xl:col-span-2")}>
         <h2 className="text-lg font-semibold text-foreground">
           {messages.hospital.settings.sessionTitle}
         </h2>

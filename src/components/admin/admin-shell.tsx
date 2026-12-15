@@ -64,7 +64,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       userDetail={admin?.role ? roleLabel(admin.role) : undefined}
       logoutLabel={messages.admin.shell.logout}
       onLogout={() => void logout()}
-      contentClassName="max-w-6xl"
     >
       {children}
     </PortalShell>

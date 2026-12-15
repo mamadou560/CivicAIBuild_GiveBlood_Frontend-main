@@ -26,7 +26,7 @@ export function CentresList() {
 
   if (isError) {
     return (
-      <p className="w-full max-w-xl rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
+      <p className="w-full rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground shadow-sm">
         {messages.centres.loadError}
       </p>
     );
@@ -34,7 +34,7 @@ export function CentresList() {
 
   if (!data || data.length === 0) {
     return (
-      <p className="w-full max-w-xl rounded-xl border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-sm">
+      <p className="w-full rounded-xl border border-border bg-card px-4 py-12 text-center text-sm text-muted-foreground shadow-sm">
         {messages.centres.empty}
       </p>
     );

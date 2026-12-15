@@ -161,7 +161,7 @@ export function NewBloodRequestForm() {
   const bloodType = useWatch({ control: form.control, name: "blood_type" });
 
   return (
-    <section className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6">
+    <section className="flex w-full min-w-0 flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold text-foreground">
           {messages.hospital.requests.newTitle}

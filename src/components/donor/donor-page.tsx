@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { DashboardHeader } from "@/components/ui/dashboard-header";
 import { cn } from "@/lib/utils";
 
-/** Standard frame for donor pages: centred column with a page header. */
+/** Standard frame for donor pages: fills the content area, with a page header. */
 export function DonorPage({
   title,
   description,
@@ -20,7 +20,7 @@ export function DonorPage({
   return (
     <section
       className={cn(
-        "mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-8 pb-6 md:px-6",
+        "flex w-full flex-1 flex-col gap-6 px-4 pt-8 pb-6 sm:px-6 md:px-8 2xl:px-10",
         className,
       )}
     >

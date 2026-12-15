@@ -91,10 +91,13 @@ function useTabs() {
   return { pathname, tabs, sidebarTabs, isActive };
 }
 
-/** Pages that take over the whole screen (alert response) hide the nav. */
+/**
+ * Pages that take over the whole screen hide the app nav: the alert response
+ * screen, and the home page, which has its own top navbar.
+ */
 export function useDonorNavHidden() {
   const pathname = usePathname();
-  return pathname.startsWith("/requests/");
+  return pathname === "/" || pathname.startsWith("/requests/");
 }
 
 /** Mobile: floating glass tab bar. Hidden from md up (sidebar takes over). */
@@ -138,14 +141,14 @@ export function BottomTabs() {
   );
 }
 
-/** Tablet and desktop: floating glass sidebar with the same destinations. */
+/** Tablet and desktop: full-height sidebar flush to the window edge. */
 export function DonorSidebar() {
   const { sidebarTabs, isActive } = useTabs();
   const hidden = useDonorNavHidden();
   if (hidden) return null;
 
   return (
-    <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-64 flex-col rounded-3xl p-3 md:flex">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card p-3 md:flex">
       <Link
         href="/"
         className="mb-5 rounded-xl px-2 pt-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"

@@ -8,7 +8,7 @@ import { CentresList } from "./centres-list";
 export default function CentresPage() {
   return (
     <div className="dashboard-surface min-h-full">
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6">
+      <section className="flex w-full flex-1 flex-col gap-5 px-4 pt-8 pb-6 sm:px-6 md:px-8 2xl:px-10">
         <header className="flex flex-col gap-4">
           <Link
             href="/dashboard"

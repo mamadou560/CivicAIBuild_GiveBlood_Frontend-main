@@ -83,7 +83,6 @@ export function HospitalShell({ children }: { children: React.ReactNode }) {
       userDetail={messages.hospital.shell.portalLabel}
       logoutLabel={messages.hospital.shell.logout}
       onLogout={() => void logout()}
-      contentClassName="max-w-7xl"
     >
       {children}
     </PortalShell>
