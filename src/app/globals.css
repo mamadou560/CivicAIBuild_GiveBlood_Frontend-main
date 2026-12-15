@@ -9,8 +9,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-mono: var(--font-code);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --color-faint: var(--faint);
+  --color-border-strong: var(--border-strong);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -54,15 +57,16 @@
   --color-glass: var(--glass-bg);
   --color-glass-border: var(--glass-border);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.25);
-  --radius-2xl: calc(var(--radius) * 1.5);
-  --radius-3xl: calc(var(--radius) * 1.85);
-  --radius-4xl: calc(var(--radius) * 2.25);
+  /* Near-square corners, as in the reference (2–3px). */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+  --radius-4xl: 8px;
 
-  /* Soft, layered elevation. Short ambient shadow + long diffuse one. */
+  /* Hairlines do the work; only overlays carry a shadow. */
   --shadow-xs: var(--elevation-1);
   --shadow-sm: var(--elevation-1);
   --shadow-md: var(--elevation-2);
@@ -72,162 +76,171 @@
 }
 
 :root {
-  /* Inter via next/font/google exposes --font-inter; fall back to system stack. */
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Type: Poppins (display), Figtree (body), JetBrains Mono (labels). */
+  --font-sans: var(--font-figtree), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-poppins), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-code: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --background: #f3f5f9;
-  --foreground: #0f172a;
+  /* Light theme, derived from the dark reference: same warm rose-grey
+     neutrals, rose accent, hairline borders, no shadows. */
+  --background: #faf7f8;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #0a0a0a;
 
-  /* Interactive primary. Deep brand #750000 is --brand, not the default control color. */
-  --primary: #a61b1b;
-  --primary-hover: #8f1717;
-  --primary-subtle: #fdecec;
+  --primary: #e11d48;          /* rose-deep: 4.7:1 with white text */
+  --primary-hover: #be123c;
+  --primary-subtle: rgb(244 63 94 / 0.1);
   --primary-foreground: #ffffff;
-  --brand: #750000;
-  --navy: #0f2744;
+  --brand: #be123c;            /* rose as text on light surfaces */
+  --navy: #1e181b;
 
-  --secondary: #eef1f6;
-  --secondary-foreground: #0f172a;
-  --muted: #eef1f6;
-  --muted-foreground: #5b6577;
-  --accent: #fdecec;
-  --accent-foreground: #0f172a;
+  --secondary: #f3eef0;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f3eef0;
+  --muted-foreground: #5f5257;
+  --faint: #76686e;            /* mono labels, captions */
+  --accent: rgb(244 63 94 / 0.08);
+  --accent-foreground: #0a0a0a;
 
-  /* Emergency red. Not the brand. */
-  --destructive: #dc2626;
-  --emergency-light: #fee2e2;
-  --warning-light: #fef3c7;
-  --success-light: #dcfce7;
+  --destructive: #be123c;
+  --emergency-light: rgb(244 63 94 / 0.12);
+  --warning-light: rgb(253 216 53 / 0.24);
+  --success-light: rgb(61 214 140 / 0.16);
   --info: #0f766e;
 
-  /* Hairline borders for surfaces; inputs keep a firmer edge (WCAG 1.4.11). */
-  --border: rgb(15 23 42 / 0.09);
-  --input: #c9d1de;
+  --border: #e7dfe2;
+  --border-strong: #d3c8cc;
+  --input: #d3c8cc;
+  --ring: #e11d48;
 
-  --ring: #a61b1b;
+  --chart-1: #e11d48;
+  --chart-2: #b7860b;
+  --chart-3: #14895a;
+  --chart-4: #9f1239;
+  --chart-5: #76686e;
 
-  --chart-1: #a61b1b;
-  --chart-2: oklch(0.769 0.165 70.08);                /* amber-500 */
-  --chart-3: oklch(0.6 0.118 184.704);                /* sky-600 */
-  --chart-4: oklch(0.723 0.219 149.579);              /* green-600 */
-  --chart-5: oklch(0.554 0.046 257.417);              /* slate-500 */
+  /* Categorical series: the reference's rose, yellow and green, stepped for
+     contrast. Validated with dataviz validate_palette.js (CVD WARN 7.4, so
+     charts keep a legend, a table view and dashed lines as second cues). */
+  --series-1: #e11d48;
+  --series-2: #b7860b;
+  --series-3: #14895a;
 
-  /* Categorical series, validated for CVD (dataviz validate_palette.js).
-     Light: below 3:1 on white for 2 and 3, so charts ship a table view. */
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
+  --radius: 3px;
 
-  --radius: 0.875rem; /* 14px */
+  /* The reference uses hairline borders, not shadows. Only overlays lift. */
+  --elevation-1: none;
+  --elevation-2: 0 1px 0 rgb(10 10 10 / 0.03);
+  --elevation-3: 0 18px 40px -16px rgb(10 10 10 / 0.28);
 
-  --elevation-1: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
-  --elevation-2: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -8px rgb(15 23 42 / 0.10);
-  --elevation-3: 0 2px 6px rgb(15 23 42 / 0.05), 0 24px 48px -16px rgb(15 23 42 / 0.18);
-
-  /* Glass surfaces (floating chrome only: sidebar, top bar, tab bar, dialogs). */
-  --glass-bg: rgb(255 255 255 / 0.66);
+  /* Chrome (sidebar, top bar, tab bar) is solid in this system. */
+  --glass-bg: #ffffff;
   --glass-bg-solid: #ffffff;
-  --glass-border: rgb(255 255 255 / 0.7);
-  --glass-edge: rgb(15 23 42 / 0.07);
-  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-border: #e7dfe2;
+  --glass-edge: #e7dfe2;
+  --glass-highlight: transparent;
 
-  /* Ambient wash behind the glass, so the blur has something to pick up. */
-  --ambient-1: rgb(166 27 27 / 0.07);
-  --ambient-2: rgb(14 165 233 / 0.06);
+  --ambient-1: rgb(244 63 94 / 0.07);
+  --ambient-2: rgb(225 29 72 / 0.04);
 
-  --sidebar: var(--glass-bg);
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #a61b1b;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #e11d48;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fdecec;
-  --sidebar-accent-foreground: #a61b1b;
-  --sidebar-border: var(--glass-edge);
-  --sidebar-ring: #a61b1b;
+  --sidebar-accent: rgb(244 63 94 / 0.08);
+  --sidebar-accent-foreground: #be123c;
+  --sidebar-border: #e7dfe2;
+  --sidebar-ring: #e11d48;
 
   color-scheme: light;
 }
 
+/* Dark theme: the reference palette, value for value. */
 .dark {
-  --background: #000000;
-  --foreground: #ededed;
-  --card: #0b0b0c;
-  --card-foreground: #ededed;
-  --popover: #121213;
-  --popover-foreground: #ededed;
+  --background: #0a0a0a;       /* ink */
+  --foreground: #f6f1f2;       /* fg */
+  --card: #151113;             /* ink-2 */
+  --card-foreground: #f6f1f2;
+  --popover: #1e181b;          /* ink-3 */
+  --popover-foreground: #f6f1f2;
 
-  /* Fills stay deep red (white text keeps 6.5:1); red text is lightened below. */
-  --primary: #b91c1c;
-  --primary-hover: #a11818;
-  --primary-subtle: rgb(239 68 68 / 0.14);
+  --primary: #e11d48;          /* rose-deep fill, 4.7:1 with white */
+  --primary-hover: #be123c;
+  --primary-subtle: rgb(244 63 94 / 0.12);
   --primary-foreground: #ffffff;
-  --brand: #f87171;
-  --navy: #0b0b0c;
+  --brand: #f43f5e;            /* rose */
+  --navy: #151113;
 
-  --secondary: #18181a;
-  --secondary-foreground: #ededed;
-  --muted: #141415;
-  --muted-foreground: #a1a1a6;
-  --accent: rgb(239 68 68 / 0.14);
-  --accent-foreground: #ededed;
+  --secondary: #1e181b;
+  --secondary-foreground: #f6f1f2;
+  --muted: #1e181b;
+  --muted-foreground: #b8aaaf; /* fg-2 */
+  --faint: #8c7e84;            /* fg-3, nudged up from #7e7076 for 4.5:1 */
+  --accent: rgb(244 63 94 / 0.12);
+  --accent-foreground: #f6f1f2;
 
-  --destructive: #f87171;
-  --emergency-light: rgb(239 68 68 / 0.16);
-  --warning-light: rgb(245 158 11 / 0.16);
-  --success-light: rgb(34 197 94 / 0.16);
+  --destructive: #f43f5e;
+  --emergency-light: rgb(244 63 94 / 0.16);
+  --warning-light: rgb(253 216 53 / 0.14);
+  --success-light: rgb(61 214 140 / 0.12);
   --info: #0f766e;
 
-  --border: rgb(255 255 255 / 0.08);
-  --input: rgb(255 255 255 / 0.16);
-  --ring: #f87171;
+  --border: #241e21;           /* line-soft */
+  --border-strong: #332a2e;    /* line */
+  --input: #332a2e;
+  --ring: #f43f5e;
 
-  --chart-1: #ef4444;
-  --chart-2: oklch(0.769 0.165 70.08);
-  --chart-3: oklch(0.685 0.169 237.323);
-  --chart-4: oklch(0.723 0.219 149.579);
-  --chart-5: oklch(0.704 0.04 256.788);
+  --chart-1: #f43f5e;
+  --chart-2: #c79500;
+  --chart-3: #24b072;
+  --chart-4: #8e1d33;
+  --chart-5: #8c7e84;
 
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --series-3: #00a888;
+  --series-1: #f43f5e;
+  --series-2: #c79500;
+  --series-3: #24b072;
 
-  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
-  --elevation-3: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.65);
+  --elevation-1: none;
+  --elevation-2: none;
+  --elevation-3: 0 24px 48px -16px rgb(0 0 0 / 0.7);
 
-  --glass-bg: rgb(10 10 11 / 0.72);
-  --glass-bg-solid: #0a0a0b;
-  --glass-border: rgb(255 255 255 / 0.08);
-  --glass-edge: rgb(255 255 255 / 0.08);
-  --glass-highlight: rgb(255 255 255 / 0.06);
+  --glass-bg: #151113;
+  --glass-bg-solid: #151113;
+  --glass-border: #241e21;
+  --glass-edge: #241e21;
+  --glass-highlight: transparent;
 
-  --ambient-1: rgb(220 38 38 / 0.07);
-  --ambient-2: transparent;
+  --ambient-1: rgb(244 63 94 / 0.16);
+  --ambient-2: rgb(225 29 72 / 0.1);
 
-  --sidebar-foreground: #ededed;
-  --sidebar-primary: #b91c1c;
-  --sidebar-accent: rgb(239 68 68 / 0.16);
-  --sidebar-accent-foreground: #fecaca;
-  --sidebar-ring: #f87171;
+  --sidebar: #151113;
+  --sidebar-foreground: #f6f1f2;
+  --sidebar-primary: #e11d48;
+  --sidebar-accent: rgb(244 63 94 / 0.12);
+  --sidebar-accent-foreground: #f43f5e;
+  --sidebar-border: #241e21;
+  --sidebar-ring: #f43f5e;
 
   color-scheme: dark;
 }
 
-/* Status colors as *text* are too dark on dark surfaces. Fills (badges with
-   white text) keep the base color, so only the text utilities change. */
-.dark .text-primary,
-.dark .hover\:text-primary:hover,
+/* Accent text uses rose; status text is lifted on dark surfaces. Fills keep
+   their base colours, so only the text utilities change. */
+.text-primary,
+.hover\:text-primary:hover {
+  color: var(--brand);
+}
 .dark .text-emergency {
-  color: #f87171;
+  color: #f43f5e;
 }
 .dark .text-warning {
-  color: #fbbf24;
+  color: #fdd835;
 }
 .dark .text-success {
-  color: #4ade80;
+  color: #3dd68c;
 }
 .dark .text-info {
   color: #5eead4;
@@ -244,52 +257,90 @@
   }
   body {
     @apply bg-background text-foreground;
+    line-height: 1.55;
     background-image:
-      radial-gradient(60rem 40rem at 0% -10%, var(--ambient-1), transparent 60%),
-      radial-gradient(50rem 36rem at 100% 0%, var(--ambient-2), transparent 60%);
+      radial-gradient(58vw 46vh at 12% 8%, var(--ambient-1), transparent 62%),
+      radial-gradient(48vw 40vh at 92% 96%, var(--ambient-2), transparent 66%);
     background-attachment: fixed;
     background-repeat: no-repeat;
   }
-  h1, h2, h3 {
-    letter-spacing: -0.015em;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.04em;
+  }
+  /* Highlighted phrase in a heading: upright, rose. */
+  :is(h1, h2, h3) em {
+    font-style: normal;
+    color: var(--brand);
   }
   ::selection {
-    background: rgb(166 27 27 / 0.18);
+    background: rgb(244 63 94 / 0.25);
   }
 }
 
-/* ---------- Glass ----------
- * Frosted surface for floating chrome. Text on it must still pass contrast
- * against the worst-case backdrop, so the fill stays fairly opaque.
- * Fallbacks: solid fill where backdrop-filter is unsupported or the person
- * asks for reduced transparency.
- */
+/* Mono kicker above a heading, with a fading rule after it. */
+@utility eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brand);
+
+  &::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    max-width: 120px;
+    background: linear-gradient(90deg, rgb(244 63 94 / 0.55), transparent);
+  }
+}
+
+/* Page heading: Poppins bold, tight tracking, fluid size. */
+@utility page-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.15rem + 1.6vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* Small mono label: stat names, table meta, footers. */
+@utility label-mono {
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* Chrome surface (sidebar, top bar, tab bar). Solid, hairline edge. */
 @utility glass {
   background-color: var(--glass-bg-solid);
   border: 1px solid var(--glass-edge);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    var(--elevation-2);
-
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--glass-bg);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--glass-bg-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
-/* Solid content surface: the default for anything people read. */
+/* Content surface: ink-2 card with a soft hairline. */
 @utility surface {
   background-color: var(--card);
   color: var(--card-foreground);
   border: 1px solid var(--border);
-  box-shadow: var(--elevation-1);
+}
+
+/* Highlighted surface: rose hairline and a faint rose wash. */
+@utility surface-accent {
+  border: 1px solid rgb(244 63 94 / 0.45);
+  background: linear-gradient(165deg, rgb(244 63 94 / 0.11), rgb(244 63 94 / 0.02)), var(--card);
 }
 
 @media (prefers-reduced-motion: no-preference) {
