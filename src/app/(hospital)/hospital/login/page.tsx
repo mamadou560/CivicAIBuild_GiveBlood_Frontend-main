@@ -33,8 +33,8 @@ export default function HospitalLoginPage() {
 
 function LoginFallback() {
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <section className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-8">
+    <div className="min-h-dvh">
+      <section className="surface mx-auto my-8 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-6 rounded-3xl p-6 shadow-lg sm:my-[10vh] sm:p-8">
         <div className="flex items-center gap-2 text-brand">
           <Droplets aria-hidden className="size-6" />
           <span className="text-sm font-semibold">{messages.app.name}</span>
@@ -95,8 +95,8 @@ function HospitalLoginInner() {
   });
 
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <section className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-8">
+    <div className="min-h-dvh">
+      <section className="surface mx-auto my-8 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-6 rounded-3xl p-6 shadow-lg sm:my-[10vh] sm:p-8">
         <header className="flex flex-col gap-2">
           <div className="flex items-center gap-2 text-brand">
             <Droplets aria-hidden className="size-6" />
@@ -138,7 +138,7 @@ function HospitalLoginInner() {
               aria-describedby={
                 form.formState.errors.email ? "staff-email-error" : undefined
               }
-              className="h-11 bg-white aria-invalid:border-border aria-invalid:ring-0"
+              className="h-11 bg-card aria-invalid:border-border aria-invalid:ring-0"
               {...form.register("email")}
             />
             {form.formState.errors.email && (
@@ -172,7 +172,7 @@ function HospitalLoginInner() {
                   ? "staff-password-error"
                   : undefined
               }
-              className="h-11 bg-white aria-invalid:border-border aria-invalid:ring-0"
+              className="h-11 bg-card aria-invalid:border-border aria-invalid:ring-0"
               {...form.register("password")}
             />
             {form.formState.errors.password && (

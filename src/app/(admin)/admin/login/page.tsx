@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
 
 function LoginFallback() {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-8">
+    <section className="surface mx-auto my-8 flex w-[calc(100%-2rem)] max-w-md flex-col gap-6 rounded-3xl p-6 shadow-lg sm:my-[10vh] sm:p-8">
       <div className="flex items-center gap-2 text-red-600">
         <Droplets aria-hidden className="size-6" />
         <span className="text-sm font-semibold">{messages.app.name}</span>
@@ -95,7 +95,7 @@ function AdminLoginInner() {
   });
 
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-8">
+    <section className="surface mx-auto my-8 flex w-[calc(100%-2rem)] max-w-md flex-col gap-6 rounded-3xl p-6 shadow-lg sm:my-[10vh] sm:p-8">
       <div className="flex items-center gap-2 text-red-600">
         <Droplets aria-hidden className="size-6" />
         <span className="text-sm font-semibold">{messages.app.name}</span>
@@ -175,7 +175,7 @@ function AdminLoginInner() {
 
         <Button
           type="submit"
-          className="h-11 bg-red-600 hover:bg-red-700"
+          className="h-11 bg-red-600 hover:bg-red-600/90"
           disabled={form.formState.isSubmitting}
         >
           {form.formState.isSubmitting ? (

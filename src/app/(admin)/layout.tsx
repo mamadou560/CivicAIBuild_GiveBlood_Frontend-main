@@ -36,7 +36,7 @@ function AdminLayoutBody({ children }: { children: React.ReactNode }) {
 
 function AdminShellSkeleton() {
   return (
-    <div className="flex min-h-full flex-col gap-4 bg-slate-50 p-6">
+    <div className="flex min-h-full flex-col gap-4 p-6">
       <Skeleton className="h-12 w-full max-w-6xl" />
       <Skeleton className="h-64 w-full max-w-6xl" />
     </div>

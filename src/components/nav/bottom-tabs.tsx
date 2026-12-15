@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { HelpCircle, Heart, MapPin, User } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
+import { BrandMark } from "@/components/brand/brand-mark";
+import { ThemeIconButton, ThemeSegmented } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/auth-context";
 import { messages } from "@/lib/i18n/messages";
@@ -36,48 +38,99 @@ const FAQ_TAB: Tab = {
   Icon: HelpCircle,
 };
 
-export function BottomTabs() {
+function useTabs() {
   const pathname = usePathname();
   const { status } = useAuth();
-
-  if (pathname.startsWith("/requests/")) return null;
-
   const thirdTab = status === "unauthenticated" ? FAQ_TAB : PROFILE_TAB;
   const tabs: readonly Tab[] = [HOME_TAB, CENTRES_TAB, thirdTab];
-  const isLanding = pathname === "/";
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+  return { pathname, tabs, isActive };
+}
+
+/** Pages that take over the whole screen (alert response) hide the nav. */
+export function useDonorNavHidden() {
+  const pathname = usePathname();
+  return pathname.startsWith("/requests/");
+}
+
+/** Mobile: floating glass tab bar. Hidden from md up (sidebar takes over). */
+export function BottomTabs() {
+  const { tabs, isActive } = useTabs();
+  const hidden = useDonorNavHidden();
+  if (hidden) return null;
 
   return (
     <nav
-      aria-label="Primary"
-      className={cn(
-        "sticky bottom-0 left-0 right-0 z-20 w-full border-t",
-        isLanding
-          ? "border-red-100/70 bg-transparent"
-          : "border-slate-200 bg-white",
-      )}
+      aria-label={messages.nav.primary}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
     >
-      <ul className="mx-auto flex w-full max-w-xl items-stretch justify-around">
+      <div className="glass pointer-events-auto flex w-full max-w-md items-center gap-1 rounded-[1.75rem] p-1.5">
+        <ul className="flex flex-1 items-stretch">
+          {tabs.map(({ href, label, Icon }) => {
+            const active = isActive(href);
+            return (
+              <li key={href} className="flex-1">
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[0.6875rem] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    active
+                      ? "bg-primary-subtle text-primary"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon aria-hidden className="size-5" />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <span aria-hidden className="h-8 w-px bg-border" />
+        <ThemeIconButton variant="plain" className="size-14 rounded-[1.375rem]" />
+      </div>
+    </nav>
+  );
+}
+
+/** Tablet and desktop: floating glass sidebar with the same destinations. */
+export function DonorSidebar() {
+  const { tabs, isActive } = useTabs();
+  const hidden = useDonorNavHidden();
+  if (hidden) return null;
+
+  return (
+    <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-64 flex-col rounded-3xl p-3 md:flex">
+      <Link
+        href="/"
+        className="mb-5 rounded-xl px-2 pt-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <BrandMark caption={messages.app.tagline} />
+      </Link>
+      <nav aria-label={messages.nav.primary} className="flex flex-1 flex-col gap-1">
         {tabs.map(({ href, label, Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          const active = isActive(href);
           return (
-            <li key={href} className="flex-1">
-              <Link
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-16 min-h-[44px] flex-col items-center justify-center gap-1 text-xs font-medium",
-                  active
-                    ? "text-primary"
-                    : "text-slate-500 hover:text-slate-900",
-                )}
-              >
-                <Icon aria-hidden className="size-5" />
-                {label}
-              </Link>
-            </li>
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "group inline-flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                active
+                  ? "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(127_29_29/0.25),0_8px_18px_-8px_rgb(166_27_27/0.6)]"
+                  : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
+              )}
+            >
+              <Icon aria-hidden className="size-[1.125rem] shrink-0" />
+              {label}
+            </Link>
           );
         })}
-      </ul>
-    </nav>
+      </nav>
+      <ThemeSegmented />
+    </aside>
   );
 }
