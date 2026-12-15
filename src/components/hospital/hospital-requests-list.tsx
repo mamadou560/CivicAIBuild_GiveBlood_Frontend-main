@@ -39,10 +39,10 @@ const FILTERS: { value: StaffRequestListFilter; label: string }[] = [
 
 const PER_PAGE = 20;
 
-const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
 const secondaryActionClass =
-  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+  "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";
 
 const primaryActionClass = cn(
   buttonVariants({ variant: "default" }),
@@ -119,7 +119,7 @@ export function HospitalRequestsList() {
                 "inline-flex h-11 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 active
                   ? "border-primary bg-primary-subtle text-primary"
-                  : "border-border bg-white text-foreground hover:bg-primary-subtle",
+                  : "border-border bg-card text-foreground hover:bg-primary-subtle",
               )}
             >
               {item.label}

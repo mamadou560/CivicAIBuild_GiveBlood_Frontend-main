@@ -27,13 +27,13 @@ export default function LandingPage() {
         <div className="flex flex-col gap-3">
           <Link
             href="/register"
-            className="flex h-12 items-center justify-center rounded-lg bg-red-600 px-5 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+            className="flex h-12 items-center justify-center rounded-lg bg-red-600 px-5 text-sm font-medium text-white transition-colors hover:bg-red-600/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
           >
             {messages.landing.registerCta}
           </Link>
           <Link
             href="/login"
-            className="flex h-12 items-center justify-center rounded-lg px-5 text-sm font-medium text-slate-700 transition-colors hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+            className="flex h-12 items-center justify-center rounded-lg px-5 text-sm font-medium text-slate-700 transition-colors hover:bg-card/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
           >
             {messages.landing.loginCta}
           </Link>

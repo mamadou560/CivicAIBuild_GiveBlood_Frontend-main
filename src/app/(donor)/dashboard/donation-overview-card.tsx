@@ -196,7 +196,7 @@ function DonationYearChart({ donations }: { donations: DonationRecord[] }) {
               cx={point.x}
               cy={point.y}
               r={4}
-              className="fill-white stroke-primary"
+              className="fill-card stroke-primary"
               strokeWidth={2}
             />
             <text

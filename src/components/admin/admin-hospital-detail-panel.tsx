@@ -159,7 +159,7 @@ export function AdminHospitalDetailPanel({ hospitalId }: { hospitalId: number })
       </div>
 
       <section
-        className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+        className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
         aria-labelledby="hospital-details-title"
       >
         <h2
@@ -232,7 +232,7 @@ export function AdminHospitalDetailPanel({ hospitalId }: { hospitalId: number })
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+        <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-slate-200">
           {staffQuery.isPending ? (
             <div className="space-y-2 p-4">
               <Skeleton className="h-10 w-full" />

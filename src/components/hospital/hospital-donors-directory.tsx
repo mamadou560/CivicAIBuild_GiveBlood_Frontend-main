@@ -38,13 +38,13 @@ import { cn } from "@/lib/utils";
 
 const PER_PAGE = 20;
 
-const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
 const secondaryActionClass =
-  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+  "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";
 
 const controlClass =
-  "h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-11 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 type VerifiedFilter = "all" | "yes" | "no";
 type EligibleFilter = "all" | "yes" | "no";
@@ -153,7 +153,7 @@ export function HospitalDonorsDirectory() {
               />
               <Input
                 id="donor-search"
-                className="h-11 bg-white pl-9 text-foreground"
+                className="h-11 bg-card pl-9 text-foreground"
                 placeholder={messages.hospital.donors.searchPlaceholder}
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
@@ -375,7 +375,7 @@ export function HospitalDonorsDirectory() {
           if (!open) setVerifyTarget(null);
         }}
       >
-        <DialogContent className="border border-border bg-white text-foreground shadow-sm sm:max-w-md">
+        <DialogContent className="border border-border bg-card text-foreground shadow-sm sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base font-semibold text-foreground">
               {messages.hospital.donors.verifyTitle}
@@ -408,7 +408,7 @@ export function HospitalDonorsDirectory() {
                       "inline-flex h-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                       selected
                         ? "border-primary bg-primary-subtle text-primary"
-                        : "border-border bg-white text-foreground hover:bg-primary-subtle",
+                        : "border-border bg-card text-foreground hover:bg-primary-subtle",
                     )}
                     onClick={() => setVerifyType(type)}
                   >
@@ -419,7 +419,7 @@ export function HospitalDonorsDirectory() {
             </div>
           </fieldset>
 
-          <DialogFooter className="border-border bg-white">
+          <DialogFooter className="border-border bg-card">
             <Button
               type="button"
               variant="outline"
@@ -452,7 +452,7 @@ function DonorBloodType({ type }: { type: StaffDonorListItem["blood_type"] }) {
     return <span className="text-sm text-muted-foreground">?</span>;
   }
   return (
-    <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-white px-2.5 py-0.5 text-xs font-semibold text-foreground">
+    <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground">
       {type}
     </span>
   );

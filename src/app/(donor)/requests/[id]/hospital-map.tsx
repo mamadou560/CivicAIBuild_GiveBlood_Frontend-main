@@ -40,7 +40,7 @@ export function HospitalMap({
         href={directionsHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-card px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
       >
         {messages.request.directions}
         <ExternalLink aria-hidden className="size-4" />

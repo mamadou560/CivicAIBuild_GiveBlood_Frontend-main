@@ -280,7 +280,7 @@ export function AdminDonorsPanel() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-1">
           <Label htmlFor="admin-donor-search">
             {messages.admin.donors.searchLabel}
@@ -393,7 +393,7 @@ export function AdminDonorsPanel() {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+      <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-slate-200">
         {query.isPending && !query.data ? (
           <div className="space-y-2 p-4">
             <Skeleton className="h-10 w-full" />

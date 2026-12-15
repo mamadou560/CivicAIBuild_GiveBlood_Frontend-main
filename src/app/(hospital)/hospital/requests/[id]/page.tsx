@@ -28,10 +28,10 @@ import {
 } from "@/lib/supabase/staff-responses";
 import { cn } from "@/lib/utils";
 
-const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
 const secondaryActionClass =
-  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+  "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";
 
 const REQUEST_RAIL: Record<StaffBloodRequest["urgency"], string> = {
   critical: "border-l-4 border-l-emergency",

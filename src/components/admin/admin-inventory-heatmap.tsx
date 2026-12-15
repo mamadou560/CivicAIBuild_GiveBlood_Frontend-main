@@ -31,7 +31,7 @@ export function AdminInventoryHeatmap({
 
   return (
     <section
-      className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+      className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
       aria-labelledby="admin-heatmap-title"
     >
       <header className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
@@ -82,7 +82,7 @@ export function AdminInventoryHeatmap({
               <tr className="border-b border-slate-200 text-left">
                 <th
                   scope="col"
-                  className="sticky left-0 bg-white px-2 py-2 font-medium text-slate-700"
+                  className="sticky left-0 bg-card px-2 py-2 font-medium text-slate-700"
                 >
                   {messages.admin.dashboard.heatmapHospitalCol}
                 </th>
@@ -112,7 +112,7 @@ export function AdminInventoryHeatmap({
                   >
                     <th
                       scope="row"
-                      className="sticky left-0 bg-white px-2 py-2 text-left font-medium text-slate-900"
+                      className="sticky left-0 bg-card px-2 py-2 text-left font-medium text-slate-900"
                     >
                       <span className="block truncate max-w-[12rem]">
                         {row.hospital_name ?? "—"}

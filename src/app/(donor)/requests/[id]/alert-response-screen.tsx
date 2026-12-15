@@ -89,7 +89,7 @@ function AlertResponseContent({ request }: { request: DonorRequestView }) {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-white">
+    <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-card">
       <div
         role="alert"
         className={cn(
@@ -268,7 +268,7 @@ function AcceptedPanel({
       {contactName && contactPhone && (
         <a
           href={`tel:${contactPhone}`}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-green-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-green-600/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
         >
           <Phone aria-hidden className="size-4" />
           {messages.request.contactPost(contactName, contactPhone)}

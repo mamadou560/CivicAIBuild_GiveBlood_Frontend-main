@@ -24,6 +24,21 @@ const FULFILLMENT_COLORS = {
   cancelled: "#64748b", // slate-500
 } as const;
 
+const AXIS_TICK = { fontSize: 12, fill: "var(--muted-foreground)" };
+
+const TOOLTIP_PROPS = {
+  cursor: { fill: "var(--muted)" },
+  contentStyle: {
+    background: "var(--popover)",
+    color: "var(--popover-foreground)",
+    border: "1px solid var(--border)",
+    borderRadius: 12,
+    boxShadow: "var(--elevation-2)",
+  },
+  labelStyle: { color: "var(--popover-foreground)", fontWeight: 600 },
+  itemStyle: { color: "var(--popover-foreground)" },
+} as const;
+
 function ChartCard({
   title,
   description,
@@ -37,7 +52,7 @@ function ChartCard({
 }) {
   return (
     <section
-      className="flex min-h-72 flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+      className="flex min-h-72 flex-col rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
       aria-label={title}
     >
       <header className="mb-3">
@@ -146,20 +161,20 @@ export function AdminDashboardCharts({
               layout="vertical"
               margin={{ top: 8, right: 16, left: 8, bottom: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" horizontal={false} />
+              <XAxis type="number" allowDecimals={false} tick={AXIS_TICK} />
               <YAxis
                 type="category"
                 dataKey="blood_type"
                 width={44}
-                tick={{ fontSize: 12 }}
+                tick={AXIS_TICK}
               />
-              <Tooltip />
+              <Tooltip {...TOOLTIP_PROPS} />
               <Bar
                 dataKey="count"
-                fill="#f01e2c"
+                fill="var(--chart-1)"
                 name={messages.admin.dashboard.chartDonorsSeries}
-                radius={[0, 4, 4, 0]}
+                radius={[0, 6, 6, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -179,22 +194,22 @@ export function AdminDashboardCharts({
               data={byCity}
               margin={{ top: 8, right: 8, left: 0, bottom: 48 }}
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="city"
                 interval={0}
                 angle={-35}
                 textAnchor="end"
                 height={60}
-                tick={{ fontSize: 11 }}
+                tick={{ ...AXIS_TICK, fontSize: 11 }}
               />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-              <Tooltip />
+              <YAxis allowDecimals={false} tick={AXIS_TICK} />
+              <Tooltip {...TOOLTIP_PROPS} />
               <Bar
                 dataKey="count"
-                fill="#f01e2c"
+                fill="var(--chart-1)"
                 name={messages.admin.dashboard.chartDonorsSeries}
-                radius={[4, 4, 0, 0]}
+                radius={[6, 6, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -223,10 +238,11 @@ export function AdminDashboardCharts({
                     <Cell
                       key={slice.key}
                       fill={FULFILLMENT_COLORS[slice.key]}
+                      stroke="var(--card)"
                     />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip {...TOOLTIP_PROPS} />
                 <Legend
                   verticalAlign="bottom"
                   formatter={(value) => (

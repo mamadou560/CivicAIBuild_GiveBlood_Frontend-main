@@ -13,7 +13,7 @@ export function FaqAccordion() {
     <Accordion
       multiple
       aria-label={messages.faq.title}
-      className="rounded-xl border border-slate-200 bg-white px-4"
+      className="rounded-xl border border-slate-200 bg-card px-4"
     >
       {messages.faq.items.map((item) => (
         <AccordionItem key={item.id} value={item.id}>

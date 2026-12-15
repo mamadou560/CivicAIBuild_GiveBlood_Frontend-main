@@ -101,7 +101,7 @@ export function ActiveRequestRow({
       ) : (
       <article
         className={cn(
-          "flex items-center gap-3 rounded-xl border bg-background px-3 py-3 transition-colors hover:bg-white sm:px-3.5 sm:py-3.5",
+          "flex items-center gap-3 rounded-xl border bg-background px-3 py-3 transition-colors hover:bg-card sm:px-3.5 sm:py-3.5",
           urgency === "critical" ? "border-emergency/40" : "border-border",
         )}
       >

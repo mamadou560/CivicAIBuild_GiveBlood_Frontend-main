@@ -667,7 +667,7 @@ function RadioLabel({ value, current, label }: RadioLabelProps) {
   return (
     <label
       className={cn(
-        "flex h-11 cursor-pointer items-center gap-2 rounded-lg border bg-white px-3 text-sm text-foreground transition-colors",
+        "flex h-11 cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 text-sm text-foreground transition-colors",
         active
           ? "border-primary bg-primary-subtle"
           : "border-border",

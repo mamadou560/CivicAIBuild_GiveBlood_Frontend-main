@@ -24,12 +24,12 @@ import {
   updateStaffHospitalSettings,
 } from "@/lib/supabase/staff-settings";
 
-const cardClass = "rounded-xl border border-border bg-white p-4 shadow-sm sm:p-6";
+const cardClass = "rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6";
 
 const secondaryActionClass =
-  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+  "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";
 
-const inputClass = "h-11 bg-white text-foreground aria-invalid:bg-white";
+const inputClass = "h-11 bg-card text-foreground aria-invalid:bg-card";
 
 const hospitalSchema = z.object({
   phone,
@@ -206,7 +206,7 @@ export function HospitalSettingsPanel() {
               render={({ field }) => (
                 <PhoneInput
                   id="hospital-phone"
-                  className="border-border bg-white"
+                  className="border-border bg-card"
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
@@ -315,7 +315,7 @@ export function HospitalSettingsPanel() {
             render={({ field }) => (
               <PhoneInput
                 id="account-phone"
-                className="border-border bg-white"
+                className="border-border bg-card"
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}

@@ -6,7 +6,7 @@ const STYLES: Record<InventoryStatus, string> = {
   ok: "bg-green-50 text-green-800 ring-green-200",
   low: "bg-amber-50 text-amber-800 ring-amber-200",
   critical: "bg-red-50 text-red-800 ring-red-200",
-  empty: "bg-slate-900 text-white ring-slate-900",
+  empty: "bg-foreground text-background ring-foreground",
 };
 
 export interface InventoryStatusBadgeProps {

@@ -31,10 +31,10 @@ import {
 } from "@/lib/supabase/staff-requests";
 import { cn } from "@/lib/utils";
 
-const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
 const secondaryActionClass =
-  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+  "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";
 
 const primaryActionClass = cn(
   buttonVariants({ variant: "default" }),

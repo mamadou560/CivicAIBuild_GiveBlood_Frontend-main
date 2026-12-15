@@ -28,10 +28,10 @@ import {
 } from "@/lib/supabase/staff-inventory";
 import { cn } from "@/lib/utils";
 
-const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
 const secondaryActionClass =
-  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+  "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";
 
 const STOCK_RAIL: Record<InventoryStatus, string> = {
   ok: "border-l-success",
@@ -478,7 +478,7 @@ function UnitsControl({
         inputMode="numeric"
         min={0}
         step={1}
-        className="h-11 w-24 bg-white text-center text-base font-semibold text-foreground"
+        className="h-11 w-24 bg-card text-center text-base font-semibold text-foreground"
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         value={draft}

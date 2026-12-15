@@ -58,7 +58,7 @@ const URGENCY_OPTIONS: {
     title: messages.hospital.requests.urgencyOptions.critical.title,
     description: messages.hospital.requests.urgencyOptions.critical.description,
     Icon: Siren,
-    selected: "border-emergency bg-white ring-1 ring-emergency",
+    selected: "border-emergency bg-card ring-1 ring-emergency",
     iconWrap: "bg-emergency text-white",
   },
   {
@@ -66,7 +66,7 @@ const URGENCY_OPTIONS: {
     title: messages.hospital.requests.urgencyOptions.urgent.title,
     description: messages.hospital.requests.urgencyOptions.urgent.description,
     Icon: Clock,
-    selected: "border-warning bg-white ring-1 ring-warning",
+    selected: "border-warning bg-card ring-1 ring-warning",
     iconWrap: "bg-warning text-white",
   },
   {
@@ -74,7 +74,7 @@ const URGENCY_OPTIONS: {
     title: messages.hospital.requests.urgencyOptions.routine.title,
     description: messages.hospital.requests.urgencyOptions.routine.description,
     Icon: Info,
-    selected: "border-slate-400 bg-white ring-1 ring-slate-400",
+    selected: "border-slate-400 bg-card ring-1 ring-slate-400",
     iconWrap: "bg-slate-600 text-white",
   },
 ];
@@ -173,7 +173,7 @@ export function NewBloodRequestForm() {
 
       <div
         role="status"
-        className="flex gap-3 rounded-xl border border-border bg-white px-4 py-3 text-foreground shadow-sm"
+        className="flex gap-3 rounded-xl border border-border bg-card px-4 py-3 text-foreground shadow-sm"
       >
         <RadioTower aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
@@ -187,7 +187,7 @@ export function NewBloodRequestForm() {
       </div>
 
       <form
-        className="flex flex-col gap-8 rounded-xl border border-border bg-white p-4 shadow-sm sm:p-6"
+        className="flex flex-col gap-8 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6"
         onSubmit={onSubmit}
         noValidate
       >
@@ -229,7 +229,7 @@ export function NewBloodRequestForm() {
                     isAny && "col-span-3 sm:col-span-1",
                     selected
                       ? "border-primary bg-primary-subtle text-primary"
-                      : "border-border bg-white text-foreground hover:bg-primary-subtle",
+                      : "border-border bg-card text-foreground hover:bg-primary-subtle",
                   )}
                 >
                   {isAny ? messages.hospital.requests.bloodTypeAny : type}
@@ -260,7 +260,7 @@ export function NewBloodRequestForm() {
             <Button
               type="button"
               variant="outline"
-              className="size-11 shrink-0 border-border bg-white p-0 text-primary hover:bg-primary-subtle hover:text-primary-hover"
+              className="size-11 shrink-0 border-border bg-card p-0 text-primary hover:bg-primary-subtle hover:text-primary-hover"
               aria-label="Decrease units"
               disabled={units <= 1}
               onClick={() =>
@@ -279,7 +279,7 @@ export function NewBloodRequestForm() {
               inputMode="numeric"
               min={1}
               max={10}
-              className="h-11 w-20 bg-white text-center text-base font-semibold text-foreground aria-invalid:bg-white"
+              className="h-11 w-20 bg-card text-center text-base font-semibold text-foreground aria-invalid:bg-card"
               aria-invalid={Boolean(form.formState.errors.units_needed)}
               aria-describedby={
                 form.formState.errors.units_needed
@@ -291,7 +291,7 @@ export function NewBloodRequestForm() {
             <Button
               type="button"
               variant="outline"
-              className="size-11 shrink-0 border-border bg-white p-0 text-primary hover:bg-primary-subtle hover:text-primary-hover"
+              className="size-11 shrink-0 border-border bg-card p-0 text-primary hover:bg-primary-subtle hover:text-primary-hover"
               aria-label="Increase units"
               disabled={units >= 10}
               onClick={() =>
@@ -337,7 +337,7 @@ export function NewBloodRequestForm() {
                     })
                   }
                   className={cn(
-                    "flex min-h-22 flex-col items-start gap-2 rounded-xl border bg-white p-4 text-left shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                    "flex min-h-22 flex-col items-start gap-2 rounded-xl border bg-card p-4 text-left shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                     selected
                       ? option.selected
                       : "border-border hover:bg-slate-50",
@@ -380,7 +380,7 @@ export function NewBloodRequestForm() {
             </p>
             <Input
               id="contact-name"
-              className="h-11 bg-white text-foreground aria-invalid:bg-white"
+              className="h-11 bg-card text-foreground aria-invalid:bg-card"
               autoComplete="name"
               aria-invalid={Boolean(form.formState.errors.contact_name)}
               aria-describedby={
@@ -407,7 +407,7 @@ export function NewBloodRequestForm() {
               render={({ field }) => (
                 <PhoneInput
                   id="contact-phone"
-                  className="bg-white"
+                  className="bg-card"
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
@@ -447,9 +447,9 @@ export function NewBloodRequestForm() {
                 : undefined
             }
             className={cn(
-              "min-h-24 w-full rounded-lg border border-input bg-white px-3 py-2 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm",
+              "min-h-24 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm",
               form.formState.errors.patient_notes &&
-                "border-destructive bg-white ring-1 ring-destructive/25",
+                "border-destructive bg-card ring-1 ring-destructive/25",
             )}
             {...form.register("patient_notes")}
           />
@@ -465,7 +465,7 @@ export function NewBloodRequestForm() {
             href="/hospital/requests"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "inline-flex h-11 w-full items-center justify-center border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover sm:w-auto",
+              "inline-flex h-11 w-full items-center justify-center border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover sm:w-auto",
             )}
           >
             {messages.hospital.requests.cancel}

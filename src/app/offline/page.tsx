@@ -20,13 +20,13 @@ export default function OfflinePage() {
       <nav className="mt-2 flex flex-wrap justify-center gap-2">
         <Link
           href="/centres"
-          className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 bg-card px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
         >
           {messages.pwa.offlineCentres}
         </Link>
         <Link
           href="/faq"
-          className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-200 bg-card px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
         >
           {messages.pwa.offlineFaq}
         </Link>

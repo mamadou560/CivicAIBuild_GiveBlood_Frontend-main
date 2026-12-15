@@ -141,7 +141,7 @@ function LoginPageInner() {
             id="email"
             type="email"
             autoComplete="email"
-            className="h-11 bg-white aria-invalid:border-border aria-invalid:ring-0"
+            className="h-11 bg-card aria-invalid:border-border aria-invalid:ring-0"
             aria-invalid={Boolean(emailError) || undefined}
             aria-describedby={emailError ? "email-error" : undefined}
             {...form.register("email")}
@@ -163,7 +163,7 @@ function LoginPageInner() {
             id="password"
             type="password"
             autoComplete="current-password"
-            className="h-11 bg-white aria-invalid:border-border aria-invalid:ring-0"
+            className="h-11 bg-card aria-invalid:border-border aria-invalid:ring-0"
             aria-invalid={Boolean(passwordError) || undefined}
             aria-describedby={passwordError ? "password-error" : undefined}
             {...form.register("password")}

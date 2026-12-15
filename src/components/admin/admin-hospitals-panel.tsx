@@ -107,7 +107,7 @@ export function AdminHospitalsPanel() {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+      <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-slate-200">
         {query.isPending ? (
           <div className="space-y-2 p-4">
             <Skeleton className="h-10 w-full" />

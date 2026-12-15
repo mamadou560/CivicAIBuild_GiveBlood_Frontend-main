@@ -95,7 +95,7 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
     >
       <Button
         type="button"
-        className="h-11 bg-red-600 hover:bg-red-700"
+        className="h-11 bg-red-600 hover:bg-red-600/90"
         onClick={() => setOpen(true)}
       >
         <Plus aria-hidden className="mr-2 size-4" />
@@ -264,7 +264,7 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
             </Button>
             <Button
               type="submit"
-              className="h-11 bg-red-600 hover:bg-red-700"
+              className="h-11 bg-red-600 hover:bg-red-600/90"
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting ? (
