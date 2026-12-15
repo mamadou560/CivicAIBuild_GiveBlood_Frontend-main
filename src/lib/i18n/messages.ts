@@ -13,6 +13,16 @@ export const messages = {
     centres: "Centres",
     profile: "Profile",
     faq: "FAQ",
+    primary: "Primary",
+    openMenu: "Open menu",
+  },
+  theme: {
+    label: "Appearance",
+    light: "Light",
+    dark: "Dark",
+    system: "Match system",
+    switchToLight: "Switch to light mode",
+    switchToDark: "Switch to dark mode",
   },
   landing: {
     heroTitleLead: "Blood Donors",
@@ -326,6 +336,7 @@ export const messages = {
     shell: {
       hospitalFallback: "Hospital",
       logout: "Sign out",
+      portalLabel: "Donation Centre",
     },
     login: {
       title: "Hospital staff sign in",
