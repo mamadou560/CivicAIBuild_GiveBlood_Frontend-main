@@ -36,13 +36,13 @@ const HUES = [
   "teal", "cyan", "sky", "blue", "indigo", "violet", "purple", "pink",
 ];
 
-// Dark surfaces for the light end of the neutral scale; the rest mirrors
-// the original scale.
+// Dark mode is true black, so neutrals carry no blue tint: the light end
+// becomes near-black greys and the rest mirrors Tailwind's neutral scale.
 const NEUTRAL_DARK = {
-  50: "#121a28",
-  100: "#182132",
-  200: "#243044",
-  300: "#334057",
+  50: "#0f0f10",
+  100: "#161617",
+  200: "#232325",
+  300: "#303033",
 };
 const NEUTRAL_MIRROR = {
   400: "500",
@@ -65,7 +65,7 @@ for (const n of NEUTRALS) {
     lines.push(`  --color-${n}-${shade}: ${value};`);
   }
   for (const [shade, from] of Object.entries(NEUTRAL_MIRROR)) {
-    lines.push(`  --color-${n}-${shade}: ${palette[n][from]};`);
+    lines.push(`  --color-${n}-${shade}: ${palette.neutral[from]};`);
   }
 }
 for (const h of HUES) {

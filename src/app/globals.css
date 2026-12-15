@@ -152,12 +152,12 @@
 }
 
 .dark {
-  --background: #070b14;
-  --foreground: #e6ebf3;
-  --card: #0f1523;
-  --card-foreground: #e6ebf3;
-  --popover: #121a2a;
-  --popover-foreground: #e6ebf3;
+  --background: #000000;
+  --foreground: #ededed;
+  --card: #0b0b0c;
+  --card-foreground: #ededed;
+  --popover: #121213;
+  --popover-foreground: #ededed;
 
   /* Fills stay deep red (white text keeps 6.5:1); red text is lightened below. */
   --primary: #b91c1c;
@@ -165,14 +165,14 @@
   --primary-subtle: rgb(239 68 68 / 0.14);
   --primary-foreground: #ffffff;
   --brand: #f87171;
-  --navy: #0b1220;
+  --navy: #0b0b0c;
 
-  --secondary: #171f30;
-  --secondary-foreground: #e6ebf3;
-  --muted: #161e2e;
-  --muted-foreground: #97a3b6;
+  --secondary: #18181a;
+  --secondary-foreground: #ededed;
+  --muted: #141415;
+  --muted-foreground: #a1a1a6;
   --accent: rgb(239 68 68 / 0.14);
-  --accent-foreground: #e6ebf3;
+  --accent-foreground: #ededed;
 
   --destructive: #f87171;
   --emergency-light: rgb(239 68 68 / 0.16);
@@ -198,16 +198,16 @@
   --elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
   --elevation-3: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 48px -16px rgb(0 0 0 / 0.65);
 
-  --glass-bg: rgb(17 24 39 / 0.62);
-  --glass-bg-solid: #111827;
+  --glass-bg: rgb(10 10 11 / 0.72);
+  --glass-bg-solid: #0a0a0b;
   --glass-border: rgb(255 255 255 / 0.08);
   --glass-edge: rgb(255 255 255 / 0.08);
   --glass-highlight: rgb(255 255 255 / 0.06);
 
-  --ambient-1: rgb(220 38 38 / 0.12);
-  --ambient-2: rgb(56 189 248 / 0.07);
+  --ambient-1: rgb(220 38 38 / 0.07);
+  --ambient-2: transparent;
 
-  --sidebar-foreground: #e6ebf3;
+  --sidebar-foreground: #ededed;
   --sidebar-primary: #b91c1c;
   --sidebar-accent: rgb(239 68 68 / 0.16);
   --sidebar-accent-foreground: #fecaca;
@@ -292,36 +292,9 @@
   box-shadow: var(--elevation-1);
 }
 
-/* Landing — transparent content over the shell bubble. */
-.landing-surface {
-  background-color: transparent;
-}
-
-/* Soft circular brand bubble behind the landing page. */
-.landing-shell {
-  background-image: radial-gradient(
-    circle at 50% 42%,
-    rgb(254 202 202 / 0.7) 0%,
-    rgb(254 202 202 / 0.35) 42%,
-    rgb(254 202 202 / 0) 70%
-  );
-  background-repeat: no-repeat;
-  background-position: center 42%;
-  background-size: 80vmin 80vmin;
-}
-
-.dark .landing-shell {
-  background-image: radial-gradient(
-    circle at 50% 42%,
-    rgb(220 38 38 / 0.22) 0%,
-    rgb(220 38 38 / 0.08) 42%,
-    rgb(220 38 38 / 0) 70%
-  );
-}
-
-@media (min-width: 640px) {
-  .landing-shell {
-    background-size: 80vmax 80vmax;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
