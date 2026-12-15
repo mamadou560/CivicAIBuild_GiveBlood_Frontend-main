@@ -40,10 +40,27 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+export interface StaffFormValues {
+  name: string;
+  email: string;
+  password: string;
+  phone: string;
+  role: "admin" | "staff";
+}
+
 export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
+  const createMutation = useCreateAdminHospitalStaff(hospitalId);
+  return <StaffFormDialog onCreate={(body) => createMutation.mutateAsync(body)} />;
+}
+
+/** Add-staff dialog shared by the admin dashboard and the hospital portal. */
+export function StaffFormDialog({
+  onCreate,
+}: {
+  onCreate: (body: StaffFormValues) => Promise<unknown>;
+}) {
   const [open, setOpen] = useState(false);
   const [passwordReady, setPasswordReady] = useState(false);
-  const createMutation = useCreateAdminHospitalStaff(hospitalId);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -58,7 +75,7 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await createMutation.mutateAsync({
+      await onCreate({
         name: values.name.trim(),
         email: values.email.trim(),
         password: values.password,
@@ -88,7 +105,6 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
         setOpen(next);
         if (!next) {
           form.reset();
-          createMutation.reset();
           setPasswordReady(false);
         }
       }}

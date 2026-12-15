@@ -22,6 +22,9 @@ const common = {
   allBloodTypes: "All blood types",
   bloodType: "Blood type",
   noResults: "Nothing matches these filters.",
+  chartView: "Chart",
+  tableView: "Table",
+  viewAs: "View as",
 };
 
 export const pageMessages = {
@@ -253,6 +256,7 @@ export const pageMessages = {
     creating: "Creating…",
     created: "Staff account created",
     updated: "Staff account updated",
+    updateError: "The account could not be updated. Try again.",
     deactivateConfirmTitle: (name: string) => `Deactivate ${name}?`,
     deactivateConfirmBody:
       "They will be signed out and won't be able to sign in until reactivated.",
@@ -301,6 +305,16 @@ export const pageMessages = {
     exportDonations: "Donations CSV",
     exportCentres: "Centres CSV",
     emptyChart: "No data for this period yet.",
+    csv: {
+      date: "Date",
+      id: "Request ID",
+      urgency: "Urgency",
+      status: "Status",
+      unitsNeeded: "Units needed",
+      unitsFulfilled: "Units fulfilled",
+      donorsAlerted: "Donors alerted",
+      donorsAccepted: "Donors accepted",
+    },
   },
 
   users: {
@@ -327,6 +341,7 @@ export const pageMessages = {
     deactivate: "Deactivate",
     reactivate: "Reactivate",
     updated: "Account updated",
+    updateError: "The account could not be updated. Try again.",
     readOnlyNote: "Only super admins can change accounts.",
     addStaffHint: "To add staff, open a donation centre and use Add staff.",
     openCentres: "Go to donation centres",

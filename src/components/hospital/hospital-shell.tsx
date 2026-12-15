@@ -1,11 +1,15 @@
 "use client";
 
 import {
+  Activity,
+  BarChart3,
   CalendarDays,
   ClipboardList,
+  Droplet,
   LayoutDashboard,
   Package,
   Settings,
+  UserCog,
   Users,
 } from "lucide-react";
 
@@ -38,6 +42,26 @@ const NAV = [
     href: "/hospital/schedule",
     label: messages.hospital.nav.schedule,
     Icon: CalendarDays,
+  },
+  {
+    href: "/hospital/donations",
+    label: messages.hospital.nav.donations,
+    Icon: Droplet,
+  },
+  {
+    href: "/hospital/reports",
+    label: messages.hospital.nav.reports,
+    Icon: BarChart3,
+  },
+  {
+    href: "/hospital/activity",
+    label: messages.hospital.nav.activity,
+    Icon: Activity,
+  },
+  {
+    href: "/hospital/staff",
+    label: messages.hospital.nav.staff,
+    Icon: UserCog,
   },
   {
     href: "/hospital/settings",
