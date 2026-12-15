@@ -156,7 +156,7 @@ export async function fetchActiveRequests(): Promise<DonorRequestView[]> {
     .map((row) => mapRpcToView(row, lat, lon));
 }
 
-async function requireAuthenticatedDonor(): Promise<{
+export async function requireAuthenticatedDonor(): Promise<{
   supabase: ReturnType<typeof createClient>;
   donor: Donor;
   donorId: number;

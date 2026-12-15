@@ -3,6 +3,8 @@
  * for future locales (Wolof, Mandinka, Fula). Never inline user-facing
  * copy in components — add it here and reference by key.
  */
+import { pageMessages } from "./messages-pages";
+
 export const messages = {
   app: {
     name: "GiveBlood",
@@ -13,6 +15,10 @@ export const messages = {
     centres: "Centres",
     profile: "Profile",
     faq: "FAQ",
+    inbox: "Inbox",
+    history: "History",
+    settings: "Settings",
+    eligibility: "Eligibility",
     primary: "Primary",
     openMenu: "Open menu",
   },
@@ -332,6 +338,10 @@ export const messages = {
       inventory: "Inventory",
       schedule: "Schedule",
       settings: "Settings",
+      reports: "Reports",
+      donations: "Donations",
+      activity: "Activity",
+      staff: "Staff",
     },
     shell: {
       hospitalFallback: "Hospital",
@@ -618,6 +628,8 @@ export const messages = {
       donors: "Donors",
       hospitals: "Hospitals",
       requests: "Blood Requests",
+      analytics: "Analytics",
+      users: "Users & staff",
     },
     roles: {
       superAdmin: "Super admin",
@@ -836,4 +848,5 @@ export const messages = {
         `Page ${page} of ${pages} · Total ${total} requests`,
     },
   },
+  pages: pageMessages,
 } as const;

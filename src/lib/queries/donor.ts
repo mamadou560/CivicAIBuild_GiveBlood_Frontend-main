@@ -23,6 +23,7 @@ import {
   updateDonorProfile,
 } from "@/lib/supabase/donor-queries";
 import { fetchBloodGroupStats } from "@/lib/supabase/blood-group-stats";
+import { fetchInbox, fetchResponseHistory } from "@/lib/supabase/donor-history";
 
 export const donorKeys = {
   me: ["donor", "me"] as const,
@@ -30,6 +31,8 @@ export const donorKeys = {
   request: (id: number) => ["donor", "requests", id] as const,
   donations: ["donor", "me", "donations"] as const,
   bloodGroupStats: ["donor", "stats", "blood-groups"] as const,
+  responseHistory: ["donor", "me", "response-history"] as const,
+  inbox: ["donor", "me", "inbox"] as const,
 };
 
 async function fetchDonorMe(): Promise<Donor> {
@@ -137,4 +140,20 @@ export function primeDonorCache(
   donor: Donor,
 ): void {
   queryClient.setQueryData(donorKeys.me, donor);
+}
+
+export function useResponseHistory(enabled = true) {
+  return useQuery({
+    queryKey: donorKeys.responseHistory,
+    queryFn: fetchResponseHistory,
+    enabled,
+  });
+}
+
+export function useInbox(enabled = true) {
+  return useQuery({
+    queryKey: donorKeys.inbox,
+    queryFn: fetchInbox,
+    enabled,
+  });
 }
