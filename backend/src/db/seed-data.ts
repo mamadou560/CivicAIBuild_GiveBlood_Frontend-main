@@ -49,7 +49,7 @@ export const HOSPITAL_SEEDS = [
     operating_hours: "24/7",
   },
   {
-    name: "Bakau Health Centre",
+    name: "Ndemban Healthcare Centre",
     city: "Bakau",
     region: "Kanifing",
     phone: "+2204495200",

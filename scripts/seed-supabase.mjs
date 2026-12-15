@@ -40,7 +40,7 @@ const BLOOD_TYPES = [
 const HOSPITALS = [
   { name: "Edward Francis Small Teaching Hospital", city: "Banjul", region: "Banjul", latitude: 13.4549, longitude: -16.579, phone: "+2204227711", operating_hours: "24/7" },
   { name: "Serrekunda General Hospital", city: "Serrekunda", region: "Kanifing", latitude: 13.4383, longitude: -16.6781, phone: "+2204395013", operating_hours: "24/7" },
-  { name: "Bakau Health Centre", city: "Bakau", region: "Kanifing", latitude: 13.4781, longitude: -16.6819, phone: "+2204495200", operating_hours: "Mon–Sat 8:00–18:00" },
+  { name: "Ndemban Healthcare Centre", city: "Bakau", region: "Kanifing", latitude: 13.4781, longitude: -16.6819, phone: "+2204495200", operating_hours: "Mon–Sat 8:00–18:00" },
   { name: "Brikama District Hospital", city: "Brikama", region: "West Coast", latitude: 13.2714, longitude: -16.6492, phone: "+2204483006", operating_hours: "24/7" },
   { name: "Farafenni General Hospital", city: "Farafenni", region: "North Bank", latitude: 13.5676, longitude: -15.6006, phone: "+2207350123", operating_hours: "24/7" },
   { name: "Basse Major Health Centre", city: "Basse", region: "Upper River", latitude: 13.3083, longitude: -14.2153, phone: "+2205668110", operating_hours: "Mon–Sun 8:00–20:00" },

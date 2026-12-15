@@ -4,7 +4,7 @@
 INSERT INTO public.hospitals (name, city, region, latitude, longitude, phone, operating_hours) VALUES
   ('Edward Francis Small Teaching Hospital', 'Banjul', 'Banjul', 13.4549, -16.579, '+2204227711', '24/7'),
   ('Serrekunda General Hospital', 'Serrekunda', 'Kanifing', 13.4383, -16.6781, '+2204395013', '24/7'),
-  ('Bakau Health Centre', 'Bakau', 'Kanifing', 13.4781, -16.6819, '+2204495200', 'Mon–Sat 8:00–18:00'),
+  ('Ndemban Healthcare Centre', 'Bakau', 'Kanifing', 13.4781, -16.6819, '+2204495200', 'Mon–Sat 8:00–18:00'),
   ('Brikama District Hospital', 'Brikama', 'West Coast', 13.2714, -16.6492, '+2204483006', '24/7'),
   ('Farafenni General Hospital', 'Farafenni', 'North Bank', 13.5676, -15.6006, '+2207350123', '24/7'),
   ('Basse Major Health Centre', 'Basse', 'Upper River', 13.3083, -14.2153, '+2205668110', 'Mon–Sun 8:00–20:00'),

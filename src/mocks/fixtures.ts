@@ -34,7 +34,7 @@ export const HOSPITAL_FIXTURES: Hospital[] = [
   },
   {
     id: 3,
-    name: "Bakau Health Centre",
+    name: "Ndemban Healthcare Centre",
     city: "Bakau",
     region: "Kanifing",
     latitude: CITIES[2].latitude,
