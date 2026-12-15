@@ -2,17 +2,18 @@
 # Auth users must be created via Supabase Auth (phone OTP); link auth_user_id after signup.
 
 INSERT INTO public.hospitals (name, city, region, latitude, longitude, phone, operating_hours) VALUES
-  ('Edward Francis Small Teaching Hospital', 'Banjul', 'Banjul', 13.4549, -16.579, '+2204227711', '24/7'),
-  ('Serrekunda General Hospital', 'Serrekunda', 'Kanifing', 13.4383, -16.6781, '+2204395013', '24/7'),
+  ('Edward Francis Small Teaching Hospital', 'Banjul', 'Banjul', 13.4575, -16.5772, '+2204227711', '24/7'),
+  ('Kanifing General Hospital', 'Kanifing', 'Kanifing', 13.4594, -16.6746, '+2204395013', '24/7'),
   ('Ndemban Healthcare Centre', 'Bakau', 'Kanifing', 13.4781, -16.6819, '+2204495200', 'Mon–Sat 8:00–18:00'),
-  ('Brikama District Hospital', 'Brikama', 'West Coast', 13.2714, -16.6492, '+2204483006', '24/7'),
-  ('Farafenni General Hospital', 'Farafenni', 'North Bank', 13.5676, -15.6006, '+2207350123', '24/7'),
-  ('Basse Major Health Centre', 'Basse', 'Upper River', 13.3083, -14.2153, '+2205668110', 'Mon–Sun 8:00–20:00'),
+  ('Brikama District Hospital', 'Brikama', 'West Coast', 13.2745, -16.6471, '+2204483006', '24/7'),
+  ('Farafenni General Hospital', 'Farafenni', 'North Bank', 13.5746, -15.6068, '+2207350123', '24/7'),
+  ('Basse Major Health Centre', 'Basse', 'Upper River', 13.3078, -14.2104, '+2205668110', 'Mon–Sun 8:00–20:00'),
   ('Soma Health Centre', 'Soma', 'Lower River', 13.4333, -15.5333, '+2205311045', 'Mon–Sat 8:00–18:00'),
-  ('Bansang Hospital', 'Bansang', 'Central River', 13.4333, -14.65, '+2205674112', '24/7'),
+  ('Bansang Hospital', 'Bansang', 'Central River', 13.4449, -14.666, '+2205674112', '24/7'),
   ('Janjanbureh Health Centre', 'Janjanbureh', 'Central River', 13.5367, -14.7667, '+2205676090', 'Mon–Sun 8:00–20:00'),
   ('Georgetown Health Centre', 'Georgetown', 'Central River', 13.5333, -14.7667, '+2205677120', 'Mon–Sat 8:00–18:00'),
-  ('Kerewan Health Centre', 'Kerewan', 'North Bank', 13.4922, -16.0878, '+2207352234', 'Mon–Sat 8:00–18:00');
+  ('Kerewan Health Centre', 'Kerewan', 'North Bank', 13.4922, -16.0878, '+2207352234', 'Mon–Sat 8:00–18:00'),
+  ('Sulayman Junkung General Hospital (Bwiam General Hospital)', 'Bwiam', 'West Coast', 13.2319, -16.0767, '+2204489085', '24/7');
 
 -- Demo donor (link auth_user_id after phone +2207654321 signs up via Supabase Auth)
 INSERT INTO public.donors (
@@ -82,7 +83,7 @@ SELECT
 FROM public.hospitals h
 CROSS JOIN public.hospital_staff s
 CROSS JOIN public.blood_types bt
-WHERE h.name = 'Serrekunda General Hospital'
+WHERE h.name = 'Kanifing General Hospital'
   AND s.email = 'staff@efsth.gm'
   AND bt.code = 'any'
   AND NOT EXISTS (

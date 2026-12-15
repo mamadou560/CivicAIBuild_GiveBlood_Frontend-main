@@ -22,6 +22,7 @@ export const CITIES: readonly CitySeed[] = [
   { name: "Georgetown", latitude: 13.5333, longitude: -14.7667 },
   { name: "Kerewan", latitude: 13.4922, longitude: -16.0878 },
   { name: "Mansakonko", latitude: 13.4667, longitude: -15.55 },
+  { name: "Bwiam", latitude: 13.2353, longitude: -16.0864 },
 ] as const;
 
 export const CITY_NAMES = CITIES.map((c) => c.name);

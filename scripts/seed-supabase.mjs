@@ -38,17 +38,18 @@ const BLOOD_TYPES = [
 ];
 
 const HOSPITALS = [
-  { name: "Edward Francis Small Teaching Hospital", city: "Banjul", region: "Banjul", latitude: 13.4549, longitude: -16.579, phone: "+2204227711", operating_hours: "24/7" },
-  { name: "Serrekunda General Hospital", city: "Serrekunda", region: "Kanifing", latitude: 13.4383, longitude: -16.6781, phone: "+2204395013", operating_hours: "24/7" },
+  { name: "Edward Francis Small Teaching Hospital", city: "Banjul", region: "Banjul", latitude: 13.4575, longitude: -16.5772, phone: "+2204227711", operating_hours: "24/7" },
+  { name: "Kanifing General Hospital", city: "Kanifing", region: "Kanifing", latitude: 13.4594, longitude: -16.6746, phone: "+2204395013", operating_hours: "24/7" },
   { name: "Ndemban Healthcare Centre", city: "Bakau", region: "Kanifing", latitude: 13.4781, longitude: -16.6819, phone: "+2204495200", operating_hours: "Mon–Sat 8:00–18:00" },
-  { name: "Brikama District Hospital", city: "Brikama", region: "West Coast", latitude: 13.2714, longitude: -16.6492, phone: "+2204483006", operating_hours: "24/7" },
-  { name: "Farafenni General Hospital", city: "Farafenni", region: "North Bank", latitude: 13.5676, longitude: -15.6006, phone: "+2207350123", operating_hours: "24/7" },
-  { name: "Basse Major Health Centre", city: "Basse", region: "Upper River", latitude: 13.3083, longitude: -14.2153, phone: "+2205668110", operating_hours: "Mon–Sun 8:00–20:00" },
+  { name: "Brikama District Hospital", city: "Brikama", region: "West Coast", latitude: 13.2745, longitude: -16.6471, phone: "+2204483006", operating_hours: "24/7" },
+  { name: "Farafenni General Hospital", city: "Farafenni", region: "North Bank", latitude: 13.5746, longitude: -15.6068, phone: "+2207350123", operating_hours: "24/7" },
+  { name: "Basse Major Health Centre", city: "Basse", region: "Upper River", latitude: 13.3078, longitude: -14.2104, phone: "+2205668110", operating_hours: "Mon–Sun 8:00–20:00" },
   { name: "Soma Health Centre", city: "Soma", region: "Lower River", latitude: 13.4333, longitude: -15.5333, phone: "+2205311045", operating_hours: "Mon–Sat 8:00–18:00" },
-  { name: "Bansang Hospital", city: "Bansang", region: "Central River", latitude: 13.4333, longitude: -14.65, phone: "+2205674112", operating_hours: "24/7" },
+  { name: "Bansang Hospital", city: "Bansang", region: "Central River", latitude: 13.4449, longitude: -14.666, phone: "+2205674112", operating_hours: "24/7" },
   { name: "Janjanbureh Health Centre", city: "Janjanbureh", region: "Central River", latitude: 13.5367, longitude: -14.7667, phone: "+2205676090", operating_hours: "Mon–Sun 8:00–20:00" },
   { name: "Georgetown Health Centre", city: "Georgetown", region: "Central River", latitude: 13.5333, longitude: -14.7667, phone: "+2205677120", operating_hours: "Mon–Sat 8:00–18:00" },
   { name: "Kerewan Health Centre", city: "Kerewan", region: "North Bank", latitude: 13.4922, longitude: -16.0878, phone: "+2207352234", operating_hours: "Mon–Sat 8:00–18:00" },
+  { name: "Sulayman Junkung General Hospital (Bwiam General Hospital)", city: "Bwiam", region: "West Coast", latitude: 13.2319, longitude: -16.0767, phone: "+2204489085", operating_hours: "24/7" },
 ];
 
 async function ensureBloodTypes() {
@@ -236,7 +237,7 @@ async function seedSampleBloodRequests(staffId) {
   const { data: serrekunda, error: serrekundaError } = await supabase
     .from("hospitals")
     .select("id")
-    .eq("name", "Serrekunda General Hospital")
+    .eq("name", "Kanifing General Hospital")
     .single();
   if (serrekundaError) throw serrekundaError;
 

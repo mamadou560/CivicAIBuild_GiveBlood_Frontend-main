@@ -141,7 +141,7 @@ async function seed() {
     const efsthStaff = staffRows[0];
 
     const [serrekundaHospital] = await conn.query<(RowDataPacket & { id: number })[]>(
-      "SELECT id FROM hospitals WHERE city = 'Serrekunda' LIMIT 1",
+      "SELECT id FROM hospitals WHERE city = 'Kanifing' LIMIT 1",
     );
 
     const anyTypeId = bloodTypeIds.get("any");

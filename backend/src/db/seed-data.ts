@@ -3,6 +3,7 @@ export const CITY_SEEDS = [
   { name: "Banjul", latitude: 13.4549, longitude: -16.579 },
   { name: "Serrekunda", latitude: 13.4383, longitude: -16.6781 },
   { name: "Bakau", latitude: 13.4781, longitude: -16.6819 },
+  { name: "Kanifing", latitude: 13.4594, longitude: -16.6746 },
   { name: "Brikama", latitude: 13.2714, longitude: -16.6492 },
   { name: "Farafenni", latitude: 13.5676, longitude: -15.6006 },
   { name: "Basse", latitude: 13.3083, longitude: -14.2153 },
@@ -12,6 +13,7 @@ export const CITY_SEEDS = [
   { name: "Georgetown", latitude: 13.5333, longitude: -14.7667 },
   { name: "Kerewan", latitude: 13.4922, longitude: -16.0878 },
   { name: "Mansakonko", latitude: 13.4667, longitude: -15.55 },
+  { name: "Bwiam", latitude: 13.2353, longitude: -16.0864 },
 ] as const;
 
 export function findCity(name: string) {
@@ -42,8 +44,8 @@ export const HOSPITAL_SEEDS = [
     operating_hours: "24/7",
   },
   {
-    name: "Serrekunda General Hospital",
-    city: "Serrekunda",
+    name: "Kanifing General Hospital",
+    city: "Kanifing",
     region: "Kanifing",
     phone: "+2204395013",
     operating_hours: "24/7",
