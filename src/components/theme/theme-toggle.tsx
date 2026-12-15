@@ -13,7 +13,14 @@ const OPTIONS = [
 ] as const;
 
 /** Three-way Light / System / Dark control for sidebars and settings. */
-export function ThemeSegmented({ className }: { className?: string }) {
+export function ThemeSegmented({
+  labeled = false,
+  className,
+}: {
+  /** Show text next to the icons (settings page). */
+  labeled?: boolean;
+  className?: string;
+}) {
   const { preference, setPreference } = useTheme();
 
   return (
@@ -33,17 +40,18 @@ export function ThemeSegmented({ className }: { className?: string }) {
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={label}
-            title={label}
+            aria-label={labeled ? undefined : label}
+            title={labeled ? undefined : label}
             onClick={() => setPreference(value)}
             className={cn(
-              "inline-flex h-11 items-center justify-center rounded-lg text-muted-foreground transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "inline-flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
               selected
                 ? "bg-card text-foreground shadow-sm"
                 : "hover:text-foreground",
             )}
           >
             <Icon aria-hidden className="size-4" />
+            {labeled ? <span>{label}</span> : null}
           </button>
         );
       })}

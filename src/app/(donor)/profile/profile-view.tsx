@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Droplets, HelpCircle, MapPin, Phone } from "lucide-react";
+import { Droplets, HelpCircle, History, MapPin, Phone, Settings } from "lucide-react";
 
 import { BloodTypeBadge, VerificationBadge } from "@/components/badges";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,18 +42,27 @@ export function ProfileView() {
       />
       </div>
       <DonationHistory className="lg:col-start-2 lg:row-start-1 lg:row-span-6" />
-      <Link
-        href="/faq"
-        className="flex h-11 items-center justify-between rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground shadow-sm hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:col-start-1"
-      >
-        <span className="flex items-center gap-2">
-          <HelpCircle aria-hidden className="size-4 text-slate-500" />
-          {messages.profile.faqCta}
-        </span>
-        <span aria-hidden className="text-slate-400">
-          ›
-        </span>
-      </Link>
+      <nav className="flex flex-col gap-2 lg:col-start-1">
+        {[
+          { href: "/settings", label: messages.pages.settings.title, Icon: Settings },
+          { href: "/history", label: messages.pages.history.title, Icon: History },
+          { href: "/faq", label: messages.profile.faqCta, Icon: HelpCircle },
+        ].map(({ href, label, Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex h-11 items-center justify-between rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground shadow-sm hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <span className="flex items-center gap-2">
+              <Icon aria-hidden className="size-4 text-slate-500" />
+              {label}
+            </span>
+            <span aria-hidden className="text-slate-400">
+              ›
+            </span>
+          </Link>
+        ))}
+      </nav>
       <div className="flex flex-col gap-2 lg:col-start-1">
         <EditProfileDialog donor={donor} />
         <ProfileSignOutButton />

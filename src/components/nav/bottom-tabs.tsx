@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HelpCircle, Heart, MapPin, User } from "lucide-react";
+import {
+  ClipboardCheck,
+  HelpCircle,
+  Heart,
+  History,
+  Inbox,
+  MapPin,
+  Settings,
+  User,
+} from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
 import { BrandMark } from "@/components/brand/brand-mark";
@@ -37,15 +46,49 @@ const FAQ_TAB: Tab = {
   label: messages.nav.faq,
   Icon: HelpCircle,
 };
+const INBOX_TAB: Tab = {
+  href: "/inbox",
+  label: messages.nav.inbox,
+  Icon: Inbox,
+};
+const HISTORY_TAB: Tab = {
+  href: "/history",
+  label: messages.nav.history,
+  Icon: History,
+};
+const ELIGIBILITY_TAB: Tab = {
+  href: "/eligibility",
+  label: messages.nav.eligibility,
+  Icon: ClipboardCheck,
+};
+const SETTINGS_TAB: Tab = {
+  href: "/settings",
+  label: messages.nav.settings,
+  Icon: Settings,
+};
 
 function useTabs() {
   const pathname = usePathname();
   const { status } = useAuth();
-  const thirdTab = status === "unauthenticated" ? FAQ_TAB : PROFILE_TAB;
-  const tabs: readonly Tab[] = [HOME_TAB, CENTRES_TAB, thirdTab];
+  const signedOut = status === "unauthenticated";
+  // Phone tab bar stays short; the sidebar has room for everything.
+  const tabs: readonly Tab[] = signedOut
+    ? [HOME_TAB, CENTRES_TAB, FAQ_TAB]
+    : [HOME_TAB, INBOX_TAB, CENTRES_TAB, PROFILE_TAB];
+  const sidebarTabs: readonly Tab[] = signedOut
+    ? [HOME_TAB, CENTRES_TAB, ELIGIBILITY_TAB, FAQ_TAB]
+    : [
+        HOME_TAB,
+        INBOX_TAB,
+        HISTORY_TAB,
+        CENTRES_TAB,
+        ELIGIBILITY_TAB,
+        PROFILE_TAB,
+        SETTINGS_TAB,
+      ];
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
-  return { pathname, tabs, isActive };
+  return { pathname, tabs, sidebarTabs, isActive };
 }
 
 /** Pages that take over the whole screen (alert response) hide the nav. */
@@ -97,7 +140,7 @@ export function BottomTabs() {
 
 /** Tablet and desktop: floating glass sidebar with the same destinations. */
 export function DonorSidebar() {
-  const { tabs, isActive } = useTabs();
+  const { sidebarTabs, isActive } = useTabs();
   const hidden = useDonorNavHidden();
   if (hidden) return null;
 
@@ -110,7 +153,7 @@ export function DonorSidebar() {
         <BrandMark caption={messages.app.tagline} />
       </Link>
       <nav aria-label={messages.nav.primary} className="flex flex-1 flex-col gap-1">
-        {tabs.map(({ href, label, Icon }) => {
+        {sidebarTabs.map(({ href, label, Icon }) => {
           const active = isActive(href);
           return (
             <Link
