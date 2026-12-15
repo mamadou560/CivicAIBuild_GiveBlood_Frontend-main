@@ -49,6 +49,7 @@ export function PhoneInput({
       <input
         {...rest}
         id={id}
+        name={rest.name ?? "phone"}
         type="tel"
         inputMode="numeric"
         autoComplete="tel-national"

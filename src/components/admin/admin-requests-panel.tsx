@@ -47,6 +47,7 @@ import type {
   AdminRequestListParams,
   Urgency,
 } from "@/lib/api/admin";
+import { useAdminAuth } from "@/lib/auth/admin-auth-context";
 import { messages } from "@/lib/i18n/messages";
 import {
   useAdminHospitalDirectory,
@@ -111,6 +112,7 @@ export function AdminRequestsPanel() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { canWrite } = useAdminAuth();
   const parsed = useMemo(
     () => buildParams(new URLSearchParams(searchParams.toString())),
     [searchParams],
@@ -201,27 +203,31 @@ export function AdminRequestsPanel() {
           header: messages.admin.requests.colPosted,
           cell: (info) => formatPosted(info.getValue()),
         }),
-        columnHelper.display({
-          id: "actions",
-          header: messages.admin.requests.colActions,
-          cell: ({ row }) => {
-            const canCancel = row.original.status === "open";
-            return (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-9"
-                disabled={!canCancel || cancelMutation.isPending}
-                onClick={() => setConfirmRequest(row.original)}
-              >
-                {messages.admin.requests.cancel}
-              </Button>
-            );
-          },
-        }),
+        ...(canWrite
+          ? [
+              columnHelper.display({
+                id: "actions",
+                header: messages.admin.requests.colActions,
+                cell: ({ row }) => {
+                  const canCancel = row.original.status === "open";
+                  return (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9"
+                      disabled={!canCancel || cancelMutation.isPending}
+                      onClick={() => setConfirmRequest(row.original)}
+                    >
+                      {messages.admin.requests.cancel}
+                    </Button>
+                  );
+                },
+              }),
+            ]
+          : []),
       ] as LegacyColumnDef<AdminBloodRequest, unknown>[],
-    [cancelMutation.isPending],
+    [cancelMutation.isPending, canWrite],
   );
 
   const table = useLegacyTable({

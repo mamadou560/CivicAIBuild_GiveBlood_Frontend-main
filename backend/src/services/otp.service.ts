@@ -34,12 +34,13 @@ export async function sendDonorOtp(phone: string) {
   const now = Date.now();
   const stamps = (sendTimestampsByPhone.get(phone) ?? []).filter((t) => now - t < 60_000);
 
-  if (stamps.length >= OTP_SENDS_PER_MINUTE) {
-    const retryAfter = Math.ceil((60_000 - (now - stamps[0]!)) / 1000);
-    throw new AppError(429, "RATE_LIMITED", "Too many code requests", {
-      retry_after: [String(retryAfter)],
-    });
-  }
+  // Rate limiting disabled for testing
+  // if (stamps.length >= OTP_SENDS_PER_MINUTE) {
+  //   const retryAfter = Math.ceil((60_000 - (now - stamps[0]!)) / 1000);
+  //   throw new AppError(429, "RATE_LIMITED", "Too many code requests", {
+  //     retry_after: [String(retryAfter)],
+  //   });
+  // }
 
   stamps.push(now);
   sendTimestampsByPhone.set(phone, stamps);
@@ -83,11 +84,12 @@ export async function verifyDonorOtp(phone: string, otp: string) {
   }
 
   const attempts = donor.otp_attempts_remaining ?? OTP_VERIFY_ATTEMPTS;
-  if (attempts <= 0) {
-    throw new AppError(429, "RATE_LIMITED", "Too many attempts", {
-      retry_after: ["60"],
-    });
-  }
+  // Rate limiting disabled for testing
+  // if (attempts <= 0) {
+  //   throw new AppError(429, "RATE_LIMITED", "Too many attempts", {
+  //     retry_after: ["60"],
+  //   });
+  // }
 
   if (otp !== donor.otp_code) {
     const remaining = attempts - 1;

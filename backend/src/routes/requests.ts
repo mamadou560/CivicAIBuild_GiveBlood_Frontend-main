@@ -9,6 +9,7 @@ import {
   expandRequestWave,
   getBloodRequestDetail,
   listHospitalRequests,
+  listMatchedDonors,
   updateRequestStatus,
 } from "../services/blood-request.service.js";
 import { findStaffById } from "../services/staff.service.js";
@@ -52,6 +53,17 @@ router.get("/:id/responses", requireAuth("staff"), async (req, res, next) => {
     const id = Number(req.params.id);
     const detail = await getBloodRequestDetail(id, hospitalId);
     return success(res, detail.responses);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/:id/matched-donors", requireAuth("staff"), async (req, res, next) => {
+  try {
+    const hospitalId = await staffHospitalId(req.actor!.id);
+    const id = Number(req.params.id);
+    const data = await listMatchedDonors(id, hospitalId);
+    return success(res, data);
   } catch (err) {
     next(err);
   }

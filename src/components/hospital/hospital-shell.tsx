@@ -62,9 +62,9 @@ export function HospitalShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 md:flex-row">
-      <aside className="hidden min-h-dvh w-56 shrink-0 self-stretch bg-red-600 md:flex md:flex-col">
+      <aside className="hidden min-h-dvh w-56 shrink-0 self-stretch bg-navy md:flex md:flex-col">
         {/* Match main header h-14 so the top borders share one line */}
-        <div className="flex h-14 items-center gap-2 border-b border-red-500/50 px-4 text-white">
+        <div className="flex h-14 items-center gap-2 border-b border-border bg-white px-4 text-brand">
           <Droplets aria-hidden className="size-5" />
           <span className="text-sm font-semibold">{messages.app.name}</span>
         </div>
@@ -82,8 +82,8 @@ export function HospitalShell({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
                   active
-                    ? "bg-white text-red-700"
-                    : "text-red-50 hover:bg-white/15 hover:text-white",
+                    ? "bg-primary text-primary-foreground"
+                    : "text-white/80 hover:bg-white/10 hover:text-white",
                 )}
               >
                 <Icon aria-hidden className="size-4" />
@@ -95,20 +95,25 @@ export function HospitalShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col bg-slate-50">
-        <header className="flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold leading-tight text-slate-900">
-              {staff?.hospital.name ?? messages.hospital.shell.hospitalFallback}
-            </p>
-            <p className="truncate text-xs leading-tight text-slate-500">
-              {staff?.name ?? ""}
-            </p>
+        <header className="flex h-14 items-center justify-between gap-3 border-b border-border bg-white px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-1.5 text-brand md:hidden">
+              <Droplets aria-hidden className="size-5" />
+              <span className="text-sm font-semibold">{messages.app.name}</span>
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold leading-tight text-foreground">
+                {staff?.hospital.name ?? messages.hospital.shell.hospitalFallback}
+              </p>
+              <p className="truncate text-xs leading-tight text-muted-foreground">
+                {staff?.name ?? ""}
+              </p>
+            </div>
           </div>
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="h-9 shrink-0"
+            className="h-11 shrink-0 border-border bg-white px-3 text-primary hover:bg-primary-subtle hover:text-primary-hover"
             onClick={() => void logout()}
           >
             <LogOut aria-hidden className="mr-2 size-4" />
@@ -130,7 +135,7 @@ export function HospitalShell({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium",
                   active
-                    ? "bg-red-50 text-red-700"
+                    ? "bg-primary-subtle text-primary"
                     : "text-slate-600 hover:bg-slate-50",
                 )}
               >

@@ -27,7 +27,7 @@ export function ProfileSignOutButton() {
       variant="outline"
       onClick={handleClick}
       disabled={pending}
-      className="h-11 self-start"
+      className="h-11 w-full border-border bg-card text-primary hover:bg-primary-subtle"
     >
       <LogOut aria-hidden className="mr-2 size-4" />
       {messages.auth.signOut}

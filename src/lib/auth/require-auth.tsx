@@ -33,11 +33,15 @@ function RequireAuthInner({
   children: React.ReactNode;
   fallback?: React.ReactNode;
 }) {
-  const { status } = useAuth();
+  const { status, emailConfirmed } = useAuth();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
+    if (status === "authenticated" && !emailConfirmed) {
+      window.location.replace("/verify-email");
+      return;
+    }
     if (status !== "unauthenticated") return;
     const query = searchParams.toString();
     const returnTo = query ? `${pathname}?${query}` : pathname;
@@ -46,8 +50,8 @@ function RequireAuthInner({
     // "Router action dispatched before initialization" during HMR/env reloads
     // and leave a blank white page.
     window.location.replace(href);
-  }, [status, pathname, searchParams]);
+  }, [status, emailConfirmed, pathname, searchParams]);
 
-  if (status === "authenticated") return <>{children}</>;
+  if (status === "authenticated" && emailConfirmed) return <>{children}</>;
   return <>{fallback ?? null}</>;
 }

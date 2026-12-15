@@ -7,15 +7,15 @@ type Urgency = "critical" | "urgent" | "routine";
 
 const STYLES: Record<Urgency, { container: string; icon: React.ElementType }> = {
   critical: {
-    container: "bg-red-600 text-white",
+    container: "bg-emergency text-white",
     icon: Siren,
   },
   urgent: {
-    container: "bg-amber-500 text-white",
+    container: "bg-warning text-white",
     icon: Clock,
   },
   routine: {
-    container: "bg-sky-600 text-white",
+    container: "bg-info text-white",
     icon: Info,
   },
 };

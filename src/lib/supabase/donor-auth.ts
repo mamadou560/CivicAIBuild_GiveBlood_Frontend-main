@@ -2,6 +2,7 @@ import type { Session } from "@supabase/supabase-js";
 
 import type { Donor } from "@/lib/api/donor";
 import { findCity } from "@/lib/constants/cities";
+import { getSession, isEmailConfirmed } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/client";
 
 type BloodTypeCode =
@@ -28,7 +29,7 @@ export interface DonorRowWithType {
   longitude: number | null;
   is_verified: boolean;
   is_available: boolean;
-  notification_pref: "sms" | "whatsapp" | "both";
+  notification_pref: "sms" | "whatsapp" | "both" | "email";
   last_donation_date: string | null;
   next_eligible_date: string | null;
   total_donations: number;
@@ -41,6 +42,7 @@ export interface DonorRowWithType {
 export interface CreateDonorProfileInput {
   authUserId: string;
   name: string;
+  email?: string | null;
   phone: string;
   bloodType: BloodTypeCode;
   age: number;
@@ -48,7 +50,7 @@ export interface CreateDonorProfileInput {
   city: string;
   latitude?: number | null;
   longitude?: number | null;
-  notificationPref: "sms" | "whatsapp" | "both";
+  notificationPref: "sms" | "whatsapp" | "both" | "email";
 }
 
 function isEligible(nextEligibleDate: string | null): boolean {
@@ -135,6 +137,20 @@ async function resolveBloodTypeId(code: BloodTypeCode): Promise<number> {
 export async function createDonorProfile(
   input: CreateDonorProfileInput,
 ): Promise<Donor> {
+  const session = await getSession();
+  if (
+    !session?.user ||
+    session.user.id !== input.authUserId ||
+    !isEmailConfirmed(session)
+  ) {
+    const err = new Error("Email not confirmed") as Error & { code?: string };
+    err.code = "EMAIL_NOT_CONFIRMED";
+    throw err;
+  }
+
+  const existing = await fetchDonorForUser(input.authUserId);
+  if (existing) return existing;
+
   const supabase = createClient();
   const bloodTypeId = await resolveBloodTypeId(input.bloodType);
 
@@ -153,6 +169,7 @@ export async function createDonorProfile(
     .insert({
       auth_user_id: input.authUserId,
       name: input.name.trim(),
+      email: input.email?.trim().toLowerCase() || null,
       phone: input.phone,
       blood_type_id: bloodTypeId,
       age: input.age,
@@ -165,7 +182,11 @@ export async function createDonorProfile(
     .select(DONOR_SELECT)
     .single();
 
-  if (error) throw error;
+  if (error) {
+    const afterConflict = await fetchDonorForUser(input.authUserId);
+    if (afterConflict) return afterConflict;
+    throw error;
+  }
   return mapDonorRow(data as DonorRowWithType);
 }
 
@@ -173,7 +194,7 @@ export async function bootstrapDonorFromSession(
   session: Session,
 ): Promise<Donor | null> {
   const userId = session.user.id;
-  const phone = session.user.phone;
+  const phone = phoneFromAuthSession(session);
 
   let donor = await fetchDonorForUser(userId);
   if (donor) return donor;
@@ -184,4 +205,23 @@ export async function bootstrapDonorFromSession(
   }
 
   return donor;
+}
+
+/** Phone on the Auth user, or skip-OTP email `dev+220…@giveblood.local`. */
+function phoneFromAuthSession(session: Session): string | null {
+  const raw = session.user.phone?.trim();
+  if (raw) {
+    const digits = raw.replace(/\D/g, "");
+    if (digits.startsWith("220")) return `+${digits}`;
+    if (digits.length === 7) return `+220${digits}`;
+    return raw.startsWith("+") ? raw : `+${digits}`;
+  }
+
+  const email = session.user.email ?? "";
+  const match = /^dev\+(\d+)@giveblood\.local$/i.exec(email);
+  if (!match) return null;
+  const digits = match[1];
+  if (digits.startsWith("220")) return `+${digits}`;
+  if (digits.length === 7) return `+220${digits}`;
+  return null;
 }

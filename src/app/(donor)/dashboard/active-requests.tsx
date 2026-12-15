@@ -5,11 +5,12 @@ import { Bell, ChevronRight, Crosshair, RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { ActiveRequestRow } from "@/components/donor/active-request-row";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { messages } from "@/lib/i18n/messages";
 import { donorKeys, useActiveRequests } from "@/lib/queries/donor";
-import { cardAccentProps, cardDelayStyle, cardMotionClass } from "./card-motion";
+import { cn } from "@/lib/utils";
+import { cardDelayStyle, cardMotionClass } from "./card-motion";
 
 const DASHBOARD_PREVIEW_COUNT = 3;
 
@@ -20,23 +21,20 @@ export function ActiveRequests() {
 
   return (
     <section
-      className={cardMotionClass(
-        "flex h-full flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5",
-      )}
+      className={cardMotionClass("flex h-full flex-col p-4 sm:p-5")}
       style={cardDelayStyle(160)}
-      {...cardAccentProps("red")}
       aria-labelledby="active-requests-title"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <h2
           id="active-requests-title"
-          className="text-lg font-semibold text-slate-900"
+          className="text-lg font-semibold text-foreground"
         >
           {messages.dashboard.activeRequestsTitle}
         </h2>
         <Link
           href="/requests"
-          className="shrink-0 text-sm font-medium text-red-600 transition-colors hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+          className="shrink-0 text-sm font-medium text-primary transition-colors hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {messages.dashboard.activeRequestsViewAll}
         </Link>
@@ -50,8 +48,8 @@ export function ActiveRequests() {
             <Skeleton className="h-18 w-full rounded-xl" />
           </div>
         ) : isError ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl bg-slate-50 px-4 py-8 text-center">
-            <p className="text-sm text-slate-600">
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl bg-background px-4 py-8 text-center">
+            <p className="text-sm text-muted-foreground">
               {messages.dashboard.activeRequestsError}
             </p>
             <Button
@@ -79,12 +77,12 @@ export function ActiveRequests() {
             ))}
           </ul>
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl bg-slate-50 px-4 py-8 text-center">
-            <Bell aria-hidden className="size-8 text-slate-400" />
-            <p className="text-sm font-medium text-slate-700">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl bg-background px-4 py-8 text-center">
+            <Bell aria-hidden className="size-8 text-muted-foreground" />
+            <p className="text-sm font-medium text-foreground">
               {messages.dashboard.activeRequestsEmpty}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               {messages.dashboard.activeRequestsEmptyHint}
             </p>
           </div>
@@ -93,7 +91,7 @@ export function ActiveRequests() {
 
       <Link
         href="/requests"
-        className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        className={cn(buttonVariants({ variant: "default" }), "mt-4 h-11 w-full")}
       >
         <Crosshair aria-hidden className="size-4" />
         <span className="flex-1 text-center">

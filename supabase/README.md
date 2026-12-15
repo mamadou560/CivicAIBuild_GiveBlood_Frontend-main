@@ -7,9 +7,9 @@ Supabase replaces the self-hosted **Express + MySQL** stack for new work. The `b
 | Concern | Supabase feature |
 |---------|------------------|
 | Database | **Postgres** — schema in `supabase/migrations/` |
-| Donor auth | **Phone OTP** via Supabase Auth (`+220…` numbers) |
+| Donor auth | **Email + password** via Supabase Auth (verification email) |
 | Staff / admin auth | **Email + password** via Supabase Auth |
-| API | **Supabase client** from Next.js + **Edge Functions** for complex logic (matching, waves, SMS) |
+| API | **Supabase client** from Next.js + **Edge Functions** for complex logic (matching, waves, email alerts) |
 | Security | **Row Level Security** — donors see only their own data |
 
 ## Prerequisites
@@ -43,9 +43,16 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 # Server-only (Route Handlers, Server Actions)
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
+# Emergency Blood Request alerts (server-only — not login verification)
+RESEND_API_KEY=re_xxxxxxxxx
+EMAIL_FROM=GiveBlood <alerts@yourdomain.com>
+# EMAIL_PROVIDER=resend
+
 # Keep MSW off when using Supabase
 NEXT_PUBLIC_USE_MOCKS=false
 ```
+
+Emergency alerts are sent from `/api/alerts/schedule` and `/api/jobs/alert-waves`. They send email via [Resend](https://resend.com) (`RESEND_API_KEY` + `EMAIL_FROM`) and write `notification_logs`. Never prefix these with `NEXT_PUBLIC_`. Without Resend keys, email is recorded as `console` in development.
 
 ## 3. Apply schema
 
@@ -125,6 +132,9 @@ The API still exposes string codes like `"O+"` in the frontend — join `blood_t
 4. Generate TypeScript types: `supabase gen types typescript --local > src/lib/supabase/database.types.ts`
 5. Hospital portal: apply `20260727130000_hospital_staff_rls.sql`, then `npm run db:seed:staff` (default `staff@efsth.gm` / `giveblood-staff`)
 6. Donor dashboard blood-group card: apply `20260727120000_donor_blood_group_stats.sql`
+7. Alert RLS + matching: apply `20260908150000_lock_donor_request_rls.sql` (donor-safe request RPCs, staff matching INSERT/UPDATE, column guards)
+8. Lock donor-phone link: apply `20260908160000_lock_link_donor_by_phone.sql` (session phone only; no arbitrary p_phone takeover)
+9. Scope staff donors: apply `20260908170000_scope_staff_donors.sql` (hospital catchment directory/verify; matching RPC; lock staff role/hospital)
 
 ## Scripts (frontend root)
 

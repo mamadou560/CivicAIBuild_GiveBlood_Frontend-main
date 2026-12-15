@@ -67,7 +67,7 @@ export function BottomTabs() {
                 className={cn(
                   "flex h-16 min-h-[44px] flex-col items-center justify-center gap-1 text-xs font-medium",
                   active
-                    ? "text-red-600"
+                    ? "text-primary"
                     : "text-slate-500 hover:text-slate-900",
                 )}
               >

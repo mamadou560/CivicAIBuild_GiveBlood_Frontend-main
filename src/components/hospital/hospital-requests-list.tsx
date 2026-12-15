@@ -5,25 +5,15 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Plus, RefreshCw } from "lucide-react";
 
-import {
-  BloodTypeBadge,
-  RequestStatusBadge,
-  UrgencyBadge,
-} from "@/components/badges";
+import { UrgencyBadge } from "@/components/badges";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useStaffAuth } from "@/lib/auth/staff-auth-context";
 import { messages } from "@/lib/i18n/messages";
 import {
   listStaffBloodRequests,
+  type StaffBloodRequest,
+  type StaffBloodRequestListItem,
   type StaffRequestListFilter,
 } from "@/lib/supabase/staff-requests";
 import { cn } from "@/lib/utils";
@@ -48,6 +38,22 @@ const FILTERS: { value: StaffRequestListFilter; label: string }[] = [
 ];
 
 const PER_PAGE = 20;
+
+const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+
+const secondaryActionClass =
+  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+
+const primaryActionClass = cn(
+  buttonVariants({ variant: "default" }),
+  "inline-flex h-11 items-center gap-2",
+);
+
+const REQUEST_RAIL: Record<StaffBloodRequest["urgency"], string> = {
+  critical: "border-l-emergency",
+  urgent: "border-l-warning",
+  routine: "border-l-border",
+};
 
 export function HospitalRequestsList() {
   const { staff } = useStaffAuth();
@@ -77,22 +83,19 @@ export function HospitalRequestsList() {
   );
 
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <section className="flex w-full min-w-0 flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-foreground">
             {messages.hospital.requests.title}
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted-foreground">
             {messages.hospital.requests.description}
           </p>
         </div>
         <Link
           href="/hospital/requests/new"
-          className={cn(
-            buttonVariants({ variant: "default" }),
-            "inline-flex h-11 w-fit items-center gap-2",
-          )}
+          className={cn(primaryActionClass, "w-full shrink-0 sm:w-fit")}
         >
           <Plus aria-hidden className="size-4" />
           {messages.hospital.requests.newCta}
@@ -113,10 +116,10 @@ export function HospitalRequestsList() {
               aria-pressed={active}
               onClick={() => selectFilter(item.value)}
               className={cn(
-                "inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500",
+                "inline-flex h-11 items-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 active
-                  ? "bg-red-600 text-white ring-red-600"
-                  : "bg-white text-slate-700 ring-slate-200 hover:bg-slate-50",
+                  ? "border-primary bg-primary-subtle text-primary"
+                  : "border-border bg-white text-foreground hover:bg-primary-subtle",
               )}
             >
               {item.label}
@@ -126,24 +129,23 @@ export function HospitalRequestsList() {
       </div>
 
       {query.isLoading ? (
-        <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="mt-3 h-12 w-full" />
-          <Skeleton className="mt-2 h-12 w-full" />
-          <Skeleton className="mt-2 h-12 w-full" />
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-28 w-full rounded-xl" />
+          <Skeleton className="h-28 w-full rounded-xl" />
+          <Skeleton className="h-28 w-full rounded-xl" />
         </div>
       ) : query.isError ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl bg-white p-6 ring-1 ring-slate-200">
-          <p className="text-sm text-slate-700">
+        <div className={cn(cardClass, "flex flex-col items-start gap-3 p-4 sm:p-6")}>
+          <p className="text-sm text-muted-foreground">
             {messages.hospital.requests.listLoadError}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             {query.error instanceof Error ? query.error.message : null}
           </p>
           <Button
             type="button"
             variant="outline"
-            className="h-11"
+            className={secondaryActionClass}
             onClick={() => void query.refetch()}
           >
             <RefreshCw aria-hidden className="mr-2 size-4" />
@@ -151,90 +153,33 @@ export function HospitalRequestsList() {
           </Button>
         </div>
       ) : !query.data || query.data.items.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-xl bg-white p-6 ring-1 ring-slate-200">
-          <p className="text-sm text-slate-700">
+        <div className={cn(cardClass, "flex flex-col items-start gap-4 p-4 sm:p-6")}>
+          <p className="text-sm text-muted-foreground">
             {filter === "active"
               ? messages.hospital.requests.listEmptyActive
               : messages.hospital.requests.listEmpty}
           </p>
           {filter === "active" ? (
-            <Link
-              href="/hospital/requests/new"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "inline-flex h-11 items-center",
-              )}
-            >
+            <Link href="/hospital/requests/new" className={primaryActionClass}>
               {messages.hospital.requests.newCta}
             </Link>
           ) : null}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>{messages.hospital.requests.colPosted}</TableHead>
-                <TableHead>{messages.hospital.requests.colUrgency}</TableHead>
-                <TableHead>{messages.hospital.requests.colBloodType}</TableHead>
-                <TableHead>{messages.hospital.requests.colUnits}</TableHead>
-                <TableHead>{messages.hospital.requests.colStatus}</TableHead>
-                <TableHead>{messages.hospital.requests.colResponses}</TableHead>
-                <TableHead className="text-right">
-                  {messages.hospital.requests.colActions}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {query.data.items.map((request) => (
-                <TableRow key={request.id}>
-                  <TableCell className="text-slate-700">
-                    {formatPostedAt(request.created_at)}
-                  </TableCell>
-                  <TableCell>
-                    <UrgencyBadge urgency={request.urgency} size="sm" />
-                  </TableCell>
-                  <TableCell>
-                    {request.blood_type === "any" ? (
-                      <span className="text-sm font-medium text-slate-800">
-                        {messages.hospital.requests.anyType}
-                      </span>
-                    ) : (
-                      <BloodTypeBadge type={request.blood_type} size="sm" />
-                    )}
-                  </TableCell>
-                  <TableCell className="tabular-nums text-slate-800">
-                    {request.units_fulfilled}/{request.units_needed}
-                  </TableCell>
-                  <TableCell>
-                    <RequestStatusBadge status={request.status} />
-                  </TableCell>
-                  <TableCell className="tabular-nums text-slate-800">
-                    {request.response_count}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Link
-                      href={`/hospital/requests/${request.id}`}
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" }),
-                        "h-11 px-3",
-                      )}
-                    >
-                      {messages.hospital.requests.viewAction}
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="flex min-w-0 flex-col gap-3">
+          <ul className="flex flex-col gap-3">
+            {query.data.items.map((request) => (
+              <RequestCard key={request.id} request={request} />
+            ))}
+          </ul>
 
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-600">
+          <div className={cn(cardClass, "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between")}>
+            <p className="text-sm text-muted-foreground">
               {messages.hospital.requests.pageOf(page, totalPages)}
               {query.isFetching ? (
                 <Loader2
                   aria-hidden
-                  className="ml-2 inline size-3.5 animate-spin text-slate-400"
+                  className="ml-2 inline size-3.5 animate-spin text-muted-foreground"
                 />
               ) : null}
             </p>
@@ -242,7 +187,7 @@ export function HospitalRequestsList() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+                className={cn(secondaryActionClass, "flex-1 sm:flex-none")}
                 disabled={page <= 1 || query.isFetching}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -251,7 +196,7 @@ export function HospitalRequestsList() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+                className={cn(secondaryActionClass, "flex-1 sm:flex-none")}
                 disabled={page >= totalPages || query.isFetching}
                 onClick={() => setPage((p) => p + 1)}
               >
@@ -263,6 +208,61 @@ export function HospitalRequestsList() {
       )}
     </section>
   );
+}
+
+function RequestCard({ request }: { request: StaffBloodRequestListItem }) {
+  return (
+    <li
+      className={cn(
+        cardClass,
+        "flex flex-col gap-3 border-l-4 p-4 lg:flex-row lg:items-center lg:justify-between",
+        REQUEST_RAIL[request.urgency],
+      )}
+    >
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <UrgencyBadge urgency={request.urgency} size="sm" />
+          <span className="text-sm font-semibold text-foreground">
+            {request.blood_type === "any"
+              ? messages.hospital.requests.anyType
+              : request.blood_type}
+          </span>
+          <span className={cn("text-xs font-semibold", requestStatusClass(request.status))}>
+            {messages.hospital.requests.statusLabel[request.status]}
+          </span>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {messages.hospital.dashboard.unitsShort(
+            request.units_fulfilled,
+            request.units_needed,
+          )}
+          <span aria-hidden className="px-1.5">
+            ·
+          </span>
+          {messages.hospital.dashboard.responsesShort(request.response_count)}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {formatPostedAt(request.created_at)}
+        </p>
+      </div>
+      <Link
+        href={`/hospital/requests/${request.id}`}
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          secondaryActionClass,
+          "w-full lg:w-fit",
+        )}
+      >
+        {messages.hospital.requests.viewAction}
+      </Link>
+    </li>
+  );
+}
+
+function requestStatusClass(status: StaffBloodRequest["status"]) {
+  if (status === "partially_fulfilled" || status === "fulfilled") return "text-success";
+  if (status === "open") return "text-warning";
+  return "text-muted-foreground";
 }
 
 function formatPostedAt(iso: string): string {

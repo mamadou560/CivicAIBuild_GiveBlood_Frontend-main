@@ -108,6 +108,7 @@ async function seedDemoDonor() {
 
   const donorRow = {
     name: "Fatou Jallow",
+    email: "dev+2207654321@giveblood.local",
     phone: "+2207654321",
     blood_type_id: bloodType.id,
     age: 27,
@@ -117,16 +118,23 @@ async function seedDemoDonor() {
     longitude: -16.579,
     is_verified: true,
     is_available: true,
-    notification_pref: "both",
-    last_donation_date: "2026-12-11",
-    next_eligible_date: "2027-03-11",
+    notification_pref: "email",
+    last_donation_date: "2026-01-10",
+    next_eligible_date: "2026-04-10",
     total_donations: 25,
   };
 
   if (existing) {
     const { error } = await supabase
       .from("donors")
-      .update({ name: donorRow.name, blood_type_id: donorRow.blood_type_id })
+      .update({
+        name: donorRow.name,
+        email: donorRow.email,
+        blood_type_id: donorRow.blood_type_id,
+        is_available: donorRow.is_available,
+        last_donation_date: donorRow.last_donation_date,
+        next_eligible_date: donorRow.next_eligible_date,
+      })
       .eq("id", existing.id);
     if (error) throw error;
     console.log("donors: updated demo donor +2207654321 (Fatou Jallow)");
@@ -174,6 +182,29 @@ async function seedDemoStaff() {
   if (error) throw error;
   console.log("hospital_staff: inserted demo staff staff@efsth.gm");
   return data.id;
+}
+
+async function seedDemoAdmin() {
+  const { data: existing, error: existingError } = await supabase
+    .from("admins")
+    .select("id")
+    .eq("email", "admin@giveblood.gm")
+    .maybeSingle();
+
+  if (existingError) throw existingError;
+  if (existing) {
+    console.log("admins: demo admin already exists — skip");
+    return;
+  }
+
+  const { error } = await supabase.from("admins").insert({
+    name: "GiveBlood Admin",
+    email: "admin@giveblood.gm",
+    role: "super_admin",
+    is_active: true,
+  });
+  if (error) throw error;
+  console.log("admins: inserted demo admin admin@giveblood.gm");
 }
 
 async function seedSampleBloodRequests(staffId) {
@@ -527,6 +558,7 @@ async function main() {
   await seedHospitals();
   await seedDemoDonor();
   const staffId = await seedDemoStaff();
+  await seedDemoAdmin();
   await seedSampleBloodRequests(staffId);
   await seedEfsthInventory(staffId);
   await seedDemoDonations();
@@ -535,6 +567,7 @@ async function main() {
   console.log("\nSeed complete.");
   console.log("  Demo login phone: +2207654321");
   console.log("  Staff login: staff@efsth.gm / giveblood-staff");
+  console.log("  Admin login: admin@giveblood.gm / giveblood-admin (run npm run db:seed:admin)");
 }
 
 main().catch((err) => {

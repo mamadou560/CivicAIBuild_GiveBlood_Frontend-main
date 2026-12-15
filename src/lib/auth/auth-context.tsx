@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import type { Donor } from "@/lib/api/donor";
 import {
   getSession,
+  isEmailConfirmed,
   onAuthStateChange,
   signOutDonor,
 } from "@/lib/supabase/auth";
@@ -26,6 +27,7 @@ type AuthStatus = "initializing" | "unauthenticated" | "authenticated";
 interface AuthContextValue {
   donor: Donor | null;
   status: AuthStatus;
+  emailConfirmed: boolean;
   login: (donor: Donor) => void;
   logout: () => Promise<void>;
   refresh: () => Promise<Donor | null>;
@@ -38,12 +40,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [donor, setDonor] = useState<Donor | null>(null);
   const [status, setStatus] = useState<AuthStatus>("initializing");
+  const [emailConfirmed, setEmailConfirmed] = useState(false);
 
   const syncFromSession = useCallback(async () => {
     const session = await getSession();
     if (!session) {
       setDonor(null);
+      setEmailConfirmed(false);
       setStatus("unauthenticated");
+      return null;
+    }
+
+    const confirmed = isEmailConfirmed(session);
+    setEmailConfirmed(confirmed);
+    if (!confirmed) {
+      setDonor(null);
+      setStatus("authenticated");
       return null;
     }
 
@@ -62,6 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         if (mounted) {
           setDonor(null);
+          setEmailConfirmed(false);
           setStatus("unauthenticated");
         }
       }
@@ -71,7 +84,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       if (!session) {
         setDonor(null);
+        setEmailConfirmed(false);
         setStatus("unauthenticated");
+        return;
+      }
+
+      const confirmed = isEmailConfirmed(session);
+      setEmailConfirmed(confirmed);
+      if (!confirmed) {
+        setDonor(null);
+        setStatus("authenticated");
         return;
       }
 
@@ -84,6 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .catch(() => {
           if (!mounted) return;
           setDonor(null);
+          setEmailConfirmed(false);
           setStatus("unauthenticated");
         });
     });
@@ -96,6 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback((nextDonor: Donor) => {
     setDonor(nextDonor);
+    setEmailConfirmed(true);
     setStatus("authenticated");
   }, []);
 
@@ -106,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       /* proceed with local sign-out */
     }
     setDonor(null);
+    setEmailConfirmed(false);
     setStatus("unauthenticated");
     try {
       router.replace("/login");
@@ -118,7 +143,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = await getSession();
     if (!session) {
       setDonor(null);
+      setEmailConfirmed(false);
       setStatus("unauthenticated");
+      return null;
+    }
+
+    const confirmed = isEmailConfirmed(session);
+    setEmailConfirmed(confirmed);
+    if (!confirmed) {
+      setDonor(null);
+      setStatus("authenticated");
       return null;
     }
 
@@ -132,7 +166,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const session = await getSession();
     if (!session) {
       setDonor(null);
+      setEmailConfirmed(false);
       setStatus("unauthenticated");
+      return null;
+    }
+
+    const confirmed = isEmailConfirmed(session);
+    setEmailConfirmed(confirmed);
+    if (!confirmed) {
+      setDonor(null);
+      setStatus("authenticated");
       return null;
     }
 
@@ -151,12 +194,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       donor,
       status,
+      emailConfirmed,
       login,
       logout,
       refresh,
       bootstrapSession,
     }),
-    [donor, status, login, logout, refresh, bootstrapSession],
+    [donor, status, emailConfirmed, login, logout, refresh, bootstrapSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

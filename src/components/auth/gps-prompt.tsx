@@ -50,18 +50,18 @@ export function GpsPrompt({ onAllow, onSkip }: GpsPromptProps) {
   return (
     <section
       aria-labelledby="gps-prompt-title"
-      className="flex flex-col items-center gap-4 rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+      className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 text-center shadow-sm"
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+      <span className="flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary">
         <MapPin aria-hidden className="size-6" />
       </span>
       <div className="flex flex-col gap-2">
-        <h2 id="gps-prompt-title" className="text-lg font-semibold text-slate-900">
+        <h2 id="gps-prompt-title" className="text-lg font-semibold text-foreground">
           {messages.register.gpsPromptTitle}
         </h2>
-        <p className="text-sm text-slate-600">{messages.register.gpsPromptBody}</p>
+        <p className="text-sm text-muted-foreground">{messages.register.gpsPromptBody}</p>
         {denied && (
-          <p role="status" className="text-sm text-slate-500">
+          <p role="status" className="text-sm text-muted-foreground">
             We couldn&apos;t read your location. You can skip and still get alerts for your
             city.
           </p>
@@ -72,7 +72,7 @@ export function GpsPrompt({ onAllow, onSkip }: GpsPromptProps) {
           type="button"
           onClick={handleAllow}
           disabled={requesting}
-          className="h-11 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="h-11"
         >
           {requesting ? (
             <>
@@ -87,7 +87,7 @@ export function GpsPrompt({ onAllow, onSkip }: GpsPromptProps) {
           type="button"
           variant="ghost"
           onClick={onSkip}
-          className="h-11 text-slate-600"
+          className="h-11 text-muted-foreground"
         >
           {messages.register.gpsSkip}
         </Button>

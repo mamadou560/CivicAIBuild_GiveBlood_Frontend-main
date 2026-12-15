@@ -245,6 +245,7 @@ export type Database = {
           id: number;
           auth_user_id: string | null;
           name: string;
+          email: string | null;
           phone: string;
           blood_type_id: number;
           age: number;
@@ -254,7 +255,7 @@ export type Database = {
           longitude: number | null;
           is_verified: boolean;
           is_available: boolean;
-          notification_pref: "sms" | "whatsapp" | "both";
+          notification_pref: "sms" | "whatsapp" | "both" | "email";
           last_donation_date: string | null;
           next_eligible_date: string | null;
           total_donations: number;
@@ -266,6 +267,7 @@ export type Database = {
           id?: number;
           auth_user_id?: string | null;
           name: string;
+          email?: string | null;
           phone: string;
           blood_type_id: number;
           age: number;
@@ -275,7 +277,7 @@ export type Database = {
           longitude?: number | null;
           is_verified?: boolean;
           is_available?: boolean;
-          notification_pref?: "sms" | "whatsapp" | "both";
+          notification_pref?: "sms" | "whatsapp" | "both" | "email";
           last_donation_date?: string | null;
           next_eligible_date?: string | null;
           total_donations?: number;
@@ -287,6 +289,7 @@ export type Database = {
           id?: number;
           auth_user_id?: string | null;
           name?: string;
+          email?: string | null;
           phone?: string;
           blood_type_id?: number;
           age?: number;
@@ -296,7 +299,7 @@ export type Database = {
           longitude?: number | null;
           is_verified?: boolean;
           is_available?: boolean;
-          notification_pref?: "sms" | "whatsapp" | "both";
+          notification_pref?: "sms" | "whatsapp" | "both" | "email";
           last_donation_date?: string | null;
           next_eligible_date?: string | null;
           total_donations?: number;
@@ -353,6 +356,144 @@ export type Database = {
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      admins: {
+        Row: {
+          id: number;
+          auth_user_id: string | null;
+          name: string;
+          email: string;
+          role: "super_admin" | "moh_viewer";
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: number;
+          auth_user_id?: string | null;
+          name: string;
+          email: string;
+          role?: "super_admin" | "moh_viewer";
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: number;
+          auth_user_id?: string | null;
+          name?: string;
+          email?: string;
+          role?: "super_admin" | "moh_viewer";
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      notification_logs: {
+        Row: {
+          id: number;
+          donor_id: number | null;
+          blood_request_id: number | null;
+          channel: "sms" | "whatsapp" | "push" | "email";
+          type:
+            | "emergency_alert"
+            | "response_confirm"
+            | "request_update"
+            | "donation_confirm"
+            | "eligibility_reminder"
+            | "welcome"
+            | "otp";
+          recipient_phone: string | null;
+          recipient_email: string | null;
+          message_body: string;
+          status: "queued" | "sent" | "delivered" | "failed";
+          provider_message_id: string | null;
+          sent_at: string | null;
+          delivered_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          donor_id?: number | null;
+          blood_request_id?: number | null;
+          channel: "sms" | "whatsapp" | "push" | "email";
+          type:
+            | "emergency_alert"
+            | "response_confirm"
+            | "request_update"
+            | "donation_confirm"
+            | "eligibility_reminder"
+            | "welcome"
+            | "otp";
+          recipient_phone?: string | null;
+          recipient_email?: string | null;
+          message_body: string;
+          status?: "queued" | "sent" | "delivered" | "failed";
+          provider_message_id?: string | null;
+          sent_at?: string | null;
+          delivered_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          donor_id?: number | null;
+          blood_request_id?: number | null;
+          channel?: "sms" | "whatsapp" | "push" | "email";
+          type?:
+            | "emergency_alert"
+            | "response_confirm"
+            | "request_update"
+            | "donation_confirm"
+            | "eligibility_reminder"
+            | "welcome"
+            | "otp";
+          recipient_phone?: string | null;
+          recipient_email?: string | null;
+          message_body?: string;
+          status?: "queued" | "sent" | "delivered" | "failed";
+          provider_message_id?: string | null;
+          sent_at?: string | null;
+          delivered_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      alert_waves: {
+        Row: {
+          id: number;
+          blood_request_id: number;
+          wave_number: number;
+          radius_km: number;
+          donors_alerted: number;
+          status: "pending" | "dispatched" | "cancelled";
+          scheduled_at: string;
+          dispatched_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          blood_request_id: number;
+          wave_number: number;
+          radius_km: number;
+          donors_alerted?: number;
+          status?: "pending" | "dispatched" | "cancelled";
+          scheduled_at: string;
+          dispatched_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          blood_request_id?: number;
+          wave_number?: number;
+          radius_km?: number;
+          donors_alerted?: number;
+          status?: "pending" | "dispatched" | "cancelled";
+          scheduled_at?: string;
+          dispatched_at?: string | null;
+          created_at?: string;
         };
         Relationships: [];
       };
@@ -433,6 +574,115 @@ export type Database = {
       is_active_hospital_staff: {
         Args: Record<string, never>;
         Returns: boolean;
+      };
+      is_platform_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      is_super_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      admin_stats_overview: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      admin_set_donor_active: {
+        Args: { p_donor_id: number; p_is_active: boolean };
+        Returns: undefined;
+      };
+      admin_cancel_blood_request: {
+        Args: { p_request_id: number };
+        Returns: undefined;
+      };
+      cancel_stale_alert_waves: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      claim_due_alert_waves: {
+        Args: { p_limit?: number };
+        Returns: {
+          id: number;
+          blood_request_id: number;
+          wave_number: number;
+          radius_km: number;
+          donors_alerted: number;
+          status: "pending" | "dispatched" | "cancelled";
+          scheduled_at: string;
+          dispatched_at: string | null;
+          created_at: string;
+        }[];
+      };
+      donor_active_requests: {
+        Args: Record<string, never>;
+        Returns: {
+          id: number;
+          blood_type: string;
+          units_needed: number;
+          urgency: "critical" | "urgent" | "routine";
+          status:
+            | "open"
+            | "partially_fulfilled"
+            | "fulfilled"
+            | "expired"
+            | "cancelled";
+          hospital_name: string;
+          hospital_city: string;
+          hospital_latitude: number;
+          hospital_longitude: number;
+          contact_name: string | null;
+          contact_phone: string | null;
+          my_response: string | null;
+          created_at: string;
+        }[];
+      };
+      donor_request_by_id: {
+        Args: { p_request_id: number };
+        Returns: {
+          id: number;
+          blood_type: string;
+          units_needed: number;
+          urgency: "critical" | "urgent" | "routine";
+          status:
+            | "open"
+            | "partially_fulfilled"
+            | "fulfilled"
+            | "expired"
+            | "cancelled";
+          hospital_name: string;
+          hospital_city: string;
+          hospital_latitude: number;
+          hospital_longitude: number;
+          contact_name: string | null;
+          contact_phone: string | null;
+          my_response: string | null;
+          created_at: string;
+        }[];
+      };
+      donor_respond_to_request: {
+        Args: { p_request_id: number; p_status: string };
+        Returns: {
+          id: number;
+          blood_request_id: number;
+          donor_id: number;
+          status: "accepted" | "declined" | "no_response";
+          responded_at: string | null;
+        }[];
+      };
+      staff_match_candidates: {
+        Args: { p_request_id: number };
+        Returns: {
+          id: number;
+          blood_type: string;
+          is_verified: boolean;
+          is_available: boolean;
+          is_active: boolean;
+          next_eligible_date: string | null;
+          total_donations: number;
+          latitude: number | null;
+          longitude: number | null;
+          city: string;
+        }[];
       };
     };
     Enums: Record<string, never>;

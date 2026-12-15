@@ -1,6 +1,7 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { Droplets, MapPin } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { RequireAuth } from "@/lib/auth/require-auth";
@@ -11,7 +12,6 @@ import { InstallBanner } from "@/components/pwa/install-banner";
 
 import { ActiveRequests } from "./active-requests";
 import { BloodGroupStatsCard } from "./blood-group-stats-card";
-import { cardDelayStyle } from "./card-motion";
 import { DonationOverviewCard } from "./donation-overview-card";
 import { DonationsTrendCard } from "./donations-trend-card";
 import { RecentNotificationsCard } from "./recent-notifications-card";
@@ -35,7 +35,7 @@ function DashboardContent() {
   if (!donor) {
     return (
       <Section>
-        <p className="text-sm text-slate-600">{messages.dashboard.loadError}</p>
+        <p className="text-sm text-muted-foreground">{messages.dashboard.loadError}</p>
       </Section>
     );
   }
@@ -45,34 +45,53 @@ function DashboardContent() {
 
   return (
     <Section>
-      <header
-        className="dashboard-card-motion flex items-start justify-between gap-3"
-        style={cardDelayStyle(0)}
-      >
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">
-            {messages.dashboard.greeting(period, firstName)}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {messages.dashboard.subtitle}
-          </p>
+      <header className="flex flex-col gap-4">
+        <Link
+          href="/dashboard"
+          className="flex w-fit items-center gap-2 text-brand transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-label={messages.app.name}
+        >
+          <Droplets aria-hidden className="size-6" />
+          <span className="text-sm font-semibold">{messages.app.name}</span>
+        </Link>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold text-foreground">
+              {messages.dashboard.greeting(period, firstName)}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {messages.dashboard.subtitle}
+            </p>
+          </div>
+          <div className="flex flex-col items-stretch gap-2 sm:items-end">
+            {donor.city ? (
+              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground sm:self-end">
+                <MapPin aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                <span className="truncate">{donor.city}</span>
+              </span>
+            ) : null}
+            <Link
+              href="/centres"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {messages.dashboard.viewCentres}
+            </Link>
+          </div>
         </div>
-        {donor.city ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200">
-            <MapPin aria-hidden className="size-3.5 text-slate-500" />
-            {donor.city}
-          </span>
-        ) : null}
       </header>
 
       <SummaryCards donor={donor} />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-stretch">
-        <DonationOverviewCard donor={donor} />
-        <ActiveRequests />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-stretch">
+        <div className="order-2 min-w-0 lg:order-1">
+          <DonationOverviewCard donor={donor} />
+        </div>
+        <div className="order-1 min-w-0 lg:order-2">
+          <ActiveRequests />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-stretch">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 xl:items-stretch">
         <BloodGroupStatsCard />
         <DonationsTrendCard />
         <RecentNotificationsCard donor={donor} />
@@ -119,7 +138,7 @@ function DashboardSkeleton() {
         <Skeleton className="h-80 w-full rounded-xl" />
         <Skeleton className="h-80 w-full rounded-xl" />
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Skeleton className="h-56 w-full rounded-xl" />
         <Skeleton className="h-56 w-full rounded-xl" />
         <Skeleton className="h-56 w-full rounded-xl" />

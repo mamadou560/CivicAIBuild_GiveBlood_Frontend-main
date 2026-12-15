@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2, Pencil, RefreshCw, Save, X } from "lucide-react";
 
-import { BloodTypeBadge, InventoryStatusBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,9 +23,29 @@ import {
   inventoryStatus,
   listStaffInventory,
   upsertStaffInventory,
+  type InventoryStatus,
   type StaffInventoryItem,
 } from "@/lib/supabase/staff-inventory";
 import { cn } from "@/lib/utils";
+
+const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+
+const secondaryActionClass =
+  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+
+const STOCK_RAIL: Record<InventoryStatus, string> = {
+  ok: "border-l-success",
+  low: "border-l-warning",
+  critical: "border-l-emergency",
+  empty: "border-l-border",
+};
+
+const STOCK_TEXT: Record<InventoryStatus, string> = {
+  ok: "text-success",
+  low: "text-warning",
+  critical: "text-emergency",
+  empty: "text-muted-foreground",
+};
 
 export function HospitalInventoryPanel() {
   const { staff } = useStaffAuth();
@@ -177,24 +196,38 @@ export function HospitalInventoryPanel() {
 
   if (!staff) return null;
 
+  const items = query.data ?? [];
+
+  const onDraftChange = (type: BloodType, value: string) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [type]: value,
+    }));
+    setRowErrors((prev) => {
+      const next = { ...prev };
+      delete next[type];
+      return next;
+    });
+  };
+
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <section className="flex w-full min-w-0 flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-foreground">
             {messages.hospital.inventory.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted-foreground">
             {messages.hospital.inventory.description}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           {editing.size > 0 ? (
             <>
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+                className={cn(secondaryActionClass, "w-full sm:w-auto")}
                 disabled={mutation.isPending}
                 onClick={() => cancelEdit()}
               >
@@ -203,7 +236,7 @@ export function HospitalInventoryPanel() {
               </Button>
               <Button
                 type="button"
-                className="h-11"
+                className="h-11 w-full sm:w-auto"
                 disabled={mutation.isPending || !query.data}
                 onClick={() => query.data && mutation.mutate(query.data)}
               >
@@ -219,7 +252,7 @@ export function HospitalInventoryPanel() {
             <Button
               type="button"
               variant="outline"
-              className="h-11"
+              className={cn(secondaryActionClass, "w-full sm:w-auto")}
               disabled={!query.data || query.data.length === 0}
               onClick={() => query.data && startEdit(query.data)}
             >
@@ -231,20 +264,21 @@ export function HospitalInventoryPanel() {
       </header>
 
       {query.isLoading ? (
-        <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="mt-2 h-12 w-full" />
-          <Skeleton className="mt-2 h-12 w-full" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
         </div>
       ) : query.isError ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl bg-white p-6 ring-1 ring-slate-200">
-          <p className="text-sm text-slate-700">
+        <div className={cn(cardClass, "flex flex-col items-start gap-3 p-4 sm:p-6")}>
+          <p className="text-sm font-medium text-emergency">
             {messages.hospital.inventory.loadError}
           </p>
           <Button
             type="button"
             variant="outline"
-            className="h-11"
+            className={secondaryActionClass}
             onClick={() => void query.refetch()}
           >
             <RefreshCw aria-hidden className="mr-2 size-4" />
@@ -252,119 +286,249 @@ export function HospitalInventoryPanel() {
           </Button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>{messages.hospital.inventory.colType}</TableHead>
-                <TableHead>{messages.hospital.inventory.colUnits}</TableHead>
-                <TableHead>{messages.hospital.inventory.colStatus}</TableHead>
-                <TableHead>{messages.hospital.inventory.colUpdated}</TableHead>
-                <TableHead className="text-right">
-                  {messages.hospital.inventory.colActions}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {(query.data ?? []).map((item) => {
-                const isEditing = editing.has(item.blood_type);
-                const alert =
-                  item.status === "critical" || item.status === "empty";
-                return (
-                  <TableRow
-                    key={item.blood_type}
-                    className={cn(alert && "bg-red-50/60")}
-                  >
-                    <TableCell>
-                      <BloodTypeBadge type={item.blood_type} size="sm" />
-                    </TableCell>
-                    <TableCell>
-                      {isEditing ? (
-                        <div className="flex flex-col gap-1">
-                          <Input
-                            type="number"
-                            inputMode="numeric"
-                            min={0}
-                            step={1}
-                            className="h-11 w-28"
-                            aria-invalid={Boolean(rowErrors[item.blood_type])}
-                            aria-describedby={
-                              rowErrors[item.blood_type]
-                                ? `units-error-${item.blood_type}`
-                                : undefined
-                            }
-                            value={drafts[item.blood_type] ?? ""}
-                            onChange={(event) => {
-                              const value = event.target.value;
-                              setDrafts((prev) => ({
-                                ...prev,
-                                [item.blood_type]: value,
-                              }));
-                              setRowErrors((prev) => {
-                                const next = { ...prev };
-                                delete next[item.blood_type];
-                                return next;
-                              });
-                            }}
-                          />
-                          {rowErrors[item.blood_type] ? (
-                            <p
-                              id={`units-error-${item.blood_type}`}
-                              className="text-xs text-red-700"
-                              role="alert"
-                            >
-                              {rowErrors[item.blood_type]}
-                            </p>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <span className="text-sm font-semibold tabular-nums text-slate-900">
-                          {item.units_available}
-                        </span>
+        <>
+          <ul className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+            {items.map((item) => (
+              <InventoryCard
+                key={item.blood_type}
+                item={item}
+                editing={editing.has(item.blood_type)}
+                draft={drafts[item.blood_type] ?? ""}
+                error={rowErrors[item.blood_type]}
+                pending={mutation.isPending}
+                onDraftChange={onDraftChange}
+                onUpdate={() => startEdit([item], [item.blood_type])}
+                onCancel={() => cancelEdit([item.blood_type])}
+              />
+            ))}
+          </ul>
+
+          <div className={cn(cardClass, "hidden min-w-0 overflow-hidden lg:block")}>
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>{messages.hospital.inventory.colType}</TableHead>
+                  <TableHead>{messages.hospital.inventory.colUnits}</TableHead>
+                  <TableHead>{messages.hospital.inventory.colStatus}</TableHead>
+                  <TableHead>{messages.hospital.inventory.colUpdated}</TableHead>
+                  <TableHead className="text-right">
+                    {messages.hospital.inventory.colActions}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((item) => (
+                  <TableRow key={item.blood_type} className="hover:bg-slate-50">
+                    <TableCell
+                      className={cn(
+                        "border-l-4 text-base font-semibold text-foreground",
+                        STOCK_RAIL[item.status],
                       )}
+                    >
+                      {item.blood_type}
                     </TableCell>
                     <TableCell>
-                      <InventoryStatusBadge status={item.status} />
+                      <UnitsControl
+                        item={item}
+                        editing={editing.has(item.blood_type)}
+                        draft={drafts[item.blood_type] ?? ""}
+                        error={rowErrors[item.blood_type]}
+                        idPrefix="table"
+                        prominent={false}
+                        onDraftChange={onDraftChange}
+                      />
                     </TableCell>
-                    <TableCell className="text-sm text-slate-600">
-                      {item.updated_at
-                        ? formatUpdated(item.updated_at)
-                        : messages.hospital.inventory.neverUpdated}
+                    <TableCell>
+                      <StockStatus status={item.status} />
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {updatedLabel(item.updated_at)}
                     </TableCell>
                     <TableCell className="text-right">
-                      {isEditing ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="h-11"
-                          disabled={mutation.isPending}
-                          onClick={() => cancelEdit([item.blood_type])}
-                        >
-                          {messages.hospital.inventory.cancel}
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="h-11"
-                          disabled={mutation.isPending}
-                          onClick={() => startEdit([item], [item.blood_type])}
-                        >
-                          {messages.hospital.inventory.update}
-                        </Button>
-                      )}
+                      <RowAction
+                        editing={editing.has(item.blood_type)}
+                        pending={mutation.isPending}
+                        onUpdate={() => startEdit([item], [item.blood_type])}
+                        onCancel={() => cancelEdit([item.blood_type])}
+                      />
                     </TableCell>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
       )}
     </section>
   );
+}
+
+function InventoryCard({
+  item,
+  editing,
+  draft,
+  error,
+  pending,
+  onDraftChange,
+  onUpdate,
+  onCancel,
+}: {
+  item: StaffInventoryItem;
+  editing: boolean;
+  draft: string;
+  error: string | undefined;
+  pending: boolean;
+  onDraftChange: (type: BloodType, value: string) => void;
+  onUpdate: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <li
+      className={cn(
+        cardClass,
+        "flex min-w-0 flex-col gap-3 border-l-4 p-4",
+        STOCK_RAIL[item.status],
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">
+            {messages.hospital.inventory.colType}
+          </p>
+          <p className="text-xl font-semibold text-foreground">{item.blood_type}</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-xs font-medium text-muted-foreground">
+            {messages.hospital.inventory.colUnits}
+          </p>
+          <UnitsControl
+            item={item}
+            editing={editing}
+            draft={draft}
+            error={error}
+            idPrefix="card"
+            prominent
+            showError={false}
+            onDraftChange={onDraftChange}
+          />
+        </div>
+      </div>
+      {error ? (
+        <p
+          id={`units-error-card-${item.blood_type}`}
+          className="text-xs font-medium text-emergency"
+          role="alert"
+        >
+          {error}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <StockStatus status={item.status} />
+        <p className="text-sm text-muted-foreground">{updatedLabel(item.updated_at)}</p>
+      </div>
+      <RowAction
+        editing={editing}
+        pending={pending}
+        fullWidth
+        onUpdate={onUpdate}
+        onCancel={onCancel}
+      />
+    </li>
+  );
+}
+
+function UnitsControl({
+  item,
+  editing,
+  draft,
+  error,
+  idPrefix,
+  prominent,
+  showError = true,
+  onDraftChange,
+}: {
+  item: StaffInventoryItem;
+  editing: boolean;
+  draft: string;
+  error: string | undefined;
+  idPrefix: string;
+  prominent: boolean;
+  showError?: boolean;
+  onDraftChange: (type: BloodType, value: string) => void;
+}) {
+  if (!editing) {
+    return (
+      <span
+        className={cn(
+          "font-bold tabular-nums text-foreground",
+          prominent ? "text-3xl leading-none" : "text-lg",
+        )}
+      >
+        {item.units_available}
+      </span>
+    );
+  }
+
+  const errorId = `units-error-${idPrefix}-${item.blood_type}`;
+
+  return (
+    <div className={cn("flex flex-col gap-1", prominent && "items-end")}>
+      <Input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        step={1}
+        className="h-11 w-24 bg-white text-center text-base font-semibold text-foreground"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        value={draft}
+        onChange={(event) => onDraftChange(item.blood_type, event.target.value)}
+      />
+      {showError && error ? (
+        <p id={errorId} className="text-xs font-medium text-emergency" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function RowAction({
+  editing,
+  pending,
+  fullWidth = false,
+  onUpdate,
+  onCancel,
+}: {
+  editing: boolean;
+  pending: boolean;
+  fullWidth?: boolean;
+  onUpdate: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      className={cn(secondaryActionClass, fullWidth ? "w-full" : "w-auto")}
+      disabled={pending}
+      onClick={editing ? onCancel : onUpdate}
+    >
+      {editing ? messages.hospital.inventory.cancel : messages.hospital.inventory.update}
+    </Button>
+  );
+}
+
+function StockStatus({ status }: { status: InventoryStatus }) {
+  return (
+    <span className={cn("text-xs font-semibold", STOCK_TEXT[status])}>
+      {messages.hospital.inventory.statusLabel[status]}
+    </span>
+  );
+}
+
+function updatedLabel(iso: string | null): string {
+  return iso ? formatUpdated(iso) : messages.hospital.inventory.neverUpdated;
 }
 
 function formatUpdated(iso: string): string {

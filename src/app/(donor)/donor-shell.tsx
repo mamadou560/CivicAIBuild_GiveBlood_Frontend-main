@@ -12,7 +12,7 @@ export function DonorShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "relative flex min-h-full w-full flex-col bg-white",
+        "relative flex min-h-full w-full flex-col bg-slate-50",
         isLanding && "landing-shell",
       )}
     >

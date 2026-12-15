@@ -147,7 +147,6 @@ export async function createStaffBloodRequest(
       contact_name: input.contact_name.trim(),
       contact_phone: input.contact_phone,
       current_wave: 1,
-      wave_1_sent_at: now.toISOString(),
       expires_at: expiresAt,
     })
     .select(REQUEST_SELECT)
@@ -160,7 +159,38 @@ export async function createStaffBloodRequest(
     });
   }
 
-  return mapRequest(data as unknown as RequestRow);
+  const created = mapRequest(data as unknown as RequestRow);
+
+  const scheduleRes = await fetch("/api/alerts/schedule", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ requestId: created.id }),
+  });
+
+  if (!scheduleRes.ok) {
+    let message = "Failed to dispatch Blood Request alerts.";
+    try {
+      const payload = (await scheduleRes.json()) as {
+        error?: { message?: string };
+      };
+      if (payload.error?.message) message = payload.error.message;
+    } catch {
+      /* non-JSON */
+    }
+    throw new ApiError(scheduleRes.status >= 500 ? 500 : scheduleRes.status, {
+      code:
+        scheduleRes.status === 401
+          ? "UNAUTHENTICATED"
+          : scheduleRes.status === 403
+            ? "FORBIDDEN"
+            : scheduleRes.status === 404
+              ? "NOT_FOUND"
+              : "SERVER_ERROR",
+      message,
+    });
+  }
+
+  return (await fetchStaffBloodRequest(created.id)) ?? created;
 }
 
 export async function fetchStaffBloodRequest(

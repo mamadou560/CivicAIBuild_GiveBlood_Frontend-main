@@ -27,10 +27,13 @@ Tailwind-compatible. Use these exact values.
 ### Brand
 | Token | Value | Tailwind utility |
 |-------|-------|------------------|
-| `primary` | `#F01E2C` (brand medical red) | `bg-red-600`, `text-red-600` |
-| `primary-hover` | `#B91C1C` (red-700) | `bg-red-700` |
-| `primary-subtle` | `#FEF2F2` (red-50) | `bg-red-50` |
-| `primary-100` | `#FEE2E2` (red-100) | `bg-red-100` |
+| `primary` | `#A61B1B` | `bg-primary`, `text-primary` |
+| `primary-hover` | `#8F1717` | `bg-primary-hover` |
+| `primary-subtle` | `#FDECEC` | `bg-primary-subtle` |
+| `brand` | `#750000` | `bg-brand`, `text-brand` |
+| `navy` | `#0F2744` | `bg-navy`, `text-navy` |
+
+`primary` is the interactive color: buttons, selected controls, active tabs, and primary links. `#750000` is only the deep brand mark (logo, strong accent). Do not use it as the default fill for buttons or selections. Emergency red stays `#DC2626`. Do not remap Tailwind `red-600` to the brand.
 
 ### Neutrals (slate scale)
 | Token | Value | Usage |
@@ -48,19 +51,19 @@ Tailwind-compatible. Use these exact values.
 |-------|-------|-------|
 | `success` | `green-600` | Verified badge, donation confirmed, fulfilled |
 | `success-subtle` | `green-50` | Success bg |
-| `warning` | `amber-500` | Urgent urgency, low stock, pending |
+| `warning` | `#D97706` | Urgent urgency, low stock, pending |
 | `warning-subtle` | `amber-50` | Warning bg |
-| `destructive` | `red-700` | Critical urgency, empty stock, errors |
+| `destructive` / emergency | `#DC2626` | Critical urgency, errors |
 | `destructive-subtle` | `red-50` | Error bg |
-| `info` | `sky-600` | Routine urgency, informational |
-| `info-subtle` | `sky-50` | Info bg |
+| `info` | `#0F766E` (teal) | Routine urgency, informational |
+| `info-subtle` | `teal-50` | Info bg |
 
 ### Urgency colors (CRITICAL: must be consistent across all interfaces)
 | Urgency | Background | Text | Badge |
 |---------|-----------|------|-------|
-| Critical | `red-600` | `white` | Solid red |
-| Urgent | `amber-500` | `white` | Solid amber |
-| Routine | `sky-600` | `white` | Solid sky |
+| Critical | `emergency` `#DC2626` | `white` | Solid emergency red |
+| Urgent | `warning` `#F59E0B` | `white` | Solid amber |
+| Routine | `info` `#0F766E` | `white` | Solid teal |
 
 ### Blood stock status colors
 | Status | Color | Condition |

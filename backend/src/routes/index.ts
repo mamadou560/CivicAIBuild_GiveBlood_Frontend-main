@@ -1,9 +1,7 @@
 import { Router } from "express";
 
-import authAdminRouter from "./auth-admin.js";
 import authDonorRouter from "./auth-donor.js";
 import authStaffRouter from "./auth-staff.js";
-import adminRouter from "./admin.js";
 import centresRouter from "./centres.js";
 import donorRequestsRouter from "./donor-requests.js";
 import donorVerifyRouter from "./donor-verify.js";
@@ -22,7 +20,6 @@ router.get("/health", (_req, res) => {
 // Auth
 router.use("/auth/donor", authDonorRouter);
 router.use("/auth/staff", authStaffRouter);
-router.use("/auth/admin", authAdminRouter);
 
 // Donors
 router.use("/donors", donorsRouter);
@@ -42,9 +39,6 @@ router.use("/hospitals", inventoryRouter);
 
 // Public centres
 router.use("/centres", centresRouter);
-
-// Admin
-router.use("/admin", adminRouter);
 
 // Webhooks
 router.use("/webhooks", webhooksRouter);

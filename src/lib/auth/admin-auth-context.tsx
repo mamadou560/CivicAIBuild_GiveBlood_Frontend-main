@@ -4,101 +4,112 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useSyncExternalStore,
+  useState,
 } from "react";
 import { useRouter } from "next/navigation";
 
-import { logoutAdmin, type Admin } from "@/lib/api/admin";
 import {
-  getAdminProfile,
-  getAdminToken,
-  setAdminProfile,
-  setAdminToken,
-  subscribeToAdminSession,
-} from "@/lib/api/admin-token-store";
+  bootstrapAdminFromSession,
+  fetchAdminForUser,
+  getAdminSession,
+  onAdminAuthStateChange,
+  signOutAdmin,
+  type AdminProfile,
+} from "@/lib/supabase/admin-auth";
 
-type AdminAuthStatus = "unauthenticated" | "authenticated";
+export type Admin = AdminProfile;
+
+type AdminAuthStatus = "initializing" | "unauthenticated" | "authenticated";
 
 interface AdminAuthContextValue {
   admin: Admin | null;
-  token: string | null;
   status: AdminAuthStatus;
-  login: (admin: Admin, token: string) => void;
+  canWrite: boolean;
+  login: (admin: Admin) => void;
   logout: () => Promise<void>;
   refresh: () => Promise<Admin | null>;
 }
 
-interface AdminSessionSnapshot {
-  token: string | null;
-  admin: Admin | null;
-}
-
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
-
-const SERVER_SNAPSHOT: AdminSessionSnapshot = { token: null, admin: null };
-
-let cachedSnapshot: AdminSessionSnapshot = SERVER_SNAPSHOT;
-
-function getAdminSessionSnapshot(): AdminSessionSnapshot {
-  const token = getAdminToken();
-  const admin = getAdminProfile();
-  const nextToken = token && admin ? token : null;
-  const nextAdmin = token && admin ? admin : null;
-
-  if (
-    cachedSnapshot.token === nextToken &&
-    cachedSnapshot.admin === nextAdmin
-  ) {
-    return cachedSnapshot;
-  }
-
-  cachedSnapshot = { token: nextToken, admin: nextAdmin };
-  return cachedSnapshot;
-}
-
-function getServerSessionSnapshot(): AdminSessionSnapshot {
-  return SERVER_SNAPSHOT;
-}
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const session = useSyncExternalStore(
-    subscribeToAdminSession,
-    getAdminSessionSnapshot,
-    getServerSessionSnapshot,
-  );
+  const [admin, setAdmin] = useState<Admin | null>(null);
+  const [status, setStatus] = useState<AdminAuthStatus>("initializing");
 
-  const login = useCallback((next: Admin, nextToken: string) => {
-    setAdminToken(nextToken);
-    setAdminProfile(next);
+  useEffect(() => {
+    let mounted = true;
+
+    const subscription = onAdminAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      if (!session) {
+        setAdmin(null);
+        setStatus("unauthenticated");
+        return;
+      }
+
+      void bootstrapAdminFromSession(session)
+        .then((profile) => {
+          if (!mounted) return;
+          setAdmin(profile);
+          setStatus(profile ? "authenticated" : "unauthenticated");
+        })
+        .catch(() => {
+          if (!mounted) return;
+          setAdmin(null);
+          setStatus("unauthenticated");
+        });
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const login = useCallback((next: Admin) => {
+    setAdmin(next);
+    setStatus("authenticated");
   }, []);
 
   const logout = useCallback(async () => {
     try {
-      await logoutAdmin();
+      await signOutAdmin();
     } catch {
-      setAdminToken(null);
-      setAdminProfile(null);
+      /* local clear anyway */
     }
+    setAdmin(null);
+    setStatus("unauthenticated");
     router.replace("/admin/login");
   }, [router]);
 
   const refresh = useCallback(async (): Promise<Admin | null> => {
-    return getAdminSessionSnapshot().admin;
+    const session = await getAdminSession();
+    if (!session) {
+      setAdmin(null);
+      setStatus("unauthenticated");
+      return null;
+    }
+
+    const profile = await fetchAdminForUser(session.user.id);
+    setAdmin(profile);
+    setStatus(profile ? "authenticated" : "unauthenticated");
+    return profile;
   }, []);
 
-  const value = useMemo<AdminAuthContextValue>(() => {
-    const authenticated = Boolean(session.token && session.admin);
-    return {
-      admin: session.admin,
-      token: session.token,
-      status: authenticated ? "authenticated" : "unauthenticated",
+  const value = useMemo<AdminAuthContextValue>(
+    () => ({
+      admin,
+      status,
+      canWrite: admin?.role === "super_admin",
       login,
       logout,
       refresh,
-    };
-  }, [session.admin, session.token, login, logout, refresh]);
+    }),
+    [admin, status, login, logout, refresh],
+  );
 
   return (
     <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>

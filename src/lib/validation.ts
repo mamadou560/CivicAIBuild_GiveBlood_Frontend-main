@@ -29,12 +29,19 @@ export const bloodTypeWithUnknown = z.enum([...BLOOD_TYPES, "unknown"]);
 
 export const gender = z.enum(["male", "female"]);
 
-export const notificationPref = z.enum(["sms", "whatsapp", "both"]);
+export const notificationPref = z.enum(["sms", "whatsapp", "both", "email"]);
 
 export const cityName = z
   .string()
   .refine((v) => CITY_NAMES.includes(v), "Select a city from the list.");
 
-export const otpCode = z
+export const email = z
   .string()
-  .regex(/^\d{6}$/, "Enter the 6-digit code.");
+  .trim()
+  .toLowerCase()
+  .email("Enter a valid email address.");
+
+export const password = z
+  .string()
+  .min(8, "Use at least 8 characters.")
+  .max(72, "Password is too long.");

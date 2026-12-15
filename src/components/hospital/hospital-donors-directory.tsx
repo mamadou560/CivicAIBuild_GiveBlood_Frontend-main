@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2, RefreshCw, Search } from "lucide-react";
 
-import { BloodTypeBadge, VerificationBadge } from "@/components/badges";
+import { VerificationBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,6 +37,14 @@ import {
 import { cn } from "@/lib/utils";
 
 const PER_PAGE = 20;
+
+const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+
+const secondaryActionClass =
+  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+
+const controlClass =
+  "h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 type VerifiedFilter = "all" | "yes" | "no";
 type EligibleFilter = "all" | "yes" | "no";
@@ -119,31 +127,33 @@ export function HospitalDonorsDirectory() {
     );
   };
 
+  const donors = query.data?.items ?? [];
+
   return (
-    <section className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">
+    <section className="flex w-full min-w-0 flex-col gap-6">
+      <header className="min-w-0">
+        <h1 className="text-2xl font-semibold text-foreground">
           {messages.hospital.donors.title}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-muted-foreground">
           {messages.hospital.donors.description}
         </p>
       </header>
 
-      <div className="flex flex-col gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+      <div className={cn(cardClass, "flex min-w-0 flex-col gap-3 p-4")}>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-          <div className="flex flex-col gap-2 xl:col-span-2">
+          <div className="flex min-w-0 flex-col gap-2 xl:col-span-2">
             <Label htmlFor="donor-search">
               {messages.hospital.donors.searchLabel}
             </Label>
             <div className="relative">
               <Search
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 id="donor-search"
-                className="h-11 pl-9"
+                className="h-11 bg-white pl-9 text-foreground"
                 placeholder={messages.hospital.donors.searchPlaceholder}
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
@@ -221,111 +231,125 @@ export function HospitalDonorsDirectory() {
       </div>
 
       {query.isLoading ? (
-        <div className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="mt-2 h-12 w-full" />
-          <Skeleton className="mt-2 h-12 w-full" />
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-xl" />
         </div>
       ) : query.isError ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl bg-white p-6 ring-1 ring-slate-200">
-          <p className="text-sm text-slate-700">
+        <div className={cn(cardClass, "flex flex-col items-start gap-3 p-4 sm:p-6")}>
+          <p className="text-sm font-medium text-emergency">
             {messages.hospital.donors.loadError}
           </p>
           <Button
             type="button"
             variant="outline"
-            className="h-11"
+            className={secondaryActionClass}
             onClick={() => void query.refetch()}
           >
             <RefreshCw aria-hidden className="mr-2 size-4" />
             {messages.hospital.donors.retry}
           </Button>
         </div>
-      ) : !query.data || query.data.items.length === 0 ? (
-        <p className="rounded-xl bg-white px-4 py-8 text-center text-sm text-slate-600 ring-1 ring-slate-200">
+      ) : !query.data || donors.length === 0 ? (
+        <p className={cn(cardClass, "px-4 py-8 text-center text-sm text-muted-foreground")}>
           {messages.hospital.donors.empty}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>{messages.hospital.donors.colName}</TableHead>
-                <TableHead>{messages.hospital.donors.colBloodType}</TableHead>
-                <TableHead>{messages.hospital.donors.colCity}</TableHead>
-                <TableHead>{messages.hospital.donors.colVerified}</TableHead>
-                <TableHead>{messages.hospital.donors.colEligible}</TableHead>
-                <TableHead>{messages.hospital.donors.colLastDonated}</TableHead>
-                <TableHead className="text-right">
-                  {messages.hospital.donors.colActions}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {query.data.items.map((donor) => (
-                <TableRow key={donor.id}>
-                  <TableCell className="font-medium text-slate-900">
-                    {donor.name}
-                  </TableCell>
-                  <TableCell>
-                    {donor.blood_type === "unknown" ? (
-                      <span className="text-sm text-slate-600">?</span>
-                    ) : (
-                      <BloodTypeBadge type={donor.blood_type} size="sm" />
-                    )}
-                  </TableCell>
-                  <TableCell className="text-slate-700">{donor.city}</TableCell>
-                  <TableCell>
-                    <VerificationBadge verified={donor.is_verified} />
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={cn(
-                        "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
-                        donor.is_eligible
-                          ? "bg-green-50 text-green-800 ring-green-200"
-                          : "bg-slate-100 text-slate-700 ring-slate-200",
-                      )}
-                    >
-                      {donor.is_eligible
-                        ? messages.hospital.donors.eligibleYes
-                        : messages.hospital.donors.eligibleNo}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-slate-700">
-                    {donor.last_donation_date
-                      ? formatDate(donor.last_donation_date)
-                      : messages.hospital.donors.neverDonated}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {!donor.is_verified ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-11"
-                        onClick={() => openVerify(donor)}
-                      >
-                        {messages.hospital.donors.verify}
-                      </Button>
-                    ) : (
-                      <span className="text-sm text-slate-400">—</span>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <>
+          <ul className="flex min-w-0 flex-col gap-3 lg:hidden">
+            {donors.map((donor) => (
+              <li key={donor.id} className={cn(cardClass, "flex min-w-0 flex-col gap-3 p-4")}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-base font-semibold break-words text-foreground">
+                      {donor.name}
+                    </p>
+                    <p className="mt-1 text-sm break-words text-muted-foreground">
+                      {donor.city}
+                    </p>
+                  </div>
+                  <DonorBloodType type={donor.blood_type} />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <VerificationBadge verified={donor.is_verified} />
+                  <EligibleMark eligible={donor.is_eligible} />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    {messages.hospital.donors.colLastDonated}
+                  </span>
+                  {": "}
+                  {donor.last_donation_date
+                    ? formatDate(donor.last_donation_date)
+                    : messages.hospital.donors.neverDonated}
+                </p>
+                <DonorAction
+                  verified={donor.is_verified}
+                  fullWidth
+                  onVerify={() => openVerify(donor)}
+                />
+              </li>
+            ))}
+          </ul>
 
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-600">
+          <div className={cn(cardClass, "hidden min-w-0 overflow-hidden lg:block")}>
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>{messages.hospital.donors.colName}</TableHead>
+                  <TableHead>{messages.hospital.donors.colBloodType}</TableHead>
+                  <TableHead>{messages.hospital.donors.colCity}</TableHead>
+                  <TableHead>{messages.hospital.donors.colVerified}</TableHead>
+                  <TableHead>{messages.hospital.donors.colEligible}</TableHead>
+                  <TableHead>{messages.hospital.donors.colLastDonated}</TableHead>
+                  <TableHead className="text-right">
+                    {messages.hospital.donors.colActions}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {donors.map((donor) => (
+                  <TableRow key={donor.id} className="hover:bg-slate-50">
+                    <TableCell className="font-medium text-foreground">
+                      {donor.name}
+                    </TableCell>
+                    <TableCell>
+                      <DonorBloodType type={donor.blood_type} />
+                    </TableCell>
+                    <TableCell className="text-foreground">{donor.city}</TableCell>
+                    <TableCell>
+                      <VerificationBadge verified={donor.is_verified} />
+                    </TableCell>
+                    <TableCell>
+                      <EligibleMark eligible={donor.is_eligible} />
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {donor.last_donation_date
+                        ? formatDate(donor.last_donation_date)
+                        : messages.hospital.donors.neverDonated}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DonorAction
+                        verified={donor.is_verified}
+                        onVerify={() => openVerify(donor)}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          <div className={cn(cardClass, "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between")}>
+            <p className="text-sm text-muted-foreground">
               {messages.hospital.donors.pageOf(page, totalPages)}
             </p>
             <div className="flex gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+                className={cn(secondaryActionClass, "flex-1 sm:flex-none")}
                 disabled={page <= 1 || query.isFetching}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -334,7 +358,7 @@ export function HospitalDonorsDirectory() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+                className={cn(secondaryActionClass, "flex-1 sm:flex-none")}
                 disabled={page >= totalPages || query.isFetching}
                 onClick={() => setPage((p) => p + 1)}
               >
@@ -342,7 +366,7 @@ export function HospitalDonorsDirectory() {
               </Button>
             </div>
           </div>
-        </div>
+        </>
       )}
 
       <Dialog
@@ -351,9 +375,11 @@ export function HospitalDonorsDirectory() {
           if (!open) setVerifyTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="border border-border bg-white text-foreground shadow-sm sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{messages.hospital.donors.verifyTitle}</DialogTitle>
+            <DialogTitle className="text-base font-semibold text-foreground">
+              {messages.hospital.donors.verifyTitle}
+            </DialogTitle>
             <DialogDescription>
               {verifyTarget
                 ? messages.hospital.donors.verifyBody(verifyTarget.name)
@@ -361,31 +387,43 @@ export function HospitalDonorsDirectory() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="verify-blood-type">
+          <fieldset className="flex min-w-0 flex-col gap-2">
+            <legend className="text-sm font-medium text-foreground">
               {messages.hospital.donors.verifyBloodTypeLabel}
-            </Label>
-            <select
-              id="verify-blood-type"
-              className="h-11 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              value={verifyType}
-              onChange={(event) =>
-                setVerifyType(event.target.value as BloodType)
-              }
+            </legend>
+            <div
+              className="grid grid-cols-4 gap-2"
+              role="radiogroup"
+              aria-label={messages.hospital.donors.verifyBloodTypeLabel}
             >
-              {BLOOD_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-          </div>
+              {BLOOD_TYPES.map((type) => {
+                const selected = verifyType === type;
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={cn(
+                      "inline-flex h-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      selected
+                        ? "border-primary bg-primary-subtle text-primary"
+                        : "border-border bg-white text-foreground hover:bg-primary-subtle",
+                    )}
+                    onClick={() => setVerifyType(type)}
+                  >
+                    {type}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
-          <DialogFooter>
+          <DialogFooter className="border-border bg-white">
             <Button
               type="button"
               variant="outline"
-              className="h-11"
+              className={cn(secondaryActionClass, "w-full sm:w-auto")}
               disabled={verifyMutation.isPending}
               onClick={() => setVerifyTarget(null)}
             >
@@ -393,7 +431,7 @@ export function HospitalDonorsDirectory() {
             </Button>
             <Button
               type="button"
-              className="h-11"
+              className="h-11 w-full sm:w-auto"
               disabled={verifyMutation.isPending}
               onClick={() => verifyMutation.mutate()}
             >
@@ -406,6 +444,59 @@ export function HospitalDonorsDirectory() {
         </DialogContent>
       </Dialog>
     </section>
+  );
+}
+
+function DonorBloodType({ type }: { type: StaffDonorListItem["blood_type"] }) {
+  if (type === "unknown") {
+    return <span className="text-sm text-muted-foreground">?</span>;
+  }
+  return (
+    <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-white px-2.5 py-0.5 text-xs font-semibold text-foreground">
+      {type}
+    </span>
+  );
+}
+
+function EligibleMark({ eligible }: { eligible: boolean }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        eligible
+          ? "bg-success-light text-success"
+          : "bg-slate-100 text-muted-foreground",
+      )}
+    >
+      {eligible
+        ? messages.hospital.donors.eligibleYes
+        : messages.hospital.donors.eligibleNo}
+    </span>
+  );
+}
+
+function DonorAction({
+  verified,
+  fullWidth = false,
+  onVerify,
+}: {
+  verified: boolean;
+  fullWidth?: boolean;
+  onVerify: () => void;
+}) {
+  if (verified) {
+    if (fullWidth) return null;
+    return <span className="text-sm text-muted-foreground">—</span>;
+  }
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      className={cn(secondaryActionClass, fullWidth ? "w-full" : "w-auto")}
+      onClick={onVerify}
+    >
+      {messages.hospital.donors.verify}
+    </Button>
   );
 }
 
@@ -429,7 +520,7 @@ function FilterSelect({
       <Label htmlFor={id}>{label}</Label>
       <select
         id={id}
-        className="h-11 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className={controlClass}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >

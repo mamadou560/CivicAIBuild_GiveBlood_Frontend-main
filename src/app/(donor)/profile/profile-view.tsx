@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { HelpCircle, MapPin, Phone } from "lucide-react";
+import { Droplets, HelpCircle, MapPin, Phone } from "lucide-react";
 
 import { BloodTypeBadge, VerificationBadge } from "@/components/badges";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth/auth-context";
 import { messages } from "@/lib/i18n/messages";
@@ -26,23 +25,26 @@ export function ProfileView() {
   if (!donor) {
     return (
       <Section>
-        <p className="text-sm text-slate-600">{messages.dashboard.loadError}</p>
+        <p className="text-sm text-muted-foreground">{messages.dashboard.loadError}</p>
       </Section>
     );
   }
 
   return (
     <Section>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-5 lg:col-start-1">
       <ProfileHeader donor={donor} />
       <AvailabilityCard isAvailable={Boolean(donor.is_available)} />
       <EligibilityCard
         nextEligibleDate={donor.next_eligible_date}
         totalDonations={donor.total_donations ?? 0}
       />
-      <DonationHistory />
+      </div>
+      <DonationHistory className="lg:col-start-2 lg:row-start-1 lg:row-span-6" />
       <Link
         href="/faq"
-        className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        className="flex h-11 items-center justify-between rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground shadow-sm hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:col-start-1"
       >
         <span className="flex items-center gap-2">
           <HelpCircle aria-hidden className="size-4 text-slate-500" />
@@ -52,9 +54,10 @@ export function ProfileView() {
           ›
         </span>
       </Link>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 lg:col-start-1">
         <EditProfileDialog donor={donor} />
         <ProfileSignOutButton />
+      </div>
       </div>
     </Section>
   );
@@ -67,41 +70,48 @@ function ProfileHeader({ donor }: { donor: Donor }) {
 
   return (
     <header className="flex flex-col gap-4">
+      <Link
+        href="/dashboard"
+        className="flex w-fit items-center gap-2 text-brand transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        aria-label={messages.app.name}
+      >
+        <Droplets aria-hidden className="size-6" />
+        <span className="text-sm font-semibold">{messages.app.name}</span>
+      </Link>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">
+        <h1 className="text-2xl font-semibold text-foreground">
           {donor.name ?? messages.profile.title}
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           <BloodTypeBadge
             type={(donor.blood_type ?? "unknown") as BloodTypeOrUnknown}
             size="md"
+            className="bg-primary-subtle text-foreground"
           />
           <VerificationBadge verified={verified} />
         </div>
         {!verified && (
           <Link
             href="/centres"
-            className="mt-1 text-sm font-medium text-red-600 underline-offset-2 hover:underline"
+            className="mt-1 text-sm font-medium text-primary underline-offset-2 hover:text-primary-hover hover:underline"
           >
             {messages.profile.unverifiedCta}
           </Link>
         )}
       </div>
 
-      <Card size="sm">
-        <CardContent className="flex flex-col gap-3">
-          <Row
-            icon={<Phone aria-hidden className="size-4 text-slate-500" />}
-            label={messages.profile.contactTitle}
-            value={phone}
-          />
-          <Row
-            icon={<MapPin aria-hidden className="size-4 text-slate-500" />}
-            label={messages.profile.locationTitle}
-            value={city}
-          />
-        </CardContent>
-      </Card>
+      <article className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+        <Row
+          icon={<Phone aria-hidden className="size-4 text-muted-foreground" />}
+          label={messages.profile.contactTitle}
+          value={phone}
+        />
+        <Row
+          icon={<MapPin aria-hidden className="size-4 text-muted-foreground" />}
+          label={messages.profile.locationTitle}
+          value={city}
+        />
+      </article>
     </header>
   );
 }
@@ -115,14 +125,14 @@ interface RowProps {
 function Row({ icon, label, value }: RowProps) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-muted-foreground">
         {icon}
       </span>
-      <div className="flex flex-col">
-        <span className="text-xs uppercase tracking-wide text-slate-500">
+      <div className="flex min-w-0 flex-col">
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {label}
         </span>
-        <span className="text-sm font-medium text-slate-900">{value}</span>
+        <span className="truncate text-sm font-medium text-foreground">{value}</span>
       </div>
     </div>
   );
@@ -141,32 +151,38 @@ function EligibilityCard({
     : messages.profile.nextEligibleNone;
 
   return (
-    <Card size="sm">
-      <CardContent className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            {messages.profile.eligibilityTitle}
-          </span>
-          <span className="text-sm text-slate-900">{eligibleLabel}</span>
-        </div>
-        <div className="flex flex-col items-end">
-          <span className="text-3xl font-bold text-red-600 tabular-nums">
-            {totalDonations}
-          </span>
-          <span className="text-xs text-slate-500">
-            {messages.dashboard.lifetimeTitle.toLowerCase()}
-          </span>
-        </div>
-      </CardContent>
-    </Card>
+    <article className="flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {messages.profile.eligibilityTitle}
+        </span>
+        <span
+          className={
+            wait ? "text-sm font-medium text-warning" : "text-sm font-medium text-success"
+          }
+        >
+          {eligibleLabel}
+        </span>
+      </div>
+      <div className="flex shrink-0 flex-col items-end">
+        <span className="text-3xl font-bold text-foreground tabular-nums">
+          {totalDonations}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {messages.dashboard.lifetimeTitle.toLowerCase()}
+        </span>
+      </div>
+    </article>
   );
 }
 
 function Section({ children }: { children: React.ReactNode }) {
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
-      {children}
-    </section>
+    <div className="dashboard-surface min-h-full">
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6">
+        {children}
+      </section>
+    </div>
   );
 }
 

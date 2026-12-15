@@ -8,7 +8,7 @@ import type { DonationRecord, Donor } from "@/lib/api/donor";
 import { messages } from "@/lib/i18n/messages";
 import { useDonations } from "@/lib/queries/donor";
 import { cn } from "@/lib/utils";
-import { cardAccentProps, cardDelayStyle, cardMotionClass } from "./card-motion";
+import { cardDelayStyle, cardMotionClass } from "./card-motion";
 
 const ML_PER_DONATION = 450;
 const LIVES_PER_DONATION = 3;
@@ -25,21 +25,18 @@ export function DonationOverviewCard({ donor }: DonationOverviewCardProps) {
 
   return (
     <section
-      className={cardMotionClass(
-        "flex h-full flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5",
-      )}
+      className={cardMotionClass("flex h-full flex-col p-4 sm:p-5")}
       style={cardDelayStyle(120)}
-      {...cardAccentProps("red")}
       aria-labelledby="donation-overview-title"
     >
       <div className="flex items-center justify-between gap-3">
         <h2
           id="donation-overview-title"
-          className="text-lg font-semibold text-slate-900"
+          className="text-lg font-semibold text-foreground"
         >
           {messages.dashboard.donationOverviewTitle}
         </h2>
-        <span className="shrink-0 text-sm font-medium text-slate-500">
+        <span className="shrink-0 text-sm font-medium text-muted-foreground">
           {messages.dashboard.periodThisYear}
         </span>
       </div>
@@ -64,7 +61,7 @@ export function DonationOverviewCard({ donor }: DonationOverviewCardProps) {
         {isPending ? (
           <Skeleton className="h-36 w-full" />
         ) : isError ? (
-          <p className="rounded-lg bg-slate-50 px-3 py-10 text-center text-xs text-slate-500">
+          <p className="rounded-lg bg-background px-3 py-10 text-center text-xs text-muted-foreground">
             {messages.dashboard.chartEmpty}
           </p>
         ) : (
@@ -74,7 +71,7 @@ export function DonationOverviewCard({ donor }: DonationOverviewCardProps) {
 
       <Link
         href="/profile"
-        className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-red-50 px-4 text-sm font-medium text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-primary transition-colors hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <History aria-hidden className="size-4" />
         <span className="flex-1 text-left">
@@ -99,8 +96,8 @@ function StatTile({
     <div className="flex flex-col gap-1 text-center">
       <span
         className={cn(
-          "font-bold tabular-nums text-slate-900",
-          emphasize ? "text-2xl text-red-600" : "text-xl",
+          "font-bold tabular-nums text-foreground",
+          emphasize ? "text-2xl text-foreground" : "text-xl text-foreground",
         )}
       >
         {value}
@@ -119,7 +116,7 @@ function DonationYearChart({ donations }: { donations: DonationRecord[] }) {
 
   if (!hasData) {
     return (
-      <p className="rounded-lg bg-slate-50 px-3 py-10 text-center text-xs text-slate-500">
+      <p className="rounded-lg bg-background px-3 py-10 text-center text-xs text-muted-foreground">
         {messages.dashboard.chartEmpty}
       </p>
     );
@@ -184,11 +181,11 @@ function DonationYearChart({ donations }: { donations: DonationRecord[] }) {
             </g>
           );
         })}
-        <path d={areaPath} className="fill-red-600/10" />
+        <path d={areaPath} className="fill-primary/10" />
         <path
           d={linePath}
           fill="none"
-          className="stroke-red-600"
+          className="stroke-primary"
           strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -199,7 +196,7 @@ function DonationYearChart({ donations }: { donations: DonationRecord[] }) {
               cx={point.x}
               cy={point.y}
               r={4}
-              className="fill-white stroke-red-600"
+              className="fill-white stroke-primary"
               strokeWidth={2}
             />
             <text

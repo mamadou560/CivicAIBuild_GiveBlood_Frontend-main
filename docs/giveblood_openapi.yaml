@@ -992,7 +992,7 @@ components:
 
     NotificationPref:
       type: string
-      enum: [sms, whatsapp, both]
+      enum: [sms, whatsapp, both, email]
 
     ErrorResponse:
       type: object

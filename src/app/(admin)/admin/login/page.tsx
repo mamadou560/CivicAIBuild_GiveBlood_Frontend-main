@@ -10,10 +10,9 @@ import { Droplets, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loginAdmin } from "@/lib/api/admin";
-import { ApiError } from "@/lib/api/errors";
 import { useAdminAuth } from "@/lib/auth/admin-auth-context";
 import { messages } from "@/lib/i18n/messages";
+import { signInAdminWithPassword } from "@/lib/supabase/admin-auth";
 
 const formSchema = z.object({
   email: z.string().email(),
@@ -54,7 +53,7 @@ function LoginFallback() {
 function AdminLoginInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, status } = useAdminAuth();
+  const { login } = useAdminAuth();
   const redirectTo = sanitizeRedirect(searchParams.get("redirect"));
 
   const form = useForm<FormValues>({
@@ -62,32 +61,32 @@ function AdminLoginInner() {
     defaultValues: { email: "", password: "" },
     mode: "onSubmit",
   });
-
-  React.useEffect(() => {
-    if (status === "authenticated") {
-      router.replace(redirectTo ?? "/admin/dashboard");
-    }
-  }, [status, router, redirectTo]);
+  const [passwordReady, setPasswordReady] = React.useState(false);
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      const result = await loginAdmin(values.email, values.password);
-      login(result.admin, result.token);
+      const profile = await signInAdminWithPassword(
+        values.email,
+        values.password,
+      );
+      login(profile);
       router.replace(redirectTo ?? "/admin/dashboard");
     } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.code === "RATE_LIMITED") {
-          form.setError("root", {
-            message: messages.admin.login.rateLimited,
-          });
-          return;
-        }
-        if (err.code === "UNAUTHENTICATED") {
-          form.setError("root", {
-            message: messages.admin.login.invalidCredentials,
-          });
-          return;
-        }
+      const message = err instanceof Error ? err.message : "";
+      if (message === "ADMIN_PROFILE_MISSING") {
+        form.setError("email", {
+          message: messages.admin.login.profileMissing,
+        });
+        return;
+      }
+      if (
+        message.toLowerCase().includes("rate") ||
+        message.toLowerCase().includes("too many")
+      ) {
+        form.setError("root", {
+          message: messages.admin.login.rateLimited,
+        });
+        return;
       }
       form.setError("root", {
         message: messages.admin.login.invalidCredentials,
@@ -109,7 +108,12 @@ function AdminLoginInner() {
         <p className="text-sm text-slate-600">{messages.admin.login.subtitle}</p>
       </header>
 
-      <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={onSubmit}
+        noValidate
+        autoComplete="off"
+      >
         {form.formState.errors.root?.message && (
           <p
             role="alert"
@@ -124,7 +128,7 @@ function AdminLoginInner() {
           <Input
             id="admin-email"
             type="email"
-            autoComplete="username"
+            autoComplete="off"
             aria-invalid={Boolean(form.formState.errors.email)}
             aria-describedby={
               form.formState.errors.email ? "admin-email-error" : undefined
@@ -146,7 +150,13 @@ function AdminLoginInner() {
           <Input
             id="admin-password"
             type="password"
-            autoComplete="current-password"
+            autoComplete="off"
+            readOnly={!passwordReady}
+            onFocus={() => setPasswordReady(true)}
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
             aria-invalid={Boolean(form.formState.errors.password)}
             aria-describedby={
               form.formState.errors.password

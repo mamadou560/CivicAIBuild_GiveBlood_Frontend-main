@@ -47,17 +47,14 @@ export function AvailabilityCard({
   if (variant === "summary") {
     return (
       <article
-        className={cn(
-          "flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200",
-          className,
-        )}
+        className={cn("flex h-full flex-col gap-3 p-4", className)}
         style={style}
         data-accent={accent}
       >
         <div className="flex items-start justify-between gap-2">
           <span
             id={labelId}
-            className="text-sm font-medium text-slate-600"
+            className="text-sm font-medium text-muted-foreground"
           >
             {messages.dashboard.availabilityStatusLabel}
           </span>
@@ -65,7 +62,7 @@ export function AvailabilityCard({
             className={cn(
               "inline-flex size-10 items-center justify-center rounded-full",
               isAvailable
-                ? "bg-red-50 text-red-600"
+                ? "bg-success-light text-success"
                 : "bg-slate-100 text-slate-500",
             )}
           >
@@ -79,7 +76,7 @@ export function AvailabilityCard({
               <span
                 className={cn(
                   "text-xl font-bold tracking-tight",
-                  isAvailable ? "text-red-700" : "text-slate-700",
+                  isAvailable ? "text-success" : "text-foreground",
                 )}
               >
                 {isAvailable
@@ -90,11 +87,19 @@ export function AvailabilityCard({
                 aria-hidden
                 className={cn(
                   "size-2 shrink-0 rounded-full",
-                  isAvailable ? "bg-red-600" : "bg-slate-400",
+                  isAvailable ? "bg-success" : "bg-slate-400",
                 )}
               />
             </span>
-            <span id={helpId} className="text-sm text-slate-600">
+            <span
+              id={helpId}
+              className={cn(
+                "text-sm",
+                parseWaitDate(nextEligibleDate)
+                  ? "text-warning"
+                  : "text-success",
+              )}
+            >
               {eligibilitySubtext}
             </span>
           </div>
@@ -113,15 +118,20 @@ export function AvailabilityCard({
   return (
     <div
       className={cn(
-        "flex items-start justify-between gap-4 rounded-xl px-4 py-4 ring-1 transition-colors",
-        isAvailable ? "bg-red-50 ring-red-100" : "bg-slate-50 ring-slate-200",
+        "flex items-start justify-between gap-4 rounded-xl border border-border bg-card px-4 py-4 shadow-sm",
       )}
     >
       <div className="flex flex-col gap-1">
-        <span id={labelId} className="text-sm font-semibold text-slate-900">
+        <span id={labelId} className="text-sm font-semibold text-foreground">
           {messages.dashboard.availabilityTitle}
         </span>
-        <span id={helpId} className="text-xs text-slate-600">
+        <span
+          id={helpId}
+          className={cn(
+            "text-xs",
+            isAvailable ? "text-success" : "text-muted-foreground",
+          )}
+        >
           {isAvailable
             ? messages.dashboard.availabilityHelpOn
             : messages.dashboard.availabilityHelpOff}

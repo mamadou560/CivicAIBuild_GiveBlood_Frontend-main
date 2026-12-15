@@ -42,6 +42,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
   const [open, setOpen] = useState(false);
+  const [passwordReady, setPasswordReady] = useState(false);
   const createMutation = useCreateAdminHospitalStaff(hospitalId);
 
   const form = useForm<FormValues>({
@@ -88,6 +89,7 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
         if (!next) {
           form.reset();
           createMutation.reset();
+          setPasswordReady(false);
         }
       }}
     >
@@ -108,7 +110,12 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
           </DialogDescription>
         </DialogHeader>
 
-        <form className="flex flex-col gap-3" onSubmit={onSubmit} noValidate>
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={onSubmit}
+          noValidate
+          autoComplete="off"
+        >
           {form.formState.errors.root?.message ? (
             <p
               role="alert"
@@ -147,7 +154,7 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
               id="staff-email"
               type="email"
               className="h-11"
-              autoComplete="email"
+              autoComplete="off"
               aria-invalid={Boolean(form.formState.errors.email)}
               aria-describedby={
                 form.formState.errors.email ? "staff-email-error" : undefined
@@ -169,7 +176,13 @@ export function CreateStaffDialog({ hospitalId }: { hospitalId: number }) {
               id="staff-password"
               type="password"
               className="h-11"
-              autoComplete="new-password"
+              autoComplete="off"
+              readOnly={!passwordReady}
+              onFocus={() => setPasswordReady(true)}
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
               aria-invalid={Boolean(form.formState.errors.password)}
               aria-describedby={
                 form.formState.errors.password

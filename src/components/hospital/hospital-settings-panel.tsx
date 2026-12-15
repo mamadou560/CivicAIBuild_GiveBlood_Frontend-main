@@ -17,11 +17,19 @@ import { useStaffAuth } from "@/lib/auth/staff-auth-context";
 import { mapApiErrorToForm } from "@/lib/api/errors";
 import { messages } from "@/lib/i18n/messages";
 import { phone } from "@/lib/validation";
+import { cn } from "@/lib/utils";
 import {
   fetchStaffHospitalSettings,
   updateStaffAccountSettings,
   updateStaffHospitalSettings,
 } from "@/lib/supabase/staff-settings";
+
+const cardClass = "rounded-xl border border-border bg-white p-4 shadow-sm sm:p-6";
+
+const secondaryActionClass =
+  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+
+const inputClass = "h-11 bg-white text-foreground aria-invalid:bg-white";
 
 const hospitalSchema = z.object({
   phone,
@@ -131,31 +139,31 @@ export function HospitalSettingsPanel() {
   if (!staff) return null;
 
   return (
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <header>
-        <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">
+    <section className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6">
+      <header className="min-w-0">
+        <h1 className="text-2xl font-semibold text-foreground">
           {messages.hospital.settings.title}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-muted-foreground">
           {messages.hospital.settings.description}
         </p>
       </header>
 
       {hospitalQuery.isLoading ? (
-        <div className="rounded-xl bg-white p-6 ring-1 ring-slate-200">
+        <div className={cardClass}>
           <Skeleton className="h-6 w-40" />
           <Skeleton className="mt-4 h-11 w-full" />
           <Skeleton className="mt-3 h-11 w-full" />
         </div>
       ) : hospitalQuery.isError ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl bg-white p-6 ring-1 ring-slate-200">
-          <p className="text-sm text-slate-700">
+        <div className={cn(cardClass, "flex flex-col items-start gap-3")}>
+          <p className="text-sm font-medium text-emergency">
             {messages.hospital.settings.loadError}
           </p>
           <Button
             type="button"
             variant="outline"
-            className="h-11"
+            className={cn(secondaryActionClass, "w-full sm:w-fit")}
             onClick={() => void hospitalQuery.refetch()}
           >
             <RefreshCw aria-hidden className="mr-2 size-4" />
@@ -164,12 +172,12 @@ export function HospitalSettingsPanel() {
         </div>
       ) : hospitalQuery.data ? (
         <form
-          className="flex flex-col gap-4 rounded-xl bg-white p-6 ring-1 ring-slate-200"
+          className={cn(cardClass, "flex flex-col gap-4")}
           onSubmit={hospitalForm.handleSubmit((values) =>
             hospitalMutation.mutate(values),
           )}
         >
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-foreground">
             {messages.hospital.settings.hospitalTitle}
           </h2>
 
@@ -198,6 +206,7 @@ export function HospitalSettingsPanel() {
               render={({ field }) => (
                 <PhoneInput
                   id="hospital-phone"
+                  className="border-border bg-white"
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
@@ -211,7 +220,7 @@ export function HospitalSettingsPanel() {
               )}
             />
             {hospitalForm.formState.errors.phone ? (
-              <p id="hospital-phone-error" className="text-sm text-red-600">
+              <p id="hospital-phone-error" className="text-sm font-medium text-emergency">
                 {hospitalForm.formState.errors.phone.message}
               </p>
             ) : null}
@@ -223,15 +232,16 @@ export function HospitalSettingsPanel() {
             </Label>
             <Input
               id="operating-hours"
-              className="h-11"
+              className={inputClass}
+              aria-invalid={Boolean(hospitalForm.formState.errors.operating_hours)}
               {...hospitalForm.register("operating_hours")}
               aria-describedby="operating-hours-hint operating-hours-error"
             />
-            <p id="operating-hours-hint" className="text-xs text-slate-500">
+            <p id="operating-hours-hint" className="text-xs text-muted-foreground">
               {messages.hospital.settings.operatingHoursHint}
             </p>
             {hospitalForm.formState.errors.operating_hours ? (
-              <p id="operating-hours-error" className="text-sm text-red-600">
+              <p id="operating-hours-error" className="text-sm font-medium text-emergency">
                 {hospitalForm.formState.errors.operating_hours.message}
               </p>
             ) : null}
@@ -239,7 +249,7 @@ export function HospitalSettingsPanel() {
 
           <Button
             type="submit"
-            className="h-11 w-fit"
+            className="h-11 w-full sm:w-fit"
             disabled={hospitalMutation.isPending || !hospitalForm.formState.isDirty}
           >
             {hospitalMutation.isPending ? (
@@ -253,12 +263,12 @@ export function HospitalSettingsPanel() {
       ) : null}
 
       <form
-        className="flex flex-col gap-4 rounded-xl bg-white p-6 ring-1 ring-slate-200"
+        className={cn(cardClass, "flex flex-col gap-4")}
         onSubmit={accountForm.handleSubmit((values) =>
           accountMutation.mutate(values),
         )}
       >
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-lg font-semibold text-foreground">
           {messages.hospital.settings.accountTitle}
         </h2>
 
@@ -268,14 +278,15 @@ export function HospitalSettingsPanel() {
           </Label>
           <Input
             id="account-name"
-            className="h-11"
+            className={inputClass}
+            aria-invalid={Boolean(accountForm.formState.errors.name)}
             {...accountForm.register("name")}
             aria-describedby={
               accountForm.formState.errors.name ? "account-name-error" : undefined
             }
           />
           {accountForm.formState.errors.name ? (
-            <p id="account-name-error" className="text-sm text-red-600">
+            <p id="account-name-error" className="text-sm font-medium text-emergency">
               {accountForm.formState.errors.name.message}
             </p>
           ) : null}
@@ -304,6 +315,7 @@ export function HospitalSettingsPanel() {
             render={({ field }) => (
               <PhoneInput
                 id="account-phone"
+                className="border-border bg-white"
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -317,7 +329,7 @@ export function HospitalSettingsPanel() {
             )}
           />
           {accountForm.formState.errors.phone ? (
-            <p id="account-phone-error" className="text-sm text-red-600">
+            <p id="account-phone-error" className="text-sm font-medium text-emergency">
               {accountForm.formState.errors.phone.message}
             </p>
           ) : null}
@@ -325,7 +337,7 @@ export function HospitalSettingsPanel() {
 
         <Button
           type="submit"
-          className="h-11 w-fit"
+          className="h-11 w-full sm:w-fit"
           disabled={accountMutation.isPending || !accountForm.formState.isDirty}
         >
           {accountMutation.isPending ? (
@@ -337,17 +349,17 @@ export function HospitalSettingsPanel() {
         </Button>
       </form>
 
-      <div className="flex flex-col gap-3 rounded-xl bg-white p-6 ring-1 ring-slate-200">
-        <h2 className="text-base font-semibold text-slate-900">
+      <div className={cn(cardClass, "flex flex-col gap-3")}>
+        <h2 className="text-lg font-semibold text-foreground">
           {messages.hospital.settings.sessionTitle}
         </h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted-foreground">
           {messages.hospital.settings.logoutHint}
         </p>
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-fit"
+          className={cn(secondaryActionClass, "w-full sm:w-fit")}
           onClick={() => void logout()}
         >
           <LogOut aria-hidden className="mr-2 size-4" />
@@ -360,9 +372,9 @@ export function HospitalSettingsPanel() {
 
 function ReadOnlyField({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium text-slate-900">{label}</p>
-      <p className="rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-slate-700 ring-1 ring-slate-200">
+    <div className="flex min-w-0 flex-col gap-2">
+      <p className="text-sm font-medium text-foreground">{label}</p>
+      <p className="rounded-lg border border-border bg-slate-50 px-3 py-2.5 text-sm break-words text-foreground">
         {value}
       </p>
     </div>

@@ -16,12 +16,12 @@ INSERT INTO public.hospitals (name, city, region, latitude, longitude, phone, op
 
 -- Demo donor (link auth_user_id after phone +2207654321 signs up via Supabase Auth)
 INSERT INTO public.donors (
-  name, phone, blood_type_id, age, gender, city, latitude, longitude,
+  name, email, phone, blood_type_id, age, gender, city, latitude, longitude,
   is_verified, is_available, notification_pref, last_donation_date, next_eligible_date, total_donations
 )
 SELECT
-  'Fatou Jallow', '+2207654321', bt.id, 27, 'female', 'Banjul', 13.4549, -16.579,
-  TRUE, TRUE, 'both', '2026-01-10', '2026-04-10', 3
+  'Fatou Jallow', 'dev+2207654321@giveblood.local', '+2207654321', bt.id, 27, 'female', 'Banjul', 13.4549, -16.579,
+  TRUE, TRUE, 'email', '2026-01-10', '2026-04-10', 3
 FROM public.blood_types bt
 WHERE bt.code = 'O+'
 ON CONFLICT (phone) DO UPDATE SET

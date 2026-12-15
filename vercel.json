@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/jobs/alert-waves",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

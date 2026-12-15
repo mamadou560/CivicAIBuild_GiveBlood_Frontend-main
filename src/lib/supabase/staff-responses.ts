@@ -1,5 +1,6 @@
 import type { BloodTypeOrUnknown } from "@/lib/constants/blood-types";
 import { ApiError } from "@/lib/api/errors";
+import { sortResponsesByRank } from "@/lib/blood/donor-ranking";
 import { haversineKm, roundDistanceKm } from "@/lib/geo/haversine";
 import { createStaffClient } from "@/lib/supabase/staff-client";
 
@@ -27,6 +28,7 @@ export interface StaffDonorResponse {
   donor_is_verified: boolean;
   distance_km: number | null;
   eta_minutes: number | null;
+  rank: number;
 }
 
 type DonorJoin = {
@@ -132,6 +134,7 @@ function mapResponse(
     donor_is_verified: donor.is_verified,
     distance_km: distanceKm,
     eta_minutes: eta,
+    rank: 0,
   };
 }
 
@@ -174,8 +177,10 @@ export async function listStaffDonorResponses(
     });
   }
 
-  return ((data ?? []) as unknown as ResponseRow[]).map((row) =>
-    mapResponse(row, hospitalLat, hospitalLon),
+  return sortResponsesByRank(
+    ((data ?? []) as unknown as ResponseRow[]).map((row) =>
+      mapResponse(row, hospitalLat, hospitalLon),
+    ),
   );
 }
 

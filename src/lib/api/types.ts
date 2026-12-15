@@ -1546,7 +1546,7 @@ export interface components {
         /** @enum {string} */
         Gender: "male" | "female";
         /** @enum {string} */
-        NotificationPref: "sms" | "whatsapp" | "both";
+        NotificationPref: "sms" | "whatsapp" | "both" | "email";
         ErrorResponse: {
             error?: {
                 /** @enum {string} */

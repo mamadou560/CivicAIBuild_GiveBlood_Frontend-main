@@ -6,28 +6,25 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { DonationRecord } from "@/lib/api/donor";
 import { messages } from "@/lib/i18n/messages";
 import { useDonations } from "@/lib/queries/donor";
-import { cardAccentProps, cardDelayStyle, cardMotionClass } from "./card-motion";
+import { cardDelayStyle, cardMotionClass } from "./card-motion";
 
 export function DonationsTrendCard() {
   const { data, isPending, isError } = useDonations(true);
 
   return (
     <section
-      className={cardMotionClass(
-        "flex h-full flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5",
-      )}
+      className={cardMotionClass("flex h-full flex-col p-4 sm:p-5")}
       style={cardDelayStyle(240)}
-      {...cardAccentProps("red")}
       aria-labelledby="donations-trend-title"
     >
       <div className="flex items-center justify-between gap-3">
         <h2
           id="donations-trend-title"
-          className="text-lg font-semibold text-slate-900"
+          className="text-lg font-semibold text-foreground"
         >
           {messages.dashboard.donationsTrendTitle}
         </h2>
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-slate-500">
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground">
           {messages.dashboard.periodThisYear}
           <ChevronDown aria-hidden className="size-3.5 text-slate-400" />
         </span>
@@ -37,7 +34,7 @@ export function DonationsTrendCard() {
         {isPending ? (
           <Skeleton className="h-44 w-full" />
         ) : isError ? (
-          <p className="rounded-lg bg-slate-50 px-3 py-12 text-center text-sm text-slate-500">
+          <p className="rounded-lg bg-background px-3 py-12 text-center text-sm text-muted-foreground">
             {messages.dashboard.chartEmpty}
           </p>
         ) : (
@@ -54,7 +51,7 @@ function DonationsBarChart({ donations }: { donations: DonationRecord[] }) {
 
   if (max === 0) {
     return (
-      <p className="rounded-lg bg-slate-50 px-3 py-12 text-center text-sm text-slate-500">
+      <p className="rounded-lg bg-background px-3 py-12 text-center text-sm text-muted-foreground">
         {messages.dashboard.chartEmpty}
       </p>
     );
@@ -134,7 +131,7 @@ function DonationsBarChart({ donations }: { donations: DonationRecord[] }) {
               {bucket.count > 0 ? (
                 <path
                   d={roundedTopBar(x, y, barWidth, barH, radius)}
-                  className="fill-red-600"
+                  className="fill-primary"
                 />
               ) : null}
               <text

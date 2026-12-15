@@ -46,6 +46,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { AdminDonor, AdminDonorListParams } from "@/lib/api/admin";
+import { useAdminAuth } from "@/lib/auth/admin-auth-context";
 import { BLOOD_TYPES } from "@/lib/constants/blood-types";
 import { CITIES } from "@/lib/constants/cities";
 import { messages } from "@/lib/i18n/messages";
@@ -105,6 +106,7 @@ export function AdminDonorsPanel() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { canWrite } = useAdminAuth();
   const params = useMemo(
     () => buildParams(new URLSearchParams(searchParams.toString())),
     [searchParams],
@@ -199,52 +201,61 @@ export function AdminDonorsPanel() {
         header: messages.admin.donors.colJoined,
         cell: (info) => formatJoined(info.getValue()),
       }),
-      columnHelper.display({
-        id: "actions",
-        header: messages.admin.donors.colActions,
-        cell: ({ row }) => {
-          const donor = row.original;
-          const active = donor.is_active !== false;
-          return (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="h-9 w-9"
-                    aria-label={messages.admin.donors.actionsLabel(donor.name ?? "")}
-                  />
-                }
-              >
-                <MoreHorizontal aria-hidden className="size-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {active ? (
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => setConfirmDonor(donor)}
-                  >
-                    {messages.admin.donors.deactivate}
-                  </DropdownMenuItem>
-                ) : (
-                  <DropdownMenuItem
-                    onClick={() => {
-                      if (donor.id == null) return;
-                      statusMutation.mutate({ id: donor.id, is_active: true });
-                    }}
-                  >
-                    {messages.admin.donors.reactivate}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          );
-        },
-      }),
+      ...(canWrite
+        ? [
+            columnHelper.display({
+              id: "actions",
+              header: messages.admin.donors.colActions,
+              cell: ({ row }) => {
+                const donor = row.original;
+                const active = donor.is_active !== false;
+                return (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="h-9 w-9"
+                          aria-label={messages.admin.donors.actionsLabel(
+                            donor.name ?? "",
+                          )}
+                        />
+                      }
+                    >
+                      <MoreHorizontal aria-hidden className="size-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {active ? (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setConfirmDonor(donor)}
+                        >
+                          {messages.admin.donors.deactivate}
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem
+                          onClick={() => {
+                            if (donor.id == null) return;
+                            statusMutation.mutate({
+                              id: donor.id,
+                              is_active: true,
+                            });
+                          }}
+                        >
+                          {messages.admin.donors.reactivate}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                );
+              },
+            }),
+          ]
+        : []),
     ],
-    [statusMutation],
+    [statusMutation, canWrite],
   );
 
   const table = useLegacyTable({

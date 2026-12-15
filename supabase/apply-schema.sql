@@ -6,7 +6,7 @@
 -- ---------------------------------------------------------------------------
 
 CREATE TYPE gender_type AS ENUM ('male', 'female');
-CREATE TYPE notification_pref_type AS ENUM ('sms', 'whatsapp', 'both');
+CREATE TYPE notification_pref_type AS ENUM ('sms', 'whatsapp', 'both', 'email');
 CREATE TYPE staff_role_type AS ENUM ('admin', 'staff');
 CREATE TYPE admin_role_type AS ENUM ('super_admin', 'moh_viewer');
 CREATE TYPE urgency_type AS ENUM ('critical', 'urgent', 'routine');
@@ -14,7 +14,7 @@ CREATE TYPE blood_request_status_type AS ENUM (
   'open', 'partially_fulfilled', 'fulfilled', 'cancelled', 'expired'
 );
 CREATE TYPE donor_response_status_type AS ENUM ('accepted', 'declined', 'no_response');
-CREATE TYPE notification_channel_type AS ENUM ('sms', 'whatsapp', 'push');
+CREATE TYPE notification_channel_type AS ENUM ('sms', 'whatsapp', 'push', 'email');
 CREATE TYPE notification_type AS ENUM (
   'emergency_alert', 'response_confirm', 'request_update',
   'donation_confirm', 'eligibility_reminder', 'welcome', 'otp'
@@ -85,6 +85,7 @@ CREATE TABLE public.donors (
   id BIGSERIAL PRIMARY KEY,
   auth_user_id UUID UNIQUE REFERENCES auth.users(id) ON DELETE SET NULL,
   name VARCHAR(255) NOT NULL,
+  email VARCHAR(255),
   phone VARCHAR(20) NOT NULL UNIQUE,
   blood_type_id SMALLINT NOT NULL REFERENCES public.blood_types(id),
   age INT NOT NULL CHECK (age >= 18 AND age <= 65),
@@ -94,7 +95,7 @@ CREATE TABLE public.donors (
   longitude NUMERIC(11, 8),
   is_verified BOOLEAN NOT NULL DEFAULT FALSE,
   is_available BOOLEAN NOT NULL DEFAULT TRUE,
-  notification_pref notification_pref_type NOT NULL DEFAULT 'both',
+  notification_pref notification_pref_type NOT NULL DEFAULT 'email',
   last_donation_date DATE,
   next_eligible_date DATE,
   total_donations INT NOT NULL DEFAULT 0 CHECK (total_donations >= 0),
@@ -105,6 +106,9 @@ CREATE TABLE public.donors (
 
 CREATE INDEX idx_donors_blood_type_id ON public.donors(blood_type_id);
 CREATE INDEX idx_donors_auth_user_id ON public.donors(auth_user_id);
+CREATE UNIQUE INDEX idx_donors_email_unique
+  ON public.donors (lower(email))
+  WHERE email IS NOT NULL;
 
 CREATE TRIGGER donors_set_updated_at
   BEFORE UPDATE ON public.donors
@@ -200,7 +204,8 @@ CREATE TABLE public.notification_logs (
   blood_request_id BIGINT REFERENCES public.blood_requests(id),
   channel notification_channel_type NOT NULL,
   type notification_type NOT NULL,
-  recipient_phone VARCHAR(20) NOT NULL,
+  recipient_phone VARCHAR(20),
+  recipient_email VARCHAR(255),
   message_body TEXT NOT NULL,
   status notification_status_type NOT NULL DEFAULT 'queued',
   provider_message_id VARCHAR(255),

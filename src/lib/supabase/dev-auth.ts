@@ -36,7 +36,7 @@ export interface DevRegisterPayload {
   city: string;
   latitude?: number | null;
   longitude?: number | null;
-  notification_pref: "sms" | "whatsapp" | "both";
+  notification_pref: "sms" | "whatsapp" | "both" | "email";
 }
 
 export async function devPhoneRegister(payload: DevRegisterPayload): Promise<void> {

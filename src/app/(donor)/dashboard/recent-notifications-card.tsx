@@ -7,7 +7,7 @@ import type { Donor, DonorRequestView } from "@/lib/api/donor";
 import { messages } from "@/lib/i18n/messages";
 import { useActiveRequests } from "@/lib/queries/donor";
 import { cn } from "@/lib/utils";
-import { cardAccentProps, cardDelayStyle, cardMotionClass } from "./card-motion";
+import { cardDelayStyle, cardMotionClass } from "./card-motion";
 
 export interface RecentNotificationsCardProps {
   donor: Donor;
@@ -28,24 +28,21 @@ export function RecentNotificationsCard({
 
   return (
     <section
-      className={cardMotionClass(
-        "flex h-full flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5",
-      )}
+      className={cardMotionClass("flex h-full flex-col p-4 sm:p-5")}
       style={cardDelayStyle(280)}
-      {...cardAccentProps("red")}
       aria-labelledby="recent-notifications-title"
     >
       <div className="flex items-center justify-between gap-3">
         <h2
           id="recent-notifications-title"
-          className="text-lg font-semibold text-slate-900"
+          className="text-lg font-semibold text-foreground"
         >
           {messages.dashboard.recentNotificationsTitle}
         </h2>
       </div>
 
       {items.length === 0 ? (
-        <p className="mt-4 flex-1 rounded-lg bg-slate-50 px-3 py-10 text-center text-sm text-slate-500">
+        <p className="mt-4 flex-1 rounded-lg bg-background px-3 py-10 text-center text-sm text-muted-foreground">
           {messages.dashboard.recentNotificationsEmpty}
         </p>
       ) : (
@@ -58,14 +55,14 @@ export function RecentNotificationsCard({
                   className={notificationRowClass(item.tone)}
                 >
                   <NotificationIcon tone={item.tone} />
-                  <p className="min-w-0 flex-1 text-sm text-slate-700">
+                  <p className="min-w-0 flex-1 text-sm text-foreground">
                     {item.text}
                   </p>
                 </Link>
               ) : (
                 <div className={notificationRowClass(item.tone)}>
                   <NotificationIcon tone={item.tone} />
-                  <p className="min-w-0 flex-1 text-sm text-slate-700">
+                  <p className="min-w-0 flex-1 text-sm text-foreground">
                     {item.text}
                   </p>
                 </div>
@@ -88,7 +85,7 @@ function notificationRowClass(tone: NotificationItem["tone"]) {
   return cn(
     "flex items-start gap-3 rounded-lg bg-transparent px-2.5 py-2.5 transition-colors duration-150",
     ROW_HOVER[tone],
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
   );
 }
 

@@ -55,7 +55,7 @@ function SheetContent({
       <DialogPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex h-dvh w-[min(100%,18rem)] flex-col bg-red-600 text-white shadow-lg outline-none duration-200 data-open:animate-in data-closed:animate-out",
+          "fixed z-50 flex h-dvh w-[min(100%,18rem)] flex-col bg-navy text-white shadow-lg outline-none duration-200 data-open:animate-in data-closed:animate-out",
           side === "left" &&
             "inset-y-0 left-0 data-open:slide-in-from-left data-closed:slide-out-to-left",
           side === "right" &&
@@ -90,7 +90,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1 border-b border-red-500/50 p-4", className)}
+      className={cn("flex flex-col gap-1 border-b border-white/15 p-4", className)}
       {...props}
     />
   );
@@ -113,7 +113,7 @@ function SheetDescription({
   return (
     <DialogPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-xs text-red-100", className)}
+      className={cn("text-xs text-white/70", className)}
       {...props}
     />
   );

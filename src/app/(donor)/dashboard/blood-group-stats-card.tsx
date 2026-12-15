@@ -9,7 +9,7 @@ import { BLOOD_TYPES, type BloodType } from "@/lib/constants/blood-types";
 import { messages } from "@/lib/i18n/messages";
 import { donorKeys, useBloodGroupStats } from "@/lib/queries/donor";
 import type { BloodGroupStat } from "@/lib/supabase/blood-group-stats";
-import { cardAccentProps, cardDelayStyle, cardMotionClass } from "./card-motion";
+import { cardDelayStyle, cardMotionClass } from "./card-motion";
 
 /** Featured types shown individually; remaining types roll into Others. */
 const PRIMARY_ORDER = ["O+", "A+", "B+", "AB+", "O-"] as const satisfies readonly BloodType[];
@@ -20,7 +20,7 @@ const PRIMARY_ORDER = ["O+", "A+", "B+", "AB+", "O-"] as const satisfies readonl
  * this distribution chart uses distinct segment colors for readability.
  */
 const SEGMENT_COLORS: Record<(typeof PRIMARY_ORDER)[number] | "others", string> = {
-  "O+": "#F01E2C", // brand medical red
+  "O+": "#A61B1B",
   "A+": "#A3A12A", // muted gold / olive
   "B+": "#38BDF8", // sky blue
   "AB+": "#8B8CF5", // soft indigo / periwinkle
@@ -45,17 +45,13 @@ export function BloodGroupStatsCard() {
 
   return (
     <section
-      className={cardMotionClass(
-        "flex h-full flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5",
-      )}
+      className={cardMotionClass("flex h-full flex-col p-4 sm:p-5")}
       style={cardDelayStyle(200)}
-      {...cardAccentProps("red")}
-      data-hover="all-red"
       aria-labelledby="blood-group-stats-title"
     >
       <h2
         id="blood-group-stats-title"
-        className="text-lg font-semibold text-slate-900"
+        className="text-lg font-semibold text-foreground"
       >
         {messages.dashboard.bloodGroupTitle}
       </h2>
@@ -71,7 +67,7 @@ export function BloodGroupStatsCard() {
         </div>
       ) : isError ? (
         <div className="mt-4 flex flex-1 flex-col items-center justify-center gap-3 py-4 text-center">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted-foreground">
             {messages.dashboard.bloodGroupError}
           </p>
           <Button
@@ -91,7 +87,7 @@ export function BloodGroupStatsCard() {
           </Button>
         </div>
       ) : total === 0 ? (
-        <p className="mt-4 flex-1 rounded-lg bg-slate-50 px-3 py-10 text-center text-sm text-slate-500">
+        <p className="mt-4 flex-1 rounded-lg bg-background px-3 py-10 text-center text-sm text-muted-foreground">
           {messages.dashboard.bloodGroupEmpty}
         </p>
       ) : (
@@ -108,7 +104,7 @@ export function BloodGroupStatsCard() {
                   style={{ backgroundColor: segment.color }}
                   aria-hidden
                 />
-                <span className="min-w-0 truncate font-semibold text-slate-900">
+                <span className="min-w-0 truncate font-semibold text-foreground">
                   {segment.label}
                 </span>
                 <span className="ml-auto shrink-0 tabular-nums text-slate-600">
@@ -183,7 +179,13 @@ function BloodGroupDonut({
   const cx = size / 2;
   const cy = size / 2;
 
-  let offset = 0;
+  const arcs = segments.map((segment, index) => {
+    const length = (segment.count / total) * circumference;
+    const dashOffset = -segments
+      .slice(0, index)
+      .reduce((sum, item) => sum + (item.count / total) * circumference, 0);
+    return { segment, length, dashOffset };
+  });
 
   return (
     <div
@@ -204,26 +206,21 @@ function BloodGroupDonut({
           className="stroke-slate-100"
           strokeWidth={strokeWidth}
         />
-        {segments.map((segment) => {
-          const length = (segment.count / total) * circumference;
-          const dashOffset = -offset;
-          offset += length;
-          return (
-            <circle
-              key={segment.key}
-              cx={cx}
-              cy={cy}
-              r={radius}
-              fill="none"
-              stroke={segment.color}
-              strokeWidth={strokeWidth}
-              strokeDasharray={`${length} ${circumference - length}`}
-              strokeDashoffset={dashOffset}
-              strokeLinecap="butt"
-              transform={`rotate(-90 ${cx} ${cy})`}
-            />
-          );
-        })}
+        {arcs.map(({ segment, length, dashOffset }) => (
+          <circle
+            key={segment.key}
+            cx={cx}
+            cy={cy}
+            r={radius}
+            fill="none"
+            stroke={segment.color}
+            strokeWidth={strokeWidth}
+            strokeDasharray={`${length} ${circumference - length}`}
+            strokeDashoffset={dashOffset}
+            strokeLinecap="butt"
+            transform={`rotate(-90 ${cx} ${cy})`}
+          />
+        ))}
       </svg>
     </div>
   );

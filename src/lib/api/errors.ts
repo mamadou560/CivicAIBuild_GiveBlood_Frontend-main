@@ -10,6 +10,7 @@ export const API_ERROR_CODES = [
   "SERVER_ERROR",
   "OTP_EXPIRED",
   "OTP_INVALID",
+  "EMAIL_NOT_CONFIRMED",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

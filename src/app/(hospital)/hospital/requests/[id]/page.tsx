@@ -1,41 +1,59 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, RadioTower, RefreshCw } from "lucide-react";
+import { ArrowLeft, Loader2, Phone, RadioTower, RefreshCw } from "lucide-react";
 
-import {
-  BloodTypeBadge,
-  RequestStatusBadge,
-  ResponseStatusBadge,
-  UrgencyBadge,
-  VerificationBadge,
-} from "@/components/badges";
+import { UrgencyBadge, VerificationBadge } from "@/components/badges";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ApiError } from "@/lib/api/errors";
 import { buildWaveBanner } from "@/lib/hospital/wave-banner";
 import { messages } from "@/lib/i18n/messages";
-import { fetchStaffBloodRequest } from "@/lib/supabase/staff-requests";
+import {
+  fetchStaffBloodRequest,
+  type StaffBloodRequest,
+} from "@/lib/supabase/staff-requests";
 import {
   fetchHospitalCoords,
   listStaffDonorResponses,
   markStaffResponseArrived,
   markStaffResponseDonated,
   summarizeResponses,
+  type DonorResponseDisplayStatus,
   type StaffDonorResponse,
 } from "@/lib/supabase/staff-responses";
 import { cn } from "@/lib/utils";
+
+const cardClass = "rounded-xl border border-border bg-white shadow-sm";
+
+const secondaryActionClass =
+  "h-11 border-border bg-white text-primary hover:bg-primary-subtle hover:text-primary-hover";
+
+const REQUEST_RAIL: Record<StaffBloodRequest["urgency"], string> = {
+  critical: "border-l-4 border-l-emergency",
+  urgent: "border-l-4 border-l-warning",
+  routine: "border-l-4 border-l-border",
+};
+
+const RESPONSE_RAIL: Record<DonorResponseDisplayStatus, string> = {
+  accepted: "border-l-4 border-l-warning",
+  arrived: "border-l-4 border-l-warning",
+  donated: "border-l-4 border-l-success",
+  declined: "border-l-4 border-l-border",
+  no_response: "border-l-4 border-l-border",
+};
+
+const RESPONSE_STATUS: Record<DonorResponseDisplayStatus, string> = {
+  accepted: "bg-success-light text-success",
+  arrived: "bg-warning-light text-warning",
+  donated: "bg-success-light text-success",
+  declined: "bg-slate-100 text-muted-foreground",
+  no_response: "bg-warning-light text-warning",
+};
 
 export default function HospitalRequestDetailPage() {
   const params = useParams<{ id: string }>();
@@ -141,10 +159,11 @@ export default function HospitalRequestDetailPage() {
 
   if (requestQuery.isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-        <Skeleton className="h-8 w-48" />
+      <div className="flex w-full min-w-0 flex-col gap-6">
+        <Skeleton className="h-11 w-48" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-56 w-full rounded-xl" />
         <Skeleton className="h-40 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
   }
@@ -189,131 +208,218 @@ export default function HospitalRequestDetailPage() {
         ? donatedMutation.variables
         : null;
 
+  const bloodLabel =
+    request.blood_type === "any"
+      ? messages.hospital.requests.anyType
+      : request.blood_type;
+
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <Link
-            href="/hospital/requests"
-            className="inline-flex h-11 w-fit items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            <ArrowLeft aria-hidden className="size-4" />
-            {messages.hospital.requests.backToList}
-          </Link>
-          <h1 className="text-2xl font-semibold text-slate-900">
-            {messages.hospital.requests.detailTitle}
-          </h1>
+    <section className="flex w-full min-w-0 flex-col gap-6">
+      <header className="flex min-w-0 flex-col gap-3">
+        <Link
+          href="/hospital/requests"
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            secondaryActionClass,
+            "w-fit gap-2",
+          )}
+        >
+          <ArrowLeft aria-hidden className="size-4" />
+          {messages.hospital.requests.backToList}
+        </Link>
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold text-foreground">
+              {messages.hospital.requests.detailTitle}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{bloodLabel}</span>
+              <span aria-hidden className="px-1.5">
+                ·
+              </span>
+              {messages.hospital.dashboard.unitsShort(
+                request.units_fulfilled,
+                request.units_needed,
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <UrgencyBadge urgency={request.urgency} />
+            <RequestStatusPill status={request.status} />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <UrgencyBadge urgency={request.urgency} />
-          <RequestStatusBadge status={request.status} />
-        </div>
-      </div>
+      </header>
 
-      <div
-        role="status"
-        className="flex gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sky-900"
-      >
-        <RadioTower aria-hidden className="mt-0.5 size-5 shrink-0 text-sky-600" />
-        <div className="min-w-0 text-sm">
-          <p className="font-semibold">{wave.currentLabel}</p>
-          <p className="mt-0.5 text-sky-800">
-            {wave.nextLabel && wave.nextInMinutes != null
-              ? messages.hospital.requests.waveBannerNext(
-                  wave.nextLabel,
-                  wave.nextInMinutes,
-                )
-              : messages.hospital.requests.waveBannerComplete}
-          </p>
-        </div>
-      </div>
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
+        <article
+          className={cn(
+            cardClass,
+            REQUEST_RAIL[request.urgency],
+            "min-w-0 p-4 sm:p-6 lg:col-span-2",
+          )}
+        >
+          <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <Fact label={messages.hospital.requests.colBloodType}>
+              <span className="text-2xl font-bold tracking-tight text-foreground">
+                {bloodLabel}
+              </span>
+            </Fact>
+            <Fact label={messages.hospital.requests.colUnits}>
+              <span className="text-2xl font-bold tabular-nums text-foreground">
+                {request.units_fulfilled}
+                <span className="text-base font-semibold text-muted-foreground">
+                  /{request.units_needed}
+                </span>
+              </span>
+              <span className="mt-0.5 block text-xs font-medium text-muted-foreground">
+                {messages.hospital.requests.unitsProgress(
+                  request.units_fulfilled,
+                  request.units_needed,
+                )}
+              </span>
+            </Fact>
+            <Fact label={messages.hospital.requests.urgencyLabel}>
+              <UrgencyBadge urgency={request.urgency} size="sm" />
+            </Fact>
+            <Fact label={messages.hospital.requests.colStatus}>
+              <RequestStatusPill status={request.status} />
+            </Fact>
+          </dl>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 md:p-6">
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <Meta
-            label="Blood type"
-            value={
-              request.blood_type === "any" ? (
-                <span className="text-sm font-semibold text-slate-900">
-                  {messages.hospital.requests.anyType}
-                </span>
-              ) : (
-                <BloodTypeBadge type={request.blood_type} />
-              )
-            }
-          />
-          <Meta
-            label="Units"
-            value={messages.hospital.requests.unitsProgress(
-              request.units_fulfilled,
-              request.units_needed,
-            )}
-          />
-          <Meta
-            label="Wave"
-            value={messages.hospital.requests.waveStatus(request.current_wave)}
-          />
-          <Meta
-            label="Expires"
-            value={new Date(request.expires_at).toLocaleString()}
-          />
-          <Meta
-            label="Contact"
-            value={
-              <>
-                {request.contact_name}
-                <span className="block text-slate-600">
-                  {request.contact_phone}
-                </span>
-              </>
-            }
-          />
-          <Meta
-            label="Posted"
-            value={new Date(request.created_at).toLocaleString()}
-          />
-          {request.patient_notes ? (
-            <div className="sm:col-span-2">
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                {messages.hospital.requests.notesLabel}
-              </dt>
-              <dd className="mt-1 text-sm text-slate-700">
-                {request.patient_notes}
-              </dd>
+          <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2 xl:grid-cols-3">
+            <Fact label={messages.hospital.requests.colPosted}>
+              {new Date(request.created_at).toLocaleString()}
+            </Fact>
+            <Fact label="Expires">
+              {new Date(request.expires_at).toLocaleString()}
+            </Fact>
+            <Fact label="Wave">
+              {messages.hospital.requests.waveStatus(request.current_wave)}
+            </Fact>
+          </dl>
+
+          <div className="mt-4 flex gap-3 rounded-lg border border-border bg-slate-50 px-3 py-3">
+            <RadioTower
+              aria-hidden
+              className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+            />
+            <div className="min-w-0 text-sm">
+              <p className="font-semibold text-foreground">{wave.currentLabel}</p>
+              <p className="mt-0.5 text-muted-foreground">
+                {wave.nextLabel && wave.nextInMinutes != null
+                  ? messages.hospital.requests.waveBannerNext(
+                      wave.nextLabel,
+                      wave.nextInMinutes,
+                    )
+                  : messages.hospital.requests.waveBannerComplete}
+              </p>
             </div>
+          </div>
+
+          <div className="mt-4 border-t border-border pt-4">
+            <p className="text-xs font-medium text-muted-foreground">
+              {messages.hospital.requests.colResponses}
+            </p>
+            {responsesQuery.isLoading ? (
+              <Skeleton className="mt-2 h-7 w-56" />
+            ) : responsesQuery.isSuccess ? (
+              <ul className="mt-2 flex flex-wrap gap-2">
+                <StatChip tone="success">
+                  {messages.hospital.requests.statsAvailable(stats.available)}
+                </StatChip>
+                <StatChip tone="warning">
+                  {messages.hospital.requests.statsArrived(stats.arrived)}
+                </StatChip>
+                <StatChip tone="success">
+                  {messages.hospital.requests.statsDonated(stats.donated)}
+                </StatChip>
+                <StatChip tone="neutral">
+                  {messages.hospital.requests.statsDeclined(stats.declined)}
+                </StatChip>
+                <StatChip tone="warning">
+                  {messages.hospital.requests.statsNoResponse(stats.noResponse)}
+                </StatChip>
+              </ul>
+            ) : null}
+          </div>
+        </article>
+
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-4",
+            request.patient_notes && "sm:grid sm:grid-cols-2 lg:flex",
+          )}
+        >
+          <section
+            className={cn(
+              cardClass,
+              "min-w-0 p-4",
+              !request.patient_notes && "lg:flex-1",
+            )}
+          >
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Phone aria-hidden className="size-4 text-muted-foreground" />
+              Contact
+            </h2>
+            <dl className="mt-3 flex flex-col gap-3">
+              <Fact label={messages.hospital.requests.contactNameLabel}>
+                {request.contact_name}
+              </Fact>
+              <Fact label={messages.hospital.requests.contactPhoneLabel}>
+                <span className="break-all">{request.contact_phone}</span>
+              </Fact>
+            </dl>
+          </section>
+
+          {request.patient_notes ? (
+            <section className="min-w-0 rounded-xl border border-dashed border-border bg-slate-50 p-4">
+              <h2 className="text-sm font-semibold text-foreground">
+                {messages.hospital.requests.notesLabel}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {messages.hospital.requests.notesHint}
+              </p>
+              <p className="mt-3 text-sm break-words whitespace-pre-wrap text-foreground">
+                {request.patient_notes}
+              </p>
+            </section>
           ) : null}
-        </dl>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
-            {messages.hospital.requests.responsesTitle}
-          </h2>
-          <p className="text-sm text-slate-600">
-            {messages.hospital.requests.statsAvailable(stats.available)}
-            {" · "}
-            {messages.hospital.requests.statsArrived(stats.arrived)}
-            {" · "}
-            {messages.hospital.requests.statsDonated(stats.donated)}
-            {" · "}
-            {messages.hospital.requests.statsDeclined(stats.declined)}
-            {" · "}
-            {messages.hospital.requests.statsNoResponse(stats.noResponse)}
-          </p>
+      <section className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold text-foreground">
+                {messages.hospital.requests.responsesTitle}
+              </h2>
+              {responsesQuery.isSuccess ? (
+                <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-slate-100 px-2 text-sm font-semibold tabular-nums text-foreground">
+                  {responses.length}
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {messages.hospital.requests.matchedHint}
+            </p>
+          </div>
         </div>
 
         {responsesQuery.isLoading ? (
-          <Skeleton className="h-48 w-full rounded-xl" />
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-24 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-xl" />
+          </div>
         ) : responsesQuery.isError ? (
-          <div className="flex flex-col items-start gap-3 rounded-xl bg-white p-6 ring-1 ring-slate-200">
-            <p className="text-sm text-slate-700">
+          <div className={cn(cardClass, "flex flex-col items-start gap-3 p-4 sm:p-6")}>
+            <p className="text-sm text-muted-foreground">
               {messages.hospital.requests.responsesLoadError}
             </p>
             <Button
               type="button"
               variant="outline"
-              className="h-11"
+              className={secondaryActionClass}
               onClick={() => void responsesQuery.refetch()}
             >
               <RefreshCw aria-hidden className="mr-2 size-4" />
@@ -321,53 +427,28 @@ export default function HospitalRequestDetailPage() {
             </Button>
           </div>
         ) : responses.length === 0 ? (
-          <p className="rounded-xl bg-white px-4 py-8 text-center text-sm text-slate-600 ring-1 ring-slate-200">
+          <p className={cn(cardClass, "px-4 py-8 text-center text-sm text-muted-foreground")}>
             {messages.hospital.requests.responsesEmpty}
           </p>
         ) : (
-          <div className="overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>{messages.hospital.requests.colDonor}</TableHead>
-                  <TableHead>
-                    {messages.hospital.requests.colBloodType}
-                  </TableHead>
-                  <TableHead>
-                    {messages.hospital.requests.colVerified}
-                  </TableHead>
-                  <TableHead>
-                    {messages.hospital.requests.colDistance}
-                  </TableHead>
-                  <TableHead>
-                    {messages.hospital.requests.colResponseStatus}
-                  </TableHead>
-                  <TableHead>{messages.hospital.requests.colEta}</TableHead>
-                  <TableHead className="text-right">
-                    {messages.hospital.requests.colActions}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {responses.map((row) => (
-                  <ResponseRow
-                    key={row.id}
-                    row={row}
-                    busy={busyId === row.id}
-                    onArrive={() => arrivedMutation.mutate(row.id)}
-                    onDonate={() => donatedMutation.mutate(row.id)}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <ul className="flex min-w-0 flex-col gap-3">
+            {responses.map((row) => (
+              <ResponseCard
+                key={row.id}
+                row={row}
+                busy={busyId === row.id}
+                onArrive={() => arrivedMutation.mutate(row.id)}
+                onDonate={() => donatedMutation.mutate(row.id)}
+              />
+            ))}
+          </ul>
         )}
-      </div>
+      </section>
     </section>
   );
 }
 
-function ResponseRow({
+function ResponseCard({
   row,
   busy,
   onArrive,
@@ -378,102 +459,200 @@ function ResponseRow({
   onArrive: () => void;
   onDonate: () => void;
 }) {
+  const bloodLabel =
+    row.donor_blood_type === "unknown" ? "?" : row.donor_blood_type;
+
   return (
-    <TableRow>
-      <TableCell className="font-medium text-slate-900">
-        {row.donor_name}
-      </TableCell>
-      <TableCell>
-        {row.donor_blood_type === "unknown" ? (
-          <span className="text-sm text-slate-700">?</span>
-        ) : (
-          <BloodTypeBadge type={row.donor_blood_type} size="sm" />
-        )}
-      </TableCell>
-      <TableCell>
-        <VerificationBadge verified={row.donor_is_verified} />
-      </TableCell>
-      <TableCell className="tabular-nums text-slate-700">
-        {row.distance_km != null
-          ? messages.hospital.requests.distanceKm(row.distance_km)
-          : "—"}
-      </TableCell>
-      <TableCell>
-        <ResponseStatusBadge status={row.display_status} />
-      </TableCell>
-      <TableCell className="tabular-nums text-slate-700">
-        {row.eta_minutes != null
-          ? messages.hospital.requests.etaMinutes(row.eta_minutes)
-          : "—"}
-      </TableCell>
-      <TableCell className="text-right">
-        {row.display_status === "accepted" ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-11"
-            disabled={busy}
-            onClick={onArrive}
-          >
-            {busy ? (
-              <Loader2 aria-hidden className="size-4 animate-spin" />
-            ) : (
-              messages.hospital.requests.confirmArrival
-            )}
-          </Button>
-        ) : row.display_status === "arrived" ? (
-          <Button
-            type="button"
-            size="sm"
-            className="h-11"
-            disabled={busy}
-            onClick={onDonate}
-          >
-            {busy ? (
-              <Loader2 aria-hidden className="size-4 animate-spin" />
-            ) : (
-              messages.hospital.requests.confirmDonation
-            )}
-          </Button>
-        ) : row.display_status === "donated" ? (
-          <span className="text-sm font-medium text-slate-600">
-            {messages.hospital.requests.completedLabel}
+    <li
+      className={cn(
+        cardClass,
+        RESPONSE_RAIL[row.display_status],
+        "flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between",
+      )}
+    >
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold tabular-nums text-muted-foreground">
+            #{row.rank}
           </span>
-        ) : (
-          <span className="text-sm text-slate-400">—</span>
-        )}
-      </TableCell>
-    </TableRow>
+          <span className="text-sm font-semibold break-words text-foreground">
+            {row.donor_name}
+          </span>
+          <ResponseStatusPill status={row.display_status} />
+        </div>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">{bloodLabel}</span>
+          <span aria-hidden>·</span>
+          <VerificationBadge verified={row.donor_is_verified} />
+          <span aria-hidden>·</span>
+          <span>
+            {messages.hospital.requests.colDistance}{" "}
+            {row.distance_km != null
+              ? messages.hospital.requests.distanceKm(row.distance_km)
+              : "—"}
+          </span>
+          <span aria-hidden>·</span>
+          <span className="tabular-nums">
+            {messages.hospital.requests.colEta}{" "}
+            {row.eta_minutes != null
+              ? messages.hospital.requests.etaMinutes(row.eta_minutes)
+              : "—"}
+          </span>
+        </p>
+      </div>
+      <div className="shrink-0 sm:w-auto">
+        <ResponseAction
+          status={row.display_status}
+          busy={busy}
+          onArrive={onArrive}
+          onDonate={onDonate}
+        />
+      </div>
+    </li>
   );
 }
 
-function Meta({
-  label,
-  value,
+function ResponseAction({
+  status,
+  busy,
+  onArrive,
+  onDonate,
 }: {
-  label: string;
-  value: React.ReactNode;
+  status: DonorResponseDisplayStatus;
+  busy: boolean;
+  onArrive: () => void;
+  onDonate: () => void;
 }) {
+  if (status === "accepted") {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        className={cn(secondaryActionClass, "w-full sm:w-auto")}
+        disabled={busy}
+        onClick={onArrive}
+      >
+        {busy ? (
+          <Loader2 aria-hidden className="size-4 animate-spin" />
+        ) : (
+          messages.hospital.requests.confirmArrival
+        )}
+      </Button>
+    );
+  }
+
+  if (status === "arrived") {
+    return (
+      <Button
+        type="button"
+        className="h-11 w-full sm:w-auto"
+        disabled={busy}
+        onClick={onDonate}
+      >
+        {busy ? (
+          <Loader2 aria-hidden className="size-4 animate-spin" />
+        ) : (
+          messages.hospital.requests.confirmDonation
+        )}
+      </Button>
+    );
+  }
+
+  if (status === "donated") {
+    return (
+      <span className="inline-flex h-11 items-center text-sm font-medium text-success">
+        {messages.hospital.requests.completedLabel}
+      </span>
+    );
+  }
+
+  return null;
+}
+
+function RequestStatusPill({ status }: { status: StaffBloodRequest["status"] }) {
+  const tone =
+    status === "fulfilled" || status === "partially_fulfilled"
+      ? "bg-success-light text-success"
+      : status === "open"
+        ? "bg-warning-light text-warning"
+        : "bg-slate-100 text-muted-foreground";
+
   return (
-    <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-        {label}
-      </dt>
-      <dd className="mt-1 text-sm font-semibold text-slate-900">{value}</dd>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        tone,
+      )}
+    >
+      {messages.hospital.requests.statusLabel[status]}
+    </span>
+  );
+}
+
+function ResponseStatusPill({ status }: { status: DonorResponseDisplayStatus }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        RESPONSE_STATUS[status],
+      )}
+    >
+      {messages.hospital.requests.responseStatus[status]}
+    </span>
+  );
+}
+
+function StatChip({
+  tone,
+  children,
+}: {
+  tone: "success" | "warning" | "neutral";
+  children: ReactNode;
+}) {
+  const toneClass =
+    tone === "success"
+      ? "bg-success-light text-success"
+      : tone === "warning"
+        ? "bg-warning-light text-warning"
+        : "bg-slate-100 text-muted-foreground";
+
+  return (
+    <li
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
+        toneClass,
+      )}
+    >
+      {children}
+    </li>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-sm font-semibold break-words text-foreground">
+        {children}
+      </dd>
     </div>
   );
 }
 
 function DetailMessage({ title, body }: { title: string; body: string }) {
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-      <p className="text-sm text-slate-600">{body}</p>
+    <section className="flex w-full min-w-0 flex-col gap-4">
+      <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
+      <p className="text-sm text-muted-foreground">{body}</p>
       <Link
         href="/hospital/requests"
-        className={cn(buttonVariants({ variant: "outline" }), "h-11 w-fit")}
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          secondaryActionClass,
+          "w-fit gap-2",
+        )}
       >
+        <ArrowLeft aria-hidden className="size-4" />
         {messages.hospital.requests.backToList}
       </Link>
     </section>

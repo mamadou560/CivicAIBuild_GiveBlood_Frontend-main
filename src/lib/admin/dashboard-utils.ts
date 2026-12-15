@@ -6,7 +6,7 @@ export const ADMIN_BLOOD_TYPES = [
   "AB+",
   "AB-",
   "O+",
-  "O-",
+  "O-",     
 ] as const;
 
 export type AdminBloodType = (typeof ADMIN_BLOOD_TYPES)[number];

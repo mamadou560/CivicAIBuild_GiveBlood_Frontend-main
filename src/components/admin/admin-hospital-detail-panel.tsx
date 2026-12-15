@@ -22,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { AdminHospitalStaff } from "@/lib/api/admin";
+import { useAdminAuth } from "@/lib/auth/admin-auth-context";
 import { messages } from "@/lib/i18n/messages";
 import {
   useAdminHospitalStaff,
@@ -74,6 +75,7 @@ function MetaRow({ label, value }: { label: string; value: string }) {
 }
 
 export function AdminHospitalDetailPanel({ hospitalId }: { hospitalId: number }) {
+  const { canWrite } = useAdminAuth();
   const hospitalsQuery = useAdminHospitals();
   const staffQuery = useAdminHospitalStaff(hospitalId, hospitalId > 0);
 
@@ -210,7 +212,7 @@ export function AdminHospitalDetailPanel({ hospitalId }: { hospitalId: number })
               {messages.admin.hospitals.staffDescription}
             </p>
           </div>
-          <CreateStaffDialog hospitalId={hospitalId} />
+          {canWrite ? <CreateStaffDialog hospitalId={hospitalId} /> : null}
         </div>
 
         {staffQuery.isError ? (

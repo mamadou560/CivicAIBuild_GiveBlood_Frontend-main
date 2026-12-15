@@ -40,23 +40,23 @@ export async function findAuthUserIdByPhone(
   return null;
 }
 
+/** Create or reset the skip-OTP auth user. Avoid calling this on the happy sign-in path. */
 export async function ensureDevAuthUser(
   admin: ReturnType<typeof createAdminClient>,
   phone: string,
-): Promise<string> {
+  knownId?: string | null,
+): Promise<{ email: string; id: string }> {
   const email = devEmailForPhone(phone);
   const password = devPassword();
-  const existingId = await findAuthUserIdByPhone(admin, phone);
 
-  if (existingId) {
-    const { error } = await admin.auth.admin.updateUserById(existingId, {
+  if (knownId) {
+    const { error } = await admin.auth.admin.updateUserById(knownId, {
       email,
       password,
       email_confirm: true,
       phone_confirm: true,
     });
-    if (error) throw error;
-    return email;
+    if (!error) return { email, id: knownId };
   }
 
   const { data, error } = await admin.auth.admin.createUser({
@@ -67,12 +67,30 @@ export async function ensureDevAuthUser(
     password,
   });
 
-  if (error) throw error;
-  if (!data.user) throw new Error("Failed to create auth user");
-  return email;
+  if (!error && data.user) {
+    return { email, id: data.user.id };
+  }
+
+  const existingId = await findAuthUserIdByPhone(admin, phone);
+  if (!existingId) throw error ?? new Error("Failed to create auth user");
+
+  const { error: updateError } = await admin.auth.admin.updateUserById(
+    existingId,
+    {
+      email,
+      password,
+      email_confirm: true,
+      phone_confirm: true,
+    },
+  );
+  if (updateError) throw updateError;
+  return { email, id: existingId };
 }
 
-export async function signInAndSetCookies(email: string) {
+export async function signInAndSetCookies(email: string): Promise<{
+  response: NextResponse;
+  userId: string | null;
+}> {
   const cookieStore = await cookies();
   const response = NextResponse.json({ ok: true });
 
@@ -94,11 +112,11 @@ export async function signInAndSetCookies(email: string) {
     },
   );
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password: devPassword(),
   });
 
   if (error) throw error;
-  return response;
+  return { response, userId: data.user?.id ?? null };
 }

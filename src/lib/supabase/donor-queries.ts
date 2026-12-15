@@ -9,7 +9,6 @@ import type {
 } from "@/lib/api/donor";
 import { ApiError } from "@/lib/api/errors";
 import { messages } from "@/lib/i18n/messages";
-import { isDonorCompatible } from "@/lib/blood/compatibility";
 import { findCity } from "@/lib/constants/cities";
 import { haversineKm, roundDistanceKm } from "@/lib/geo/haversine";
 import { createClient } from "@/lib/supabase/client";
@@ -20,42 +19,21 @@ import {
   mapDonorRow,
 } from "@/lib/supabase/donor-auth";
 
-type HospitalJoin = {
-  name: string;
-  city: string;
-  latitude: number;
-  longitude: number;
-};
-
-type BloodRequestRow = {
+type DonorRequestRpcRow = {
   id: number;
+  blood_type: string;
   units_needed: number;
   urgency: "critical" | "urgent" | "routine";
-  status: string;
-  contact_name: string;
-  contact_phone: string;
+  status: DonorRequestView["status"];
+  hospital_name: string;
+  hospital_city: string;
+  hospital_latitude: number;
+  hospital_longitude: number;
+  contact_name: string | null;
+  contact_phone: string | null;
+  my_response: string | null;
   created_at: string;
-  blood_types: { code: string } | { code: string }[] | null;
-  hospitals: HospitalJoin | HospitalJoin[] | null;
 };
-
-const BLOOD_REQUEST_SELECT = `
-  id, units_needed, urgency, status, contact_name, contact_phone, created_at,
-  blood_types ( code ),
-  hospitals ( name, city, latitude, longitude )
-`;
-
-function nestedCode(rel: { code: string } | { code: string }[] | null): string {
-  const code = Array.isArray(rel) ? rel[0]?.code : rel?.code;
-  return code ?? "";
-}
-
-function nestedHospital(
-  rel: BloodRequestRow["hospitals"],
-): HospitalJoin | null {
-  if (!rel) return null;
-  return Array.isArray(rel) ? (rel[0] ?? null) : rel;
-}
 
 function donorCoordinates(donor: Donor): { lat: number; lon: number } {
   if (donor.latitude != null && donor.longitude != null) {
@@ -66,40 +44,79 @@ function donorCoordinates(donor: Donor): { lat: number; lon: number } {
   return { lat: 13.4549, lon: -16.579 };
 }
 
-function mapToDonorRequestView(
-  row: BloodRequestRow,
+function mapRpcError(error: { code?: string; message?: string }): never {
+  const pg = error.code ?? "";
+  const message = (error.message ?? "").toUpperCase();
+
+  if (pg === "P0002" || message.includes("NOT_FOUND")) {
+    throw new ApiError(404, {
+      code: "NOT_FOUND",
+      message: "Request not found",
+    });
+  }
+  if (pg === "P0001" || message.includes("CONFLICT")) {
+    throw new ApiError(409, {
+      code: "CONFLICT",
+      message: "Already responded",
+    });
+  }
+  if (message.includes("NOT_AVAILABLE")) {
+    throw new ApiError(403, {
+      code: "FORBIDDEN",
+      message: messages.request.notAvailable,
+    });
+  }
+  if (message.includes("NOT_ELIGIBLE")) {
+    throw new ApiError(403, {
+      code: "FORBIDDEN",
+      message: messages.request.notEligible,
+    });
+  }
+  if (pg === "42501" || message.includes("FORBIDDEN")) {
+    throw new ApiError(403, {
+      code: "FORBIDDEN",
+      message: messages.errors.genericBody,
+    });
+  }
+  if (pg === "22023" || message.includes("VALIDATION")) {
+    throw new ApiError(400, {
+      code: "VALIDATION_FAILED",
+      message: "Invalid response status",
+    });
+  }
+
+  throw new ApiError(500, {
+    code: "SERVER_ERROR",
+    message: error.message || messages.errors.genericBody,
+  });
+}
+
+function mapRpcToView(
+  row: DonorRequestRpcRow,
   donorLat: number,
   donorLon: number,
-  myResponse: string | null,
 ): DonorRequestView {
-  const hospital = nestedHospital(row.hospitals);
-  if (!hospital) throw new Error("Blood request missing hospital");
-
-  const distance = roundDistanceKm(
-    haversineKm(
-      donorLat,
-      donorLon,
-      Number(hospital.latitude),
-      Number(hospital.longitude),
-    ),
-  );
-
-  const accepted = myResponse === "accepted";
-
   return {
     id: row.id,
-    blood_type: nestedCode(row.blood_types) as BloodTypeWithAny,
+    blood_type: row.blood_type as BloodTypeWithAny,
     units_needed: row.units_needed,
     urgency: row.urgency,
-    status: row.status as DonorRequestView["status"],
-    hospital_name: hospital.name,
-    hospital_city: hospital.city,
-    hospital_latitude: Number(hospital.latitude),
-    hospital_longitude: Number(hospital.longitude),
-    distance_km: distance,
-    contact_name: accepted ? row.contact_name : null,
-    contact_phone: accepted ? row.contact_phone : null,
-    my_response: myResponse,
+    status: row.status,
+    hospital_name: row.hospital_name,
+    hospital_city: row.hospital_city,
+    hospital_latitude: Number(row.hospital_latitude),
+    hospital_longitude: Number(row.hospital_longitude),
+    distance_km: roundDistanceKm(
+      haversineKm(
+        donorLat,
+        donorLon,
+        Number(row.hospital_latitude),
+        Number(row.hospital_longitude),
+      ),
+    ),
+    contact_name: row.contact_name,
+    contact_phone: row.contact_phone,
+    my_response: row.my_response,
     created_at: row.created_at,
   };
 }
@@ -128,57 +145,15 @@ export async function updateDonorAvailability(
 }
 
 export async function fetchActiveRequests(): Promise<DonorRequestView[]> {
-  const supabase = createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError) throw authError;
-  if (!user) throw new Error("Not authenticated");
-
-  const donor = await fetchDonorForUser(user.id);
-  if (!donor) throw new Error("Donor profile not found");
-  if (donor.id == null) throw new Error("Donor profile missing id");
-
-  const donorId = donor.id;
+  const { supabase, donor } = await requireAuthenticatedDonor();
   const { lat, lon } = donorCoordinates(donor);
 
-  const { data: requests, error: reqError } = await supabase
-    .from("blood_requests")
-    .select(BLOOD_REQUEST_SELECT)
-    .in("status", ["open", "partially_fulfilled"])
-    .gt("expires_at", new Date().toISOString())
-    .order("created_at", { ascending: false });
+  const { data, error } = await supabase.rpc("donor_active_requests");
+  if (error) mapRpcError(error);
 
-  if (reqError) throw reqError;
-
-  const { data: responses, error: respError } = await supabase
-    .from("donor_responses")
-    .select("blood_request_id, status")
-    .eq("donor_id", donorId);
-
-  if (respError) throw respError;
-
-  const responseMap = new Map(
-    (responses ?? []).map((r) => [r.blood_request_id, r.status as string]),
-  );
-
-  return (requests ?? [])
-    .filter((row) => {
-      const requestRow = row as unknown as BloodRequestRow;
-      const requestType = nestedCode(requestRow.blood_types) as BloodTypeWithAny;
-      const donorType = donor.blood_type ?? "unknown";
-      return isDonorCompatible(donorType, requestType);
-    })
-    .map((row) =>
-      mapToDonorRequestView(
-        row as unknown as BloodRequestRow,
-        lat,
-        lon,
-        responseMap.get(row.id) ?? null,
-      ),
-    );
+  return ((data ?? []) as DonorRequestRpcRow[])
+    .filter((row) => row.my_response == null || row.my_response === "no_response")
+    .map((row) => mapRpcToView(row, lat, lon));
 }
 
 async function requireAuthenticatedDonor(): Promise<{
@@ -205,16 +180,15 @@ async function requireAuthenticatedDonor(): Promise<{
 export async function fetchDonorRequest(
   requestId: number,
 ): Promise<DonorRequestView> {
-  const { supabase, donor, donorId } = await requireAuthenticatedDonor();
+  const { supabase, donor } = await requireAuthenticatedDonor();
   const { lat, lon } = donorCoordinates(donor);
 
-  const { data: row, error: reqError } = await supabase
-    .from("blood_requests")
-    .select(BLOOD_REQUEST_SELECT)
-    .eq("id", requestId)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("donor_request_by_id", {
+    p_request_id: requestId,
+  });
+  if (error) mapRpcError(error);
 
-  if (reqError) throw reqError;
+  const row = ((data ?? []) as DonorRequestRpcRow[])[0];
   if (!row) {
     throw new ApiError(404, {
       code: "NOT_FOUND",
@@ -222,32 +196,7 @@ export async function fetchDonorRequest(
     });
   }
 
-  const requestRow = row as unknown as BloodRequestRow;
-  const requestType = nestedCode(requestRow.blood_types) as BloodTypeWithAny;
-  const donorType = donor.blood_type ?? "unknown";
-
-  if (!isDonorCompatible(donorType, requestType)) {
-    throw new ApiError(403, {
-      code: "FORBIDDEN",
-      message: "This request does not match your blood type",
-    });
-  }
-
-  const { data: response, error: respError } = await supabase
-    .from("donor_responses")
-    .select("status")
-    .eq("blood_request_id", requestId)
-    .eq("donor_id", donorId)
-    .maybeSingle();
-
-  if (respError) throw respError;
-
-  return mapToDonorRequestView(
-    requestRow,
-    lat,
-    lon,
-    response?.status ?? null,
-  );
+  return mapRpcToView(row, lat, lon);
 }
 
 export async function respondToDonorRequest(
@@ -261,86 +210,21 @@ export async function respondToDonorRequest(
     });
   }
 
-  const { supabase, donor, donorId } = await requireAuthenticatedDonor();
+  const { supabase } = await requireAuthenticatedDonor();
+  const { data, error } = await supabase.rpc("donor_respond_to_request", {
+    p_request_id: requestId,
+    p_status: status,
+  });
+  if (error) mapRpcError(error);
 
-  const { data: row, error: reqError } = await supabase
-    .from("blood_requests")
-    .select(BLOOD_REQUEST_SELECT)
-    .eq("id", requestId)
-    .maybeSingle();
-
-  if (reqError) throw reqError;
+  const row = ((data ?? []) as DonorResponse[])[0];
   if (!row) {
-    throw new ApiError(404, {
-      code: "NOT_FOUND",
-      message: "Request not found",
+    throw new ApiError(500, {
+      code: "SERVER_ERROR",
+      message: messages.errors.genericBody,
     });
   }
-
-  const requestRow = row as unknown as BloodRequestRow;
-  if (
-    requestRow.status !== "open" &&
-    requestRow.status !== "partially_fulfilled"
-  ) {
-    throw new ApiError(409, {
-      code: "CONFLICT",
-      message: "Request is no longer open",
-    });
-  }
-
-  const requestType = nestedCode(requestRow.blood_types) as BloodTypeWithAny;
-  const donorType = donor.blood_type ?? "unknown";
-
-  if (!isDonorCompatible(donorType, requestType)) {
-    throw new ApiError(403, {
-      code: "FORBIDDEN",
-      message: "This request does not match your blood type",
-    });
-  }
-
-  const { data: existing, error: existingError } = await supabase
-    .from("donor_responses")
-    .select("id, status")
-    .eq("blood_request_id", requestId)
-    .eq("donor_id", donorId)
-    .maybeSingle();
-
-  if (existingError) throw existingError;
-
-  if (existing && existing.status !== "no_response") {
-    throw new ApiError(409, {
-      code: "CONFLICT",
-      message: "Already responded",
-    });
-  }
-
-  const respondedAt = new Date().toISOString();
-
-  if (existing) {
-    const { data: updated, error: updateError } = await supabase
-      .from("donor_responses")
-      .update({ status, responded_at: respondedAt })
-      .eq("id", existing.id)
-      .select("id, blood_request_id, donor_id, status, responded_at")
-      .single();
-
-    if (updateError) throw updateError;
-    return updated as DonorResponse;
-  }
-
-  const { data: inserted, error: insertError } = await supabase
-    .from("donor_responses")
-    .insert({
-      blood_request_id: requestId,
-      donor_id: donorId,
-      status,
-      responded_at: respondedAt,
-    })
-    .select("id, blood_request_id, donor_id, status, responded_at")
-    .single();
-
-  if (insertError) throw insertError;
-  return inserted as DonorResponse;
+  return row;
 }
 
 type DonationRow = {
@@ -442,7 +326,7 @@ export async function updateDonorProfile(
     city?: string;
     latitude?: number | null;
     longitude?: number | null;
-    notification_pref?: "sms" | "whatsapp" | "both";
+    notification_pref?: "sms" | "whatsapp" | "both" | "email";
   } = {};
   if (input.name !== undefined) patch.name = input.name;
   if (input.phone !== undefined) patch.phone = input.phone;

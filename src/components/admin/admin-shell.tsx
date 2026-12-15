@@ -83,8 +83,8 @@ function NavLinks({
               "inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
               variant === "sidebar" || variant === "sheet"
                 ? active
-                  ? "bg-white text-red-700"
-                  : "text-red-50 hover:bg-white/15 hover:text-white"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-white/80 hover:bg-white/10 hover:text-white"
                 : undefined,
             )}
           >
@@ -104,11 +104,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-slate-50 md:flex-row">
-      <aside className="hidden min-h-dvh w-56 shrink-0 self-stretch bg-red-600 md:flex md:flex-col">
-        <div className="flex h-14 items-center border-b border-red-500/50 px-4">
+      <aside className="hidden min-h-dvh w-56 shrink-0 self-stretch bg-navy md:flex md:flex-col">
+        <div className="flex h-14 items-center border-b border-white/15 px-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-white transition-colors hover:text-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex items-center gap-2 text-white transition-colors hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             aria-label={`${messages.app.name} — ${messages.nav.home}`}
           >
             <Droplets aria-hidden className="size-5" />

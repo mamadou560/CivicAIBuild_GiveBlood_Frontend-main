@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { Bell, Droplets, RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { ActiveRequestRow } from "@/components/donor/active-request-row";
@@ -23,12 +24,25 @@ function RequestsContent() {
   const { data, isPending, isError, isFetching } = useActiveRequests();
 
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">
-          {messages.requestsList.title}
-        </h1>
-        <p className="text-sm text-slate-600">{messages.requestsList.subtitle}</p>
+    <div className="dashboard-surface min-h-full">
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6">
+      <header className="flex flex-col gap-4">
+        <Link
+          href="/dashboard"
+          className="flex w-fit items-center gap-2 text-brand transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-label={messages.app.name}
+        >
+          <Droplets aria-hidden className="size-6" />
+          <span className="text-sm font-semibold">{messages.app.name}</span>
+        </Link>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold text-foreground">
+            {messages.requestsList.title}
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            {messages.requestsList.subtitle}
+          </p>
+        </div>
       </header>
 
       {isPending ? (
@@ -39,15 +53,14 @@ function RequestsContent() {
           <Skeleton className="h-18 w-full rounded-xl" />
         </div>
       ) : isError ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-slate-50 px-4 py-10 text-center">
-          <p className="text-sm text-slate-600">
+        <div className="flex w-full max-w-xl flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-10 text-center shadow-sm">
+          <p className="text-sm text-muted-foreground">
             {messages.dashboard.activeRequestsError}
           </p>
           <Button
             type="button"
             variant="outline"
-            size="sm"
-            className="h-11"
+            className="h-11 border-border bg-card text-primary hover:bg-primary-subtle"
             disabled={isFetching}
             onClick={() =>
               queryClient.invalidateQueries({
@@ -60,31 +73,34 @@ function RequestsContent() {
           </Button>
         </div>
       ) : data && data.length > 0 ? (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {data.map((request) => (
-            <li key={request.id}>
-              <ActiveRequestRow request={request} />
+            <li key={request.id} className="min-w-0">
+              <ActiveRequestRow request={request} variant="card" />
             </li>
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-slate-50 px-4 py-10 text-center">
-          <Bell aria-hidden className="size-8 text-slate-400" />
-          <p className="text-sm font-medium text-slate-700">
+        <div className="flex w-full max-w-xl flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-12 text-center shadow-sm">
+          <span className="inline-flex size-12 items-center justify-center rounded-full bg-slate-100 text-muted-foreground">
+            <Bell aria-hidden className="size-6" />
+          </span>
+          <p className="text-sm font-medium text-foreground">
             {messages.dashboard.activeRequestsEmpty}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="max-w-sm text-sm text-muted-foreground">
             {messages.dashboard.activeRequestsEmptyHint}
           </p>
         </div>
       )}
     </section>
+    </div>
   );
 }
 
 function RequestsSkeleton() {
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-4 w-72" />

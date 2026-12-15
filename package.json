@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
-    "dev:phone": "next dev --webpack --experimental-https -H 0.0.0.0 -p 3000",
+    "dev": "next dev",
+    "dev:phone": "next dev --experimental-https -H 0.0.0.0 -p 3000",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -12,6 +12,7 @@
     "mock:contract": "npx --yes @stoplight/prism-cli mock docs/giveblood_openapi.yaml -p 4010",
     "db:seed": "node scripts/seed-supabase.mjs",
     "db:seed:staff": "node scripts/seed-staff-auth.mjs",
+    "db:seed:admin": "node scripts/seed-admin-auth.mjs",
     "postinstall": "npm run generate:api"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "lucide-react": "^1.8.0",
     "next": "16.2.4",
     "next-themes": "^0.4.6",
+    "nodemailer": "^10.0.12",
     "openapi-fetch": "^0.14.1",
     "pg": "^8.22.0",
     "react": "19.2.4",

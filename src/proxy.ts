@@ -1,25 +1,26 @@
 import { type NextRequest } from "next/server";
 
+import { enforcePortalAccess } from "@/lib/supabase/portal-guard";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function proxy(request: NextRequest) {
+  const denied = await enforcePortalAccess(request);
+  if (denied) return denied;
   return updateSession(request);
 }
 
 export const config = {
-  // Only refresh Supabase cookies on authenticated surfaces.
-  // Skipping public pages + PWA assets avoids hundreds of ms of proxy
-  // latency on every icon/manifest hit (and keeps landing/login snappy).
+  // Portal pages only. Public pages and PWA assets stay outside this matcher.
   matcher: [
+    "/dashboard",
     "/dashboard/:path*",
+    "/profile",
     "/profile/:path*",
     "/requests",
     "/requests/:path*",
-    "/hospital/dashboard/:path*",
-    "/hospital/requests/:path*",
-    "/hospital/inventory/:path*",
-    "/hospital/donors/:path*",
-    "/hospital/schedule/:path*",
-    "/hospital/settings/:path*",
+    "/hospital",
+    "/hospital/:path*",
+    "/admin",
+    "/admin/:path*",
   ],
 };

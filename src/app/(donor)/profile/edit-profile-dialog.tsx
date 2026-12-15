@@ -8,12 +8,9 @@ import { toast } from "sonner";
 import { Loader2, MapPin, Pencil } from "lucide-react";
 
 import { ApiError, mapApiErrorToForm } from "@/lib/api/errors";
-import { SKIP_OTP_ENABLED } from "@/lib/auth/skip-otp";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useUpdateDonor } from "@/lib/queries/donor";
 import { checkPhoneAvailable } from "@/lib/supabase/donor-queries";
-import { requestPhoneChange, verifyPhoneChangeOtp } from "@/lib/supabase/auth";
-import { toAuthUiError } from "@/lib/supabase/auth-errors";
 import { phone as phoneSchema, cityName } from "@/lib/validation";
 import { CITIES } from "@/lib/constants/cities";
 import { messages } from "@/lib/i18n/messages";
@@ -36,7 +33,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PhoneInput } from "@/components/auth/phone-input";
-import { OtpStep } from "@/components/auth/otp-step";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
@@ -57,8 +53,7 @@ export function EditProfileDialog({ donor }: EditProfileDialogProps) {
     <>
       <Button
         type="button"
-        variant="outline"
-        className="h-11"
+        className="h-11 w-full"
         onClick={() => setOpen(true)}
       >
         <Pencil aria-hidden className="mr-2 size-4" />
@@ -92,11 +87,6 @@ function EditProfileBody({ donor, onDone }: EditProfileBodyProps) {
 
   const currentPhone = donor.phone ?? "";
   const currentCity = donor.city ?? "";
-
-  const [step, setStep] = React.useState<"form" | "otp">("form");
-  const [pendingPhone, setPendingPhone] = React.useState("");
-  const [pendingPayload, setPendingPayload] =
-    React.useState<UpdateDonorRequest | null>(null);
 
   const [coords, setCoords] = React.useState<{
     latitude: number;
@@ -170,15 +160,9 @@ function EditProfileBody({ donor, onDone }: EditProfileBodyProps) {
     }
 
     try {
-      if (phoneChanged && !SKIP_OTP_ENABLED) {
+      if (phoneChanged) {
         await checkPhoneAvailable(values.phone);
-        await requestPhoneChange(values.phone);
-        setPendingPhone(values.phone);
-        setPendingPayload({ ...payload, phone: values.phone });
-        setStep("otp");
-        return;
       }
-
       await commitUpdate(payload);
       toast.success(messages.profile.saveSuccess);
       onDone();
@@ -186,24 +170,6 @@ function EditProfileBody({ donor, onDone }: EditProfileBodyProps) {
       handleUpdateError(error);
     }
   });
-
-  const handleVerifyPhoneOtp = async (otp: string) => {
-    if (!pendingPayload || !pendingPhone) return;
-
-    try {
-      await verifyPhoneChangeOtp(pendingPhone, otp);
-      await commitUpdate({ ...pendingPayload, phone: pendingPhone });
-      toast.success(messages.profile.saveSuccess);
-      onDone();
-    } catch (error) {
-      throw toAuthUiError(error);
-    }
-  };
-
-  const handleResendPhoneOtp = async () => {
-    if (!pendingPhone) return;
-    await requestPhoneChange(pendingPhone);
-  };
 
   const handleUpdateError = (error: unknown) => {
     if (error instanceof ApiError) {
@@ -215,39 +181,6 @@ function EditProfileBody({ donor, onDone }: EditProfileBodyProps) {
     }
     toast.error(messages.errors.genericBody);
   };
-
-  if (step === "otp" && pendingPhone) {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-base font-semibold text-slate-900">
-            {messages.profile.phoneVerifyTitle}
-          </h3>
-          <p className="text-sm text-slate-600">
-            {messages.profile.phoneVerifySubtitle}
-          </p>
-        </div>
-        <OtpStep
-          phone={pendingPhone}
-          onSubmit={handleVerifyPhoneOtp}
-          onResend={handleResendPhoneOtp}
-          submitLabel={messages.profile.phoneVerifyCta}
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          className="h-11"
-          onClick={() => {
-            setStep("form");
-            setPendingPhone("");
-            setPendingPayload(null);
-          }}
-        >
-          {messages.profile.cancel}
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <form
@@ -324,7 +257,7 @@ function EditProfileBody({ donor, onDone }: EditProfileBodyProps) {
           variant="outline"
           onClick={handleUseLocation}
           disabled={gpsRequesting}
-          className="h-11 justify-start"
+          className="h-11 w-full justify-start border-border bg-card text-primary hover:bg-primary-subtle"
         >
           {gpsRequesting ? (
             <>
@@ -341,7 +274,7 @@ function EditProfileBody({ donor, onDone }: EditProfileBodyProps) {
           )}
         </Button>
         {coordsUpdated && !gpsDenied && (
-          <p role="status" className="text-xs text-slate-500">
+          <p role="status" className="text-xs text-muted-foreground">
             {messages.profile.locationShared}
           </p>
         )}
@@ -357,14 +290,14 @@ function EditProfileBody({ donor, onDone }: EditProfileBodyProps) {
           type="button"
           variant="outline"
           onClick={onDone}
-          className="h-11"
+          className="h-11 border-border bg-card text-primary hover:bg-primary-subtle"
         >
           {messages.profile.cancel}
         </Button>
         <Button
           type="submit"
           disabled={form.formState.isSubmitting || updateDonor.isPending}
-          className="h-11 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="h-11"
         >
           {form.formState.isSubmitting || updateDonor.isPending ? (
             <>

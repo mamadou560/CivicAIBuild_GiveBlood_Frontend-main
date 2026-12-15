@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/errors";
 import type { BloodTypeWithAny, DonorRequestView, Urgency } from "@/lib/api/donor";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth/auth-context";
 import { messages } from "@/lib/i18n/messages";
 import { useDonorRequest, useRespondToRequest } from "@/lib/queries/donor";
 
@@ -44,6 +45,7 @@ export function AlertResponseScreen({ requestId }: AlertResponseScreenProps) {
 }
 
 function AlertResponseContent({ request }: { request: DonorRequestView }) {
+  const { donor } = useAuth();
   const urgency: Urgency = (request.urgency ?? "routine") as Urgency;
   const { banner, Icon: UrgencyIcon } = URGENCY_STYLES[urgency];
   const bloodType = (request.blood_type ?? "any") as BloodTypeWithAny;
@@ -52,7 +54,19 @@ function AlertResponseContent({ request }: { request: DonorRequestView }) {
     request.status === "fulfilled" ||
     request.status === "cancelled" ||
     request.status === "expired";
-  const canRespond = !respondedStatus && !isClosed;
+  const pendingResponse =
+    respondedStatus == null || respondedStatus === "no_response";
+  const canRespond = pendingResponse && !isClosed;
+  const canAccept =
+    canRespond && Boolean(donor?.is_available) && donor?.is_eligible !== false;
+  const acceptBlockedReason =
+    !canRespond || !donor
+      ? null
+      : !donor.is_available
+        ? messages.request.notAvailable
+        : donor.is_eligible === false
+          ? messages.request.notEligible
+          : null;
 
   const mutation = useRespondToRequest(request.id ?? 0);
 
@@ -61,6 +75,10 @@ function AlertResponseContent({ request }: { request: DonorRequestView }) {
       onError: (err) => {
         if (err instanceof ApiError && err.code === "CONFLICT") {
           toast.info(messages.request.alreadyResponded);
+          return;
+        }
+        if (err instanceof ApiError && err.code === "FORBIDDEN") {
+          toast.error(err.message);
           return;
         }
         toast.error(messages.errors.genericTitle, {
@@ -115,8 +133,10 @@ function AlertResponseContent({ request }: { request: DonorRequestView }) {
           <DeclinedPanel />
         ) : (
           <ResponseActions
-            disabled={!canRespond || mutation.isPending}
+            acceptDisabled={!canAccept || mutation.isPending}
+            declineDisabled={!canRespond || mutation.isPending}
             pending={mutation.isPending}
+            blockedReason={acceptBlockedReason}
             onAccept={() => handleRespond("accepted")}
             onDecline={() => handleRespond("declined")}
           />
@@ -187,22 +207,29 @@ function HospitalInfo({
 }
 
 function ResponseActions({
-  disabled,
+  acceptDisabled,
+  declineDisabled,
   pending,
+  blockedReason,
   onAccept,
   onDecline,
 }: {
-  disabled: boolean;
+  acceptDisabled: boolean;
+  declineDisabled: boolean;
   pending: boolean;
+  blockedReason: string | null;
   onAccept: () => void;
   onDecline: () => void;
 }) {
   return (
     <div className="mt-auto flex flex-col gap-3">
+      {blockedReason ? (
+        <p className="text-center text-sm text-slate-600">{blockedReason}</p>
+      ) : null}
       <Button
         type="button"
         onClick={onAccept}
-        disabled={disabled}
+        disabled={acceptDisabled}
         className="h-14 w-full bg-green-600 text-base font-semibold text-white hover:bg-green-600/90 disabled:bg-green-600/70"
       >
         {pending ? messages.request.responding : messages.request.acceptCta}
@@ -211,7 +238,7 @@ function ResponseActions({
         type="button"
         variant="ghost"
         onClick={onDecline}
-        disabled={disabled}
+        disabled={declineDisabled}
         className="h-11 w-full text-slate-600"
       >
         {messages.request.declineCta}

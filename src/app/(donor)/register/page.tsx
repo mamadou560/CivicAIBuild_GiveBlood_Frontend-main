@@ -9,19 +9,23 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Droplets, Loader2 } from "lucide-react";
 
-import { ApiError, mapApiErrorToForm } from "@/lib/api/errors";
 import { useAuth } from "@/lib/auth/auth-context";
-import { SKIP_OTP_ENABLED } from "@/lib/auth/skip-otp";
-import { sendDonorOtp, verifyDonorOtp } from "@/lib/supabase/auth";
-import { devPhoneRegister } from "@/lib/supabase/dev-auth";
+import { savePendingDonor, clearPendingDonor } from "@/lib/auth/pending-donor";
+import {
+  getSession,
+  isEmailConfirmed,
+  signOutDonor,
+  signUpDonorWithEmail,
+} from "@/lib/supabase/auth";
 import { toAuthUiError } from "@/lib/supabase/auth-errors";
 import { createDonorProfile } from "@/lib/supabase/donor-auth";
 import {
   age as ageSchema,
   bloodTypeWithUnknown,
   cityName,
+  email as emailSchema,
   gender as genderSchema,
-  notificationPref,
+  password as passwordSchema,
   phone as phoneSchema,
 } from "@/lib/validation";
 import { BLOOD_TYPES } from "@/lib/constants/blood-types";
@@ -41,36 +45,57 @@ import {
 } from "@/components/ui/select";
 import { PhoneInput } from "@/components/auth/phone-input";
 import { GpsPrompt, type GpsCoords } from "@/components/auth/gps-prompt";
-import { OtpStep } from "@/components/auth/otp-step";
 import { cn } from "@/lib/utils";
+
+const profileFields = {
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter your full name.")
+    .max(120, "Name is too long."),
+  phone: phoneSchema,
+  age: ageSchema,
+  unknownBloodType: z.boolean(),
+  blood_type: bloodTypeWithUnknown,
+  city: cityName,
+  gender: genderSchema,
+  consent: z.boolean().refine((v) => v === true, {
+    message: "We need your consent to send you donation alerts.",
+  }),
+};
 
 const registerSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, "Enter your full name.")
-      .max(120, "Name is too long."),
-    phone: phoneSchema,
-    age: ageSchema,
-    unknownBloodType: z.boolean(),
-    blood_type: bloodTypeWithUnknown,
-    city: cityName,
-    gender: genderSchema,
-    notification_pref: notificationPref,
-    consent: z.boolean().refine((v) => v === true, {
-      message: "We need your consent to send you donation alerts.",
-    }),
+    ...profileFields,
+    email: emailSchema,
+    password: passwordSchema,
   })
   .refine((v) => v.unknownBloodType || v.blood_type !== "unknown", {
     path: ["blood_type"],
     message: "Select your blood type or check the box below.",
   });
 
-type RegisterFormInput = z.input<typeof registerSchema>;
-type RegisterFormOutput = z.output<typeof registerSchema>;
+const completeSchema = z
+  .object({
+    ...profileFields,
+    email: z.string().optional(),
+    password: z.string().optional(),
+  })
+  .refine((v) => v.unknownBloodType || v.blood_type !== "unknown", {
+    path: ["blood_type"],
+    message: "Select your blood type or check the box below.",
+  });
 
-type Step = "form" | "gps" | "otp";
+type RegisterFormInput = z.input<typeof registerSchema> | z.input<typeof completeSchema>;
+type RegisterFormOutput = z.output<typeof registerSchema> | z.output<typeof completeSchema>;
+
+type Step = "form" | "gps";
+
+function signInHref(email?: string | null): string {
+  const params = new URLSearchParams({ redirect: "/dashboard" });
+  if (email) params.set("email", email);
+  return `/login?${params.toString()}`;
+}
 
 function sanitizePrefillPhone(value: string | null): string | null {
   if (!value) return null;
@@ -90,13 +115,13 @@ function RegisterFallback() {
     <section className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-8">
       <Link
         href="/"
-        className="flex items-center gap-2 text-red-600 transition-colors hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+        className="flex items-center gap-2 text-brand transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         aria-label={`${messages.app.name} — ${messages.nav.home}`}
       >
         <Droplets aria-hidden className="size-6" />
         <span className="text-sm font-semibold">{messages.app.name}</span>
       </Link>
-      <h1 className="text-2xl font-semibold text-slate-900">
+      <h1 className="text-2xl font-semibold text-foreground">
         {messages.register.title}
       </h1>
     </section>
@@ -106,28 +131,29 @@ function RegisterFallback() {
 function RegisterPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, bootstrapSession } = useAuth();
+  const { login } = useAuth();
   const prefillPhone = sanitizePrefillPhone(searchParams.get("phone"));
+  const completing = searchParams.get("complete") === "1";
   const [step, setStep] = React.useState<Step>("form");
-  const [pendingPhone, setPendingPhone] = React.useState<string>("");
   const [pendingForm, setPendingForm] = React.useState<RegisterFormOutput | null>(
     null,
   );
-  const [gpsCoords, setGpsCoords] = React.useState<GpsCoords | null>(null);
   const [conflict, setConflict] = React.useState<string | null>(null);
+  const [emailTaken, setEmailTaken] = React.useState<string | null>(null);
 
   const form = useForm<RegisterFormInput, unknown, RegisterFormOutput>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(completing ? completeSchema : registerSchema),
     mode: "onBlur",
     defaultValues: {
       name: "",
+      email: "",
+      password: "",
       phone: prefillPhone ?? "",
       age: "",
       unknownBloodType: false,
       blood_type: "unknown",
       city: "",
       gender: "female",
-      notification_pref: "sms",
       consent: false,
     },
   });
@@ -137,75 +163,99 @@ function RegisterPageInner() {
     name: "unknownBloodType",
   });
   const currentPhone = useWatch({ control: form.control, name: "phone" });
+  const currentEmail = useWatch({ control: form.control, name: "email" });
 
   const handleFormSubmit = form.handleSubmit(async (values) => {
     setConflict(null);
+    setEmailTaken(null);
     setPendingForm(values);
-    setPendingPhone(values.phone);
     setStep("gps");
   });
 
   const handleGpsDecision = async (coords: GpsCoords | null) => {
-    setGpsCoords(coords);
     if (!pendingForm) {
       toast.error(messages.errors.genericBody);
       setStep("form");
       return;
     }
 
-    if (SKIP_OTP_ENABLED) {
-      const bodyBloodType = pendingForm.unknownBloodType
-        ? "unknown"
-        : pendingForm.blood_type;
-
-      try {
-        await devPhoneRegister({
-          name: pendingForm.name.trim(),
-          phone: pendingForm.phone,
-          blood_type: bodyBloodType,
-          age: pendingForm.age,
-          gender: pendingForm.gender,
-          city: pendingForm.city,
-          latitude: coords?.latitude ?? null,
-          longitude: coords?.longitude ?? null,
-          notification_pref: pendingForm.notification_pref,
-        });
-
-        // Cookie session from the route handler can lag one tick behind
-        // the in-memory browser client — retry, then hard-navigate.
-        let donor = await bootstrapSession();
-        if (!donor) {
-          await new Promise((resolve) => window.setTimeout(resolve, 150));
-          donor = await bootstrapSession();
-        }
-        if (donor) login(donor);
-        window.location.assign("/dashboard");
-        return;
-      } catch (error) {
-        if (error instanceof Error && error.message === "CONFLICT") {
-          form.setError("phone", {
-            type: "server",
-            message: messages.auth.duplicatePhone,
-          });
-          setConflict(pendingForm.phone);
-          setStep("form");
-          return;
-        }
-        toast.error(
-          error instanceof Error ? error.message : messages.errors.genericBody,
-        );
-        setStep("form");
-      }
-      return;
-    }
+    const bodyBloodType = pendingForm.unknownBloodType
+      ? "unknown"
+      : pendingForm.blood_type;
+    const profileInput = {
+      name: pendingForm.name.trim(),
+      email: pendingForm.email?.trim().toLowerCase() || null,
+      phone: pendingForm.phone,
+      bloodType: bodyBloodType,
+      age: pendingForm.age,
+      gender: pendingForm.gender,
+      city: pendingForm.city,
+      latitude: coords?.latitude ?? null,
+      longitude: coords?.longitude ?? null,
+      notificationPref: "email" as const,
+    };
 
     try {
-      await sendDonorOtp(pendingForm.phone);
-      setStep("otp");
+      if (completing) {
+        const session = await getSession();
+        if (!session?.user || !isEmailConfirmed(session)) {
+          router.replace("/verify-email");
+          return;
+        }
+        const donor = await createDonorProfile({
+          authUserId: session.user.id,
+          ...profileInput,
+          email: profileInput.email ?? session.user.email ?? null,
+        });
+        login(donor);
+        router.replace("/dashboard");
+        return;
+      }
+
+      if (!pendingForm.email || !pendingForm.password) {
+        toast.error(messages.errors.genericBody);
+        setStep("form");
+        return;
+      }
+
+      await signOutDonor();
+      const signedUp = await signUpDonorWithEmail(
+        pendingForm.email,
+        pendingForm.password,
+        profileInput,
+      );
+
+      savePendingDonor({
+        ...profileInput,
+        email: pendingForm.email,
+      });
+
+      if (signedUp.session?.user && isEmailConfirmed(signedUp.session)) {
+        const donor = await createDonorProfile({
+          authUserId: signedUp.session.user.id,
+          ...profileInput,
+          email: pendingForm.email,
+        });
+        clearPendingDonor();
+        login(donor);
+        router.replace("/dashboard");
+        return;
+      }
+
+      router.replace(
+        `/verify-email?email=${encodeURIComponent(pendingForm.email ?? "")}`,
+      );
     } catch (error) {
       const uiError = toAuthUiError(error);
-      if (uiError.code === "RATE_LIMITED") {
-        toast.error(messages.auth.rateLimited);
+      if (uiError.code === "CONFLICT") {
+        if (uiError.details?.email) {
+          form.setError("email", { type: "server", message: uiError.message });
+          setEmailTaken((pendingForm.email ?? "").trim().toLowerCase());
+        } else {
+          form.setError("phone", { type: "server", message: uiError.message });
+          setConflict(pendingForm.phone);
+        }
+        setStep("form");
         return;
       }
       toast.error(uiError.message ?? messages.errors.genericBody);
@@ -213,69 +263,22 @@ function RegisterPageInner() {
     }
   };
 
-  const handleVerifyOtp = async (otp: string) => {
-    if (!pendingForm) {
-      throw new ApiError(500, {
-        code: "SERVER_ERROR",
-        message: "Registration data was lost. Please start again.",
-      });
-    }
-
-    const session = await verifyDonorOtp(pendingForm.phone, otp);
-    if (!session?.user) {
-      throw new ApiError(500, {
-        code: "SERVER_ERROR",
-        message: "Verification succeeded but no session was created.",
-      });
-    }
-
-    const bodyBloodType = pendingForm.unknownBloodType
-      ? "unknown"
-      : pendingForm.blood_type;
-
-    try {
-      const donor = await createDonorProfile({
-        authUserId: session.user.id,
-        name: pendingForm.name.trim(),
-        phone: pendingForm.phone,
-        bloodType: bodyBloodType,
-        age: pendingForm.age,
-        gender: pendingForm.gender,
-        city: pendingForm.city,
-        latitude: gpsCoords?.latitude ?? null,
-        longitude: gpsCoords?.longitude ?? null,
-        notificationPref: pendingForm.notification_pref,
-      });
-
-      login(donor);
-      router.replace("/dashboard");
-    } catch (error) {
-      throw toAuthUiError(error);
-    }
-  };
-
-  const handleResendOtp = async () => {
-    if (!pendingPhone) return;
-    await sendDonorOtp(pendingPhone);
-    toast.success("New code sent.");
-  };
-
   return (
     <section className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-2">
         <Link
           href="/"
-          className="flex items-center gap-2 text-red-600 transition-colors hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+          className="flex items-center gap-2 text-brand transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           aria-label={`${messages.app.name} — ${messages.nav.home}`}
         >
           <Droplets aria-hidden className="size-6" />
           <span className="text-sm font-semibold">{messages.app.name}</span>
         </Link>
-        <h1 className="text-2xl font-semibold text-slate-900">
-          {step === "otp" ? "Confirm your phone" : messages.register.title}
+        <h1 className="text-2xl font-semibold text-foreground">
+          {messages.register.title}
         </h1>
         {step === "form" && (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted-foreground">
             Register once. We&apos;ll alert you when someone nearby needs your
             blood type.
           </p>
@@ -301,6 +304,75 @@ function RegisterPageInner() {
               {...form.register("name")}
             />
           </Field>
+
+          {!completing && (
+            <>
+              <Field
+                label={messages.register.emailLabel}
+                id="email"
+                description={messages.auth.emailHelper}
+                error={
+                  emailTaken &&
+                  (currentEmail ?? "").trim().toLowerCase() === emailTaken
+                    ? undefined
+                    : form.formState.errors.email?.message
+                }
+              >
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  className="h-11"
+                  aria-invalid={Boolean(form.formState.errors.email) || undefined}
+                  {...form.register("email", {
+                    onChange: (event) => {
+                      if (
+                        emailTaken &&
+                        String(event.target.value ?? "").trim().toLowerCase() !==
+                          emailTaken
+                      ) {
+                        setEmailTaken(null);
+                      }
+                    },
+                  })}
+                />
+              </Field>
+              {emailTaken &&
+                (currentEmail ?? "").trim().toLowerCase() === emailTaken && (
+                <p
+                  id="email-error"
+                  role="alert"
+                  className="-mt-3 text-sm font-medium text-destructive"
+                >
+                  {messages.auth.duplicateEmail}{" "}
+                  <Link
+                    href={signInHref(emailTaken)}
+                    className="underline underline-offset-2"
+                  >
+                    {messages.auth.loginInstead}
+                  </Link>
+                </p>
+              )}
+
+              <Field
+                label={messages.register.passwordLabel}
+                id="password"
+                description={messages.auth.passwordHelper}
+                error={form.formState.errors.password?.message}
+              >
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="new-password"
+                  className="h-11"
+                  aria-invalid={
+                    Boolean(form.formState.errors.password) || undefined
+                  }
+                  {...form.register("password")}
+                />
+              </Field>
+            </>
+          )}
 
           <Field
             label={messages.auth.phoneLabel}
@@ -338,7 +410,7 @@ function RegisterPageInner() {
               >
                 {messages.auth.duplicatePhone}{" "}
                 <Link
-                  href={`/login?phone=${encodeURIComponent(conflict)}`}
+                  href={signInHref()}
                   className="underline underline-offset-2"
                 >
                   {messages.auth.loginInstead}
@@ -404,7 +476,7 @@ function RegisterPageInner() {
               control={form.control}
               name="unknownBloodType"
               render={({ field }) => (
-                <label className="mt-2 flex items-center gap-2 text-sm text-slate-700">
+                <label className="mt-2 flex items-center gap-2 text-sm text-foreground">
                   <Checkbox
                     id="unknownBloodType"
                     checked={field.value}
@@ -480,38 +552,12 @@ function RegisterPageInner() {
             />
           </Field>
 
-          <Field
-            label={messages.register.notificationPrefLabel}
-            id="notification_pref"
-            error={form.formState.errors.notification_pref?.message}
-          >
-            <Controller
-              control={form.control}
-              name="notification_pref"
-              render={({ field }) => (
-                <RadioGroup
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  className="grid grid-cols-3 gap-2"
-                >
-                  <RadioLabel value="sms" current={field.value} label="SMS" />
-                  <RadioLabel
-                    value="whatsapp"
-                    current={field.value}
-                    label="WhatsApp"
-                  />
-                  <RadioLabel value="both" current={field.value} label="Both" />
-                </RadioGroup>
-              )}
-            />
-          </Field>
-
           <div className="flex flex-col gap-2">
             <Controller
               control={form.control}
               name="consent"
               render={({ field, fieldState }) => (
-                <label className="flex items-start gap-3 text-sm text-slate-700">
+                <label className="flex items-start gap-3 text-sm text-foreground">
                   <Checkbox
                     id="consent"
                     checked={Boolean(field.value)}
@@ -541,7 +587,7 @@ function RegisterPageInner() {
 
           <Button
             type="submit"
-            className="h-11 bg-primary text-primary-foreground hover:bg-primary/90"
+            className="h-11"
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting ? (
@@ -554,11 +600,11 @@ function RegisterPageInner() {
             )}
           </Button>
 
-          <p className="text-center text-sm text-slate-500">
+          <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
-              href="/login"
-              className="font-medium text-red-600 hover:text-red-700"
+              href={signInHref()}
+              className="font-medium text-primary hover:text-primary-hover"
             >
               Sign in
             </Link>
@@ -570,14 +616,6 @@ function RegisterPageInner() {
         <GpsPrompt
           onAllow={(coords) => handleGpsDecision(coords)}
           onSkip={() => handleGpsDecision(null)}
-        />
-      )}
-
-      {step === "otp" && !SKIP_OTP_ENABLED && (
-        <OtpStep
-          phone={pendingPhone}
-          onSubmit={handleVerifyOtp}
-          onResend={handleResendOtp}
         />
       )}
     </section>
@@ -601,7 +639,7 @@ function Field({ id, label, description, error, children }: FieldProps) {
       <Label htmlFor={id}>{label}</Label>
       {children}
       {description && (
-        <p id={descId} className="text-xs text-slate-500">
+        <p id={descId} className="text-xs text-muted-foreground">
           {description}
         </p>
       )}
@@ -629,10 +667,10 @@ function RadioLabel({ value, current, label }: RadioLabelProps) {
   return (
     <label
       className={cn(
-        "flex h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors",
+        "flex h-11 cursor-pointer items-center gap-2 rounded-lg border bg-white px-3 text-sm text-foreground transition-colors",
         active
-          ? "border-red-600 bg-red-50 text-slate-900"
-          : "border-input text-slate-700 hover:border-slate-300",
+          ? "border-primary bg-primary-subtle"
+          : "border-border",
       )}
     >
       <RadioGroupItem value={value} />
