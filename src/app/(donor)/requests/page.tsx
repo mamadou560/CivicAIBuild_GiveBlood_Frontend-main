@@ -36,7 +36,7 @@ function RequestsContent() {
           <span className="text-sm font-semibold">{messages.app.name}</span>
         </Link>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold text-foreground">
+          <h1 className="page-title text-foreground">
             {messages.requestsList.title}
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">

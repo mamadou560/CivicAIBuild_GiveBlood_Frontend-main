@@ -156,13 +156,13 @@ function BloodNeededHeader({
   return (
     <header className="flex flex-col items-center gap-3 text-center">
       {bloodType === "any" ? (
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="page-title text-slate-900">
           {messages.request.anyBloodNeeded}
         </h1>
       ) : (
         <>
           <BloodTypeBadge type={bloodType} size="lg" className="px-5 py-2 text-xl" />
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="page-title text-slate-900">
             {messages.request.bloodNeeded(bloodType)}
           </h1>
         </>
@@ -320,7 +320,7 @@ function StatusScreen({ title, body }: { title: string; body: string }) {
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col items-start gap-4 px-4 py-6">
       <BackLink />
-      <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
+      <h1 className="page-title text-slate-900">{title}</h1>
       <p className="text-sm text-slate-600">{body}</p>
     </div>
   );

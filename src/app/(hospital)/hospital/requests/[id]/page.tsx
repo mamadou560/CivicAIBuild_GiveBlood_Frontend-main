@@ -229,7 +229,7 @@ export default function HospitalRequestDetailPage() {
         </Link>
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-foreground">
+            <h1 className="page-title text-foreground">
               {messages.hospital.requests.detailTitle}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -642,7 +642,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 function DetailMessage({ title, body }: { title: string; body: string }) {
   return (
     <section className="flex w-full min-w-0 flex-col gap-4">
-      <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
+      <h1 className="page-title text-foreground">{title}</h1>
       <p className="text-sm text-muted-foreground">{body}</p>
       <Link
         href="/hospital/requests"

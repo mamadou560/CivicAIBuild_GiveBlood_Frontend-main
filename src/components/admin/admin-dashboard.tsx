@@ -35,7 +35,7 @@ export function AdminDashboard() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
+          <h1 className="page-title text-slate-900">
             {messages.admin.dashboard.title}
           </h1>
           <p className="mt-1 text-sm text-slate-600">

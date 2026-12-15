@@ -47,7 +47,11 @@ export const homeMessages = {
   },
 
   how: {
+    eyebrow: "The process",
     title: "How it works",
+    titleLead: "How it ",
+    titleEm: "works.",
+    stepLabel: "Step",
     subtitle: "From sign-up to saving a life in three steps.",
     steps: [
       {
@@ -66,7 +70,10 @@ export const homeMessages = {
   },
 
   audiences: {
+    eyebrow: "Who it serves",
     title: "Built for everyone in the chain",
+    titleLead: "Built for ",
+    titleEm: "everyone in the chain.",
     subtitle:
       "One platform links donors, donation centres and the Ministry of Health, so blood reaches patients faster.",
     items: [
@@ -94,7 +101,10 @@ export const homeMessages = {
   },
 
   eligibility: {
+    eyebrow: "Before you give",
     title: "Can you donate?",
+    titleLead: "Can you ",
+    titleEm: "donate?",
     body: "Most healthy adults can. Our quick checker tells you in under a minute, and the centre confirms with a short health check when you arrive.",
     points: [
       "Aged 18 to 65",
@@ -106,13 +116,19 @@ export const homeMessages = {
   },
 
   faq: {
+    eyebrow: "Good to know",
     title: "Questions, answered",
+    titleLead: "Questions, ",
+    titleEm: "answered.",
     subtitle: "What people usually ask before their first donation.",
     more: "See all questions",
   },
 
   cta: {
+    eyebrow: "Join the network",
     title: "Someone in The Gambia needs blood today.",
+    titleLead: "Someone in The Gambia ",
+    titleEm: "needs blood today.",
     body: "Join the donor network. It's free, takes two minutes, and you choose when you're available.",
     primary: "Register to donate",
     secondary: "Find a donation centre",

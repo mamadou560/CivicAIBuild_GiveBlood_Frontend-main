@@ -52,7 +52,7 @@ export default function AuthConfirmPage() {
 
   return (
     <section className="mx-auto flex w-full max-w-sm flex-col gap-4 px-4 py-8">
-      <h1 className="text-2xl font-semibold text-slate-900">
+      <h1 className="page-title text-slate-900">
         {messages.auth.verifyEmailTitle}
       </h1>
       <p className="flex items-center gap-2 text-sm text-slate-600">

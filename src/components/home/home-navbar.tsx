@@ -81,7 +81,7 @@ export function HomeNavbar() {
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
-                  className="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="inline-flex h-11 items-center rounded-sm px-3 font-mono text-[11px] tracking-[0.18em] text-faint uppercase transition-colors outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {s.label}
                 </a>
@@ -100,7 +100,7 @@ export function HomeNavbar() {
             aria-label={t.openMenu}
             aria-expanded={open}
             onClick={() => setOpen(true)}
-            className="inline-flex size-11 items-center justify-center rounded-xl text-foreground outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-md text-foreground outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
           >
             <Menu aria-hidden className="size-5" />
           </button>
@@ -118,7 +118,7 @@ export function HomeNavbar() {
                 key={s.id}
                 href={`#${s.id}`}
                 onClick={() => setOpen(false)}
-                className="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-foreground outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="inline-flex h-11 items-center rounded-sm px-3 font-mono text-xs tracking-[0.16em] uppercase text-foreground outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {s.label}
               </a>

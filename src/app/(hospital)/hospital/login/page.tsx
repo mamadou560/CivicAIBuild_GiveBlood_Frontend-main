@@ -39,7 +39,7 @@ function LoginFallback() {
           <Droplets aria-hidden className="size-6" />
           <span className="text-sm font-semibold">{messages.app.name}</span>
         </div>
-        <h1 className="text-2xl font-semibold text-foreground">
+        <h1 className="page-title text-foreground">
           {messages.hospital.login.title}
         </h1>
       </section>
@@ -102,7 +102,7 @@ function HospitalLoginInner() {
             <Droplets aria-hidden className="size-6" />
             <span className="text-sm font-semibold">{messages.app.name}</span>
           </div>
-          <h1 className="text-2xl font-semibold text-foreground">
+          <h1 className="page-title text-foreground">
             {messages.hospital.login.title}
           </h1>
           <p className="text-sm text-muted-foreground">

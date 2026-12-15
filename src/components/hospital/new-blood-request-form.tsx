@@ -163,7 +163,7 @@ export function NewBloodRequestForm() {
   return (
     <section className="flex w-full min-w-0 flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-foreground">
+        <h1 className="page-title text-foreground">
           {messages.hospital.requests.newTitle}
         </h1>
         <p className="text-sm text-muted-foreground">

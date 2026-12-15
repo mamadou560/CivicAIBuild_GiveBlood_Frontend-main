@@ -31,7 +31,7 @@ export default function VerifyEmailPage() {
 function VerifyFallback() {
   return (
     <section className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold text-slate-900">
+      <h1 className="page-title text-slate-900">
         {messages.auth.verifyEmailTitle}
       </h1>
     </section>
@@ -152,7 +152,7 @@ function VerifyEmailInner() {
           <Droplets aria-hidden className="size-6" />
           <span className="text-sm font-semibold">{messages.app.name}</span>
         </Link>
-        <h1 className="text-2xl font-semibold text-slate-900">
+        <h1 className="page-title text-slate-900">
           {messages.auth.verifyEmailTitle}
         </h1>
         <p className="text-sm text-slate-600">{messages.auth.verifyEmailBody}</p>

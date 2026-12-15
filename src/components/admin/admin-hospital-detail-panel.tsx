@@ -120,7 +120,7 @@ export function AdminHospitalDetailPanel({ hospitalId }: { hospitalId: number })
   if (!hospital) {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold text-slate-900">
+        <h1 className="page-title text-slate-900">
           {messages.admin.hospitals.notFoundTitle}
         </h1>
         <p className="text-sm text-slate-600">
@@ -148,7 +148,7 @@ export function AdminHospitalDetailPanel({ hospitalId }: { hospitalId: number })
           {messages.admin.hospitals.backToList}
         </Link>
         <header className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold text-slate-900">
+          <h1 className="page-title text-slate-900">
             {hospital.name}
           </h1>
           <p className="text-sm text-slate-600">

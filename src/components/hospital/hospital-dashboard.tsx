@@ -113,7 +113,7 @@ export function HospitalDashboard() {
     <section className="flex w-full min-w-0 flex-col gap-6">
       <header className="order-1 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-foreground">
+          <h1 className="page-title text-foreground">
             {messages.hospital.dashboard.title}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">

@@ -13,7 +13,7 @@ export default function OfflinePage() {
       <span className="flex size-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
         <WifiOff aria-hidden className="size-7" />
       </span>
-      <h1 className="text-xl font-semibold text-slate-900">
+      <h1 className="page-title text-slate-900">
         {messages.pwa.offlineTitle}
       </h1>
       <p className="text-sm text-slate-600">{messages.pwa.offlineBody}</p>

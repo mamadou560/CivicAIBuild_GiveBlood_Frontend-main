@@ -43,7 +43,7 @@ function LoginFallback() {
         <Droplets aria-hidden className="size-6" />
         <span className="text-sm font-semibold">{messages.app.name}</span>
       </div>
-      <h1 className="text-2xl font-semibold text-slate-900">
+      <h1 className="page-title text-slate-900">
         {messages.admin.login.title}
       </h1>
     </section>
@@ -102,7 +102,7 @@ function AdminLoginInner() {
       </div>
 
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-slate-900">
+        <h1 className="page-title text-slate-900">
           {messages.admin.login.title}
         </h1>
         <p className="text-sm text-slate-600">{messages.admin.login.subtitle}</p>

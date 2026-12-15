@@ -121,7 +121,7 @@ function RegisterFallback() {
         <Droplets aria-hidden className="size-6" />
         <span className="text-sm font-semibold">{messages.app.name}</span>
       </Link>
-      <h1 className="text-2xl font-semibold text-foreground">
+      <h1 className="page-title text-foreground">
         {messages.register.title}
       </h1>
     </section>
@@ -274,7 +274,7 @@ function RegisterPageInner() {
           <Droplets aria-hidden className="size-6" />
           <span className="text-sm font-semibold">{messages.app.name}</span>
         </Link>
-        <h1 className="text-2xl font-semibold text-foreground">
+        <h1 className="page-title text-foreground">
           {messages.register.title}
         </h1>
         {step === "form" && (

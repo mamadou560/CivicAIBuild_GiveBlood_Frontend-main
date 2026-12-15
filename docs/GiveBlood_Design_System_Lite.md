@@ -14,7 +14,7 @@ In order of priority. Higher beats lower when they conflict.
 
 1. **Legible on a 360px phone first.** Desktop is secondary.
 2. **Speed saves lives.** Every second between a hospital posting a request and a donor seeing it matters. Skeletons, optimistic updates, instant feedback.
-3. **Urgency is visual.** Critical = red, urgent = amber, routine = blue. Never ambiguous.
+3. **Urgency is visual.** Critical = rose, urgent = amber, routine = teal. Never ambiguous, never colour alone.
 4. **Works for everyone.** Nurses at EFSTH, donors on basic smartphones, admins on laptops. Three interfaces, one design language.
 5. **Trust through restraint.** This is a health platform. Professional, clean, trustworthy. Not playful, not trendy.
 
@@ -22,91 +22,83 @@ In order of priority. Higher beats lower when they conflict.
 
 ## 2. Color Tokens
 
-Tailwind-compatible. Use these exact values.
+The visual identity follows a dark editorial reference: near-black ink, warm rose-grey neutrals, one rose accent, hairline borders and no shadows. Dark mode uses the reference values exactly; light mode is derived from the same scale. All tokens live in `src/app/globals.css` (`:root` and `.dark`).
 
-### Brand
-| Token | Value | Tailwind utility |
-|-------|-------|------------------|
-| `primary` | `#A61B1B` | `bg-primary`, `text-primary` |
-| `primary-hover` | `#8F1717` | `bg-primary-hover` |
-| `primary-subtle` | `#FDECEC` | `bg-primary-subtle` |
-| `brand` | `#750000` | `bg-brand`, `text-brand` |
-| `navy` | `#0F2744` | `bg-navy`, `text-navy` |
+### Brand (rose)
+| Token | Light | Dark | Use |
+|-------|-------|------|-----|
+| `primary` | `#E11D48` | `#E11D48` | Button and selected fills. White text on it is 4.7:1. |
+| `primary-hover` | `#BE123C` | `#BE123C` | Hover fill |
+| `primary-subtle` | rose 10% | rose 12% | Active nav item, tinted panels |
+| `brand` | `#BE123C` | `#F43F5E` | Rose as **text**: highlighted words, kickers, links. `text-primary` resolves to this. |
 
-`primary` is the interactive color: buttons, selected controls, active tabs, and primary links. `#750000` is only the deep brand mark (logo, strong accent). Do not use it as the default fill for buttons or selections. Emergency red stays `#DC2626`. Do not remap Tailwind `red-600` to the brand.
+Tailwind `red-*` is remapped to the rose scale (`src/styles/dark-palette.css`), so every red in the app is the same rose.
 
-### Neutrals (slate scale)
-| Token | Value | Usage |
-|-------|-------|-------|
-| `text-primary` | `slate-900` | Body text |
-| `text-secondary` | `slate-600` | Secondary text, labels |
-| `text-muted` | `slate-400` | Placeholders, disabled |
-| `surface` | `white` | Default background |
-| `surface-muted` | `slate-50` | Cards, subtle sections |
-| `border` | `slate-200` | Default borders |
-| `border-strong` | `slate-300` | Input borders |
+### Neutrals (warm rose-grey)
+| Role | Light | Dark (reference) |
+|------|-------|------------------|
+| Page background (`background`) | `#FAF7F8` | `#0A0A0A` ink |
+| Surface (`card`) | `#FFFFFF` | `#151113` ink-2 |
+| Raised / popover | `#FFFFFF` | `#1E181B` ink-3 |
+| Hairline (`border`) | `#E7DFE2` | `#241E21` line-soft |
+| Strong hairline (`border-strong`, inputs) | `#D3C8CC` | `#332A2E` line |
+| Text (`foreground`) | `#0A0A0A` | `#F6F1F2` fg |
+| Secondary text (`muted-foreground`) | `#5F5257` | `#B8AAAF` fg-2 |
+| Labels (`faint`) | `#76686E` | `#8C7E84` fg-3 (lifted from `#7E7076` for 4.5:1) |
+
+`slate-*` and `gray-*` classes map to this scale in both modes.
 
 ### Semantic
-| Token | Value | Usage |
-|-------|-------|-------|
-| `success` | `green-600` | Verified badge, donation confirmed, fulfilled |
-| `success-subtle` | `green-50` | Success bg |
-| `warning` | `#D97706` | Urgent urgency, low stock, pending |
-| `warning-subtle` | `amber-50` | Warning bg |
-| `destructive` / emergency | `#DC2626` | Critical urgency, errors |
-| `destructive-subtle` | `red-50` | Error bg |
-| `info` | `#0F766E` (teal) | Routine urgency, informational |
-| `info-subtle` | `teal-50` | Info bg |
+| Token | Value | Use |
+|-------|-------|-----|
+| `success` | `green-600`; dark text `#3DD68C` | Verified, donation confirmed, fulfilled |
+| `warning` | `#D97706`; dark text `#FDD835` | Urgent, low stock, pending |
+| `destructive` / emergency | rose | Critical urgency, errors |
+| `info` | `#0F766E` | Routine urgency |
 
-### Urgency colors (CRITICAL: must be consistent across all interfaces)
-| Urgency | Background | Text | Badge |
-|---------|-----------|------|-------|
-| Critical | `emergency` `#DC2626` | `white` | Solid emergency red |
-| Urgent | `warning` `#F59E0B` | `white` | Solid amber |
-| Routine | `info` `#0F766E` | `white` | Solid teal |
+### Urgency colors (must be consistent across all interfaces)
+| Urgency | Badge | Label |
+|---------|-------|-------|
+| Critical | Solid emergency rose, white text | CRITICAL |
+| Urgent | Solid amber, white text | URGENT |
+| Routine | Solid teal, white text | ROUTINE |
 
-### Blood stock status colors
-| Status | Color | Condition |
-|--------|-------|-----------|
-| OK | `green-600` | >= threshold_low |
-| Low | `amber-500` | > threshold_critical AND < threshold_low |
-| Critical | `red-600` | <= threshold_critical AND > 0 |
-| Empty | `slate-900` (black) | 0 |
+### Chart series
+The reference's three accents, stepped for chart use and validated with the dataviz palette validator:
+
+| Series | Light | Dark |
+|--------|-------|------|
+| 1 | `#E11D48` | `#F43F5E` |
+| 2 | `#B7860B` | `#C79500` |
+| 3 | `#14895A` | `#24B072` |
+
+Series 2 and 3 sit just under the colour-blind separation target, so multi-series charts always ship a legend, a table view, and dashed lines for series 2 (`6 4`) and 3 (`2 3`). Single-series charts use `--chart-1`.
 
 ---
 
 ## 3. Typography
 
-### Font
-**Inter** (Google Fonts). Variable font, one `<link>`.
-
-```tsx
-// app/layout.tsx
-import { Inter } from 'next/font/google';
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-```
-
-Fallback stack: `system-ui, -apple-system, Segoe UI, Roboto, sans-serif`.
+### Fonts (`next/font/google`, set in `src/app/layout.tsx`)
+| Role | Font | Weights | Token / class |
+|------|------|---------|---------------|
+| Display (headings, big numbers) | **Poppins** | 500-800 | `font-display`, all `h1`-`h3` |
+| Body | **Figtree** | 400-700 | `font-sans` (default) |
+| Labels, kickers, meta | **JetBrains Mono** | 400, 700 | `font-mono`, `eyebrow`, `label-mono` |
 
 ### Scale
+| Style | Size | Line height | Tracking | Where |
+|-------|------|-------------|----------|-------|
+| Hero (`h1` on home) | `clamp(2.75rem, …, 6rem)`, 800 | 0.95 | -0.045em | Home page only |
+| Section heading (`h2`) | `clamp(1.8rem, …, 3.6rem)`, 700 | 1.1 | -0.03em | Home sections, max 19ch |
+| Page title (`page-title`) | `clamp(1.75rem, …, 2.5rem)`, 700 | 1.1 | -0.03em | Every app page `h1` |
+| Card title (`h3`) | 20px, 700 | 1.2 | -0.02em | Cards |
+| Lede | 17-20px | 1.55 | 0 | Under headings, `text-muted-foreground`, max 60ch |
+| Body | 16px | 1.55 | 0 | |
+| Kicker (`eyebrow`) | 11px mono, uppercase | 1.4 | 0.2em | Above headings, rose, with a fading rule |
+| Label (`label-mono`) | 10.5px mono, uppercase | 1.4 | 0.15em | Stat names, meta, footers, `faint` colour |
 
-| Token | Size (mobile) | Size (desktop) | Tailwind | Usage |
-|-------|---------------|----------------|----------|-------|
-| `display` | 30px / 36 lh | 36px / 40 lh | `text-3xl md:text-4xl` | Landing hero |
-| `h1` | 24px / 32 lh | 30px / 38 lh | `text-2xl md:text-3xl` | Page titles |
-| `h2` | 20px / 28 lh | 24px / 32 lh | `text-xl md:text-2xl` | Section titles |
-| `h3` | 18px / 26 lh | 18px / 26 lh | `text-lg` | Card titles |
-| `body` | 16px / 24 lh | 16px / 24 lh | `text-base` | Body text |
-| `small` | 14px / 20 lh | 14px / 20 lh | `text-sm` | Secondary, meta |
-| `caption` | 12px / 16 lh | 12px / 16 lh | `text-xs` | Labels, helper text |
-
-### Weights
-- Regular (400): body
-- Medium (500): UI labels, buttons
-- Semibold (600): headings, emphasis
-- Bold (700): only stats callouts (big numbers on dashboard)
-
-**Do not use italic** except for one use case: quoted Wolof terms ("*Ndox* means water").
+### Highlighted phrases
+Wrap one phrase per heading in `<em>`: it renders upright and rose (`:is(h1,h2,h3) em`). Never italic, never more than one phrase per heading.
 
 ---
 
@@ -118,122 +110,95 @@ Tailwind's default 4px base. Common choices:
 |----------|-------|
 | Within an input group | `gap-1` (4px) |
 | Related form fields | `gap-3` (12px) |
-| Card inner padding | `p-4` (16px) or `p-6` (24px) |
-| Section spacing | `space-y-6` (24px) or `space-y-8` (32px) |
-| Page padding (mobile) | `px-4 py-6` |
-| Page padding (desktop) | `px-6 py-8` or `px-8 py-10` |
+| Card inner padding | `p-5` or `p-6` (`md:p-7` for feature cards) |
+| Section spacing | `gap-6` (24px); home sections `py-16 md:py-24` |
+| Page padding | `px-4 sm:px-6 md:px-8 2xl:px-10`, `pt-6 md:pt-8` |
 
-**Rule:** Use multiples of 4. Never invent a custom 13px margin.
+**Rule:** Use multiples of 4.
 
 ---
 
 ## 5. Border Radius
 
-Base radius is `--radius: 0.875rem` (14px) in `src/app/globals.css`; every `rounded-*` step derives from it.
+Near-square, as in the reference. The scale is fixed in `@theme` in `globals.css`:
 
-| Element | Radius | Tailwind |
-|---------|--------|----------|
-| Inputs, buttons, nav items | `14px` | `rounded-lg` / `rounded-xl` |
-| Cards, stat cards | `21px` | `rounded-2xl` |
-| Dialogs, sidebars, sheets, sign-in cards | `26px` | `rounded-3xl` |
-| Pills, badges, blood type badges | `9999px` | `rounded-full` |
-
-**No sharp corners (`rounded-none`) anywhere.**
+| Class | Radius | Use |
+|-------|--------|-----|
+| `rounded-sm` | 2px | Badges, chips, tab items |
+| `rounded-md` / `rounded-lg` | 3px | Buttons, inputs, cards, nav items |
+| `rounded-xl` / `rounded-2xl` | 4px | Larger panels |
+| `rounded-3xl` | 6px | Dialogs, sheets |
+| `rounded-full` | circle | Status dots and avatars only |
 
 ---
 
-## 6. Elevation, Glass and Dark Mode
+## 6. Surfaces, Elevation and Dark Mode
+
+### Surfaces
+- `surface`: card fill + 1px `border` hairline. The default for content.
+- `surface-accent`: rose hairline + faint rose gradient wash. Use for the one item that should stand out in a group (the featured audience, the example alert, the closing call to action).
+- `glass`: solid chrome surface (sidebar, top bar, tab bar). The name is kept for compatibility; it is no longer translucent.
 
 ### Shadows
-Shadows are soft and layered (a short contact shadow plus a long diffuse one) and come from `--elevation-1..3`, which adapt in dark mode.
+None on content. Hairlines separate surfaces. Only overlays (dialogs, menus, popovers) use `--elevation-3`.
 
-| Level | When | Tailwind |
-|-------|------|----------|
-| 1 | Cards, inputs | `shadow-sm` / `shadow-xs` |
-| 2 | Hover, popovers, glass chrome | `shadow-md` |
-| 3 | Dialogs, menus, sign-in cards | `shadow-lg` |
-
-**Don't use `shadow-xl` or larger.**
-
-### Glass (`glass` utility)
-Frosted, translucent surface. **Only for floating chrome**: sidebars, the mobile top bar and tab bar, the slide-out menu. Content people read (cards, tables, forms) stays on solid surfaces (`bg-card` or the `surface` utility) so text contrast never depends on what is behind it. `glass` falls back to a solid fill when `backdrop-filter` is unsupported or the user prefers reduced transparency.
+### Background
+`body` carries the reference's two rose radial glows (top-left 16%, bottom-right 10% in dark; softer in light). Together with the kicker rule and the hero underline, these are the only gradients.
 
 ### Dark mode
-- Light / Dark / Match system, chosen from the sidebar or the tab bar. Stored in `localStorage` (`giveblood-theme`) and applied before first paint by an inline head script.
+- Light / Dark / Match system, chosen from the sidebar or tab bar. Stored in `localStorage` (`giveblood-theme`) and applied before first paint by an inline head script.
 - Use tokens (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`). Never `bg-white`.
-- Raw Tailwind palette classes still work: `src/styles/dark-palette.css` (generated by `scripts/generate-dark-palette.mjs`) inverts the slate scale, turns hue tints (50-300) into translucent washes and lightens dark hue *text*. Solid fills (`bg-red-600`, `bg-emergency`, ...) keep their color so white text stays readable.
-- Charts read `var(--chart-*)`, `var(--border)` and `var(--muted-foreground)`, not hex values.
-
-### Ambient background
-The page background carries two very faint radial washes (brand red and sky) so glass has something to pick up. This is the only sanctioned gradient besides the landing-page bubble.
+- `src/styles/dark-palette.css` is generated by `scripts/generate-dark-palette.mjs`. Do not edit it by hand.
 
 ---
 
 ## 7. Component Principles
 
 ### Buttons
-- **Primary:** solid red-600, white text. Use once per screen at most. Reserved for: "Send Alert", "I'm Available", "Register".
-- **Secondary:** slate outline, slate-900 text. For secondary actions.
-- **Destructive:** solid red-800, white text. For cancel, deactivate.
-- **Ghost/Link:** no border, primary text. For tertiary actions.
-- **Success:** solid green-600, white text. For "Confirm Donation", "Verify".
+- **Primary:** rose fill (`bg-primary`), white text, square corners, no shadow.
+- **Outline:** `border-strong` hairline, transparent; hover turns the border rose with a faint rose wash.
+- **Ghost/Link:** no border; links use `text-primary` (rose).
 
-Heights: `h-10` (40px, default), `h-9` for compact, `h-11` for primary CTAs on mobile forms, `h-14` for the "I'm Available" mega-button on alert screens.
+Heights: `h-9` default, `h-11` on mobile forms and toolbars, `h-12` for page-level calls to action, `h-14` for the alert response button.
 
 ### Inputs
-- Height: `h-10`, always.
-- Border: `border-slate-300`, focus `ring-2 ring-red-500 border-red-500`.
-- Error state: `border-red-500`, helper text `text-red-600`.
-- Always paired with a visible `<Label>`. No floating labels, no placeholder-as-label.
+- `border-input` (`border-strong`), focus ring rose.
+- Always paired with a visible `<Label>`.
 
 ### Cards
-- `bg-white border border-slate-200 rounded-lg p-4 md:p-6`.
-- On mobile list pages, prefer cards over tables.
-- On desktop dense data pages, use `table` with subtle zebra striping.
+- `surface rounded-md p-5`. No shadow. One `surface-accent` card per group at most.
+- Stat cards: `label-mono` name, Poppins 700 number at 2rem, muted hint.
 
 ### Badges
-- `rounded-full px-2.5 py-0.5 text-xs font-medium`.
-- Blood type badges: white text on semantic color bg matching the blood type group.
-- Urgency badges: use urgency colors (critical=red, urgent=amber, routine=blue).
-- Status badges: verified=green, unverified=slate, available=green, unavailable=slate.
+- `rounded-sm px-2.5 py-0.5 text-xs font-semibold`.
+- Blood type badges: one rose fill for every type. Never colour-code by type.
+- Urgency badges: urgency colours plus the text label, never colour alone.
 
-### Toasts
-- Top-right on desktop, top-center on mobile.
-- Auto-dismiss after 4s for success, sticky for errors.
-- One action max ("Retry", "View", "Dismiss").
+### Navigation
+- Active item: `bg-primary-subtle text-brand` with a rose inset hairline, as in the reference's highlighted step. No solid fill, no glow.
+- Home page navbar links: mono, uppercase, 0.18em tracking, `faint` colour, rose on hover.
 
-### Blood Type Badge Component
-```tsx
-// Consistent across all interfaces
-<Badge className="bg-red-600 text-white rounded-full px-3 py-1 text-sm font-semibold">
-  O+
-</Badge>
-```
-
-All blood types use the same red-600 background. Don't color-code by blood type.
+### Empty states
+`EmptyState` (in `src/components/shared/query-states.tsx`): dashed hairline panel, a faint sketch of the content to come (`bars`, `line`, `list`, `donut`, `grid`), a title, what fills it, and a next step when there is one.
 
 ---
 
 ## 8. Layout
 
-### Page container widths
-| Context | Max width |
-|---------|-----------|
-| Auth pages (login, register) | `max-w-sm` (384px) |
-| Donor alert response screen | `max-w-lg` (512px) |
-| Donor dashboard | `max-w-xl` (576px) |
-| Hospital request form | `max-w-xl` (576px) |
-| Hospital request tracking | `max-w-4xl` (896px) |
-| Admin dashboards | `max-w-6xl` (1152px) |
+### Content width
+Dashboard pages fill the content area beside the sidebar, with no max width. Long text is capped by line length instead: ledes and paragraphs `max-w-[60ch]`, section headings `max-w-[19ch]`. Sign-in and register stay narrow (`max-w-sm`).
+
+### Page header
+Every portal page starts with a mono kicker (the centre or dashboard name) above the `page-title`. Donor pages use the app name.
 
 ### Donor App navigation (`src/components/nav/bottom-tabs.tsx`)
-- Below `md`: floating glass tab bar, 3 tabs (Home, Centres, Profile/FAQ) plus a light/dark button.
-- From `md` up: the same destinations in a floating glass sidebar (256px) with the appearance switch.
-- Alert screens (`/requests/[id]`) are full-screen: no tab bar, no sidebar.
+- Below `md`: tab bar fixed at the bottom with a light/dark button.
+- From `md` up: a full-height sidebar flush with the window edge (256px).
+- Hidden on the home page (which has its own top navbar) and on alert screens (`/requests/[id]`).
 
 ### Staff navigation (Hospital + Admin, `src/components/nav/portal-shell.tsx`)
-- From `md` up: floating glass sidebar (256px, inset 12px, `rounded-3xl`). Logo at top, nav items, appearance switch and user card with sign-out at the bottom.
-- Below `md`: glass top bar with a menu button; the same sidebar content opens as a slide-out sheet.
+- From `md` up: full-height sidebar flush with the window edge (256px). Logo, nav items, appearance switch and user card with sign-out.
+- Below `md`: top bar with a menu button; the same content opens as a slide-out sheet.
 
 ### Route structure
 ```
@@ -320,37 +285,9 @@ Minimal. Functional, not decorative.
 
 ---
 
-## 12. Tailwind Config Snippet
+## 12. Where Tokens Live
 
-Add to `tailwind.config.ts`:
-
-```ts
-import type { Config } from 'tailwindcss';
-
-const config: Config = {
-  content: ['./src/**/*.{ts,tsx}'],
-  theme: {
-    extend: {
-      colors: {
-        brand: {
-          50:  '#FEF2F2',
-          100: '#FEE2E2',
-          500: '#EF4444',
-          600: '#F01E2C',  // primary (brand medical red)
-          700: '#B91C1C',
-          900: '#7F1D1D',
-        },
-      },
-      fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-      },
-    },
-  },
-  plugins: [require('tailwindcss-animate')],
-};
-
-export default config;
-```
+Tailwind v4: there is no `tailwind.config.ts`. Tokens are CSS variables in `src/app/globals.css` (`:root`, `.dark`, and the `@theme inline` block that exposes them as utilities). Custom utilities (`surface`, `surface-accent`, `glass`, `eyebrow`, `label-mono`, `page-title`) are defined there too.
 
 ---
 
@@ -403,14 +340,15 @@ This is the most important screen in the entire app. A donor sees this when some
 
 ## 15. Don'ts
 
-- Don't introduce a new font.
-- Don't introduce a new color outside this palette.
+- Don't introduce a font beyond Poppins, Figtree and JetBrains Mono.
+- Don't introduce a colour outside this palette. No blue, no new accents.
 - Don't use emoji in UI copy.
-- Don't use drop shadows for decoration.
-- Don't use gradients, except the ambient page wash and the landing bubble (§6).
-- Don't put body text on glass. Glass is for navigation chrome only.
+- Don't use shadows on content. Hairlines separate surfaces.
+- Don't use gradients beyond the page glows, the kicker rule, the hero underline and `surface-accent` (§6).
+- Don't round corners past 6px, except dots and avatars.
+- Don't italicise highlighted phrases. Use `<em>`, which renders upright and rose.
 - Don't animate anything for more than 300ms.
-- Don't make blood type badges different colors per type. One red for all.
+- Don't make blood type badges different colors per type. One rose for all.
 - Don't show patient_notes to donors. Ever.
 - Don't show full phone numbers to anyone except the direct contact flow.
 

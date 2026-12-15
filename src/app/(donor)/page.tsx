@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   BellRing,
   Building2,
@@ -30,18 +31,48 @@ const FAQ_PREVIEW = messages.faq.items.slice(0, 4);
 
 const container = "w-full px-4 sm:px-6 lg:px-10";
 
-function SectionHeading({ id, title, subtitle }: { id: string; title: string; subtitle?: string }) {
+/** Kicker, heading with one highlighted phrase, and a lede: the reference's section pattern. */
+function SectionHeading({
+  id,
+  eyebrow,
+  lead,
+  em,
+  subtitle,
+}: {
+  id: string;
+  eyebrow: string;
+  lead: string;
+  em: string;
+  subtitle?: string;
+}) {
   return (
-    <div className="flex max-w-2xl flex-col gap-2">
-      <h2 id={id} className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-        {title}
+    <div className="flex flex-col gap-4">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 id={id} className="max-w-[19ch] font-display text-[clamp(1.8rem,1.1rem+2.4vw,3.6rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+        {lead}
+        <em>{em}</em>
       </h2>
-      {subtitle ? <p className="text-base text-muted-foreground">{subtitle}</p> : null}
+      {subtitle ? <p className="max-w-[60ch] text-lg text-muted-foreground">{subtitle}</p> : null}
     </div>
   );
 }
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Supabase falls back to the site root when a redirect URL isn't allowed.
+  // Send sign-in codes on to the callback so the link still works.
+  const params = await searchParams;
+  if (typeof params.code === "string" || typeof params.token_hash === "string") {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (typeof value === "string") query.set(key, value);
+    }
+    redirect(`/auth/callback?${query.toString()}`);
+  }
+
   const year = new Date().getFullYear();
 
   return (
@@ -52,15 +83,19 @@ export default function HomePage() {
         {/* Hero */}
         <section aria-labelledby="hero-title" className={cn(container, "grid items-center gap-12 py-14 md:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]")}>
           <div className="flex flex-col gap-6">
-            <p className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <MapPin aria-hidden className="size-3.5 text-primary" />
+            <p className="eyebrow">
+              <MapPin aria-hidden className="size-3.5" />
               {t.hero.eyebrow}
             </p>
-            <h1 id="hero-title" className="text-4xl leading-[1.08] font-semibold tracking-tight text-foreground md:text-5xl xl:text-6xl">
-              <span className="text-primary">{t.hero.titleLead}</span>
+            <h1
+              id="hero-title"
+              className="max-w-[14ch] font-display text-[clamp(2.75rem,1.4rem+5vw,6rem)] leading-[0.95] font-extrabold tracking-[-0.045em] text-foreground"
+            >
+              <em>{t.hero.titleLead}</em>
               {t.hero.titleRest}
             </h1>
-            <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">{t.hero.body}</p>
+            <div aria-hidden className="h-0.5 w-[min(560px,58%)] bg-linear-to-r from-[#f43f5e] to-transparent" />
+            <p className="max-w-[60ch] text-lg text-muted-foreground md:text-xl">{t.hero.body}</p>
             <HeroActions />
           </div>
 
@@ -68,15 +103,17 @@ export default function HomePage() {
         </section>
 
         {/* Facts */}
-        <section aria-labelledby="facts-title" className="border-y border-border bg-card/60">
+        <section aria-labelledby="facts-title" className="border-y border-border bg-card">
           <h2 id="facts-title" className="sr-only">
             {t.facts.title}
           </h2>
           <dl className={cn(container, "grid grid-cols-2 gap-6 py-10 lg:grid-cols-4")}>
             {t.facts.items.map((f) => (
-              <div key={f.label} className="flex flex-col gap-1">
+              <div key={f.label} className="flex flex-col gap-2 border-l border-border-strong pl-5">
                 <dt className="order-2 text-sm text-muted-foreground">{f.label}</dt>
-                <dd className="order-1 text-3xl font-semibold tracking-tight text-foreground tabular-nums">{f.value}</dd>
+                <dd className="order-1 font-display text-[clamp(1.75rem,1.2rem+1.6vw,2.5rem)] leading-none font-extrabold tracking-[-0.04em] text-brand tabular-nums">
+                  {f.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -84,21 +121,19 @@ export default function HomePage() {
 
         {/* How it works */}
         <section id="how-it-works" aria-labelledby="how-title" className={cn(container, "flex scroll-mt-20 flex-col gap-10 py-16 md:py-24")}>
-          <SectionHeading id="how-title" title={t.how.title} subtitle={t.how.subtitle} />
+          <SectionHeading id="how-title" eyebrow={t.how.eyebrow} lead={t.how.titleLead} em={t.how.titleEm} subtitle={t.how.subtitle} />
           <ol className="grid gap-4 md:grid-cols-3">
             {t.how.steps.map((step, i) => {
               const Icon = STEP_ICONS[i];
               return (
-                <li key={step.title} className="surface flex flex-col gap-4 rounded-3xl p-6">
+                <li key={step.title} className="surface flex flex-col gap-4 rounded-md p-6 md:p-7">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary-subtle text-primary">
-                      <Icon aria-hidden className="size-5" />
+                    <span className="label-mono">
+                      {t.how.stepLabel} {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span aria-hidden className="text-4xl font-semibold text-foreground/10 tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
+                    <Icon aria-hidden className="size-5 text-brand" />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground">{step.title}</h3>
+                  <h3 className="font-display text-xl leading-tight font-bold tracking-[-0.02em] text-foreground">{step.title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
                 </li>
               );
@@ -107,23 +142,27 @@ export default function HomePage() {
         </section>
 
         {/* Audiences */}
-        <section id="who-its-for" aria-labelledby="audiences-title" className="scroll-mt-20 border-y border-border bg-card/60">
+        <section id="who-its-for" aria-labelledby="audiences-title" className="scroll-mt-20 border-y border-border bg-card">
           <div className={cn(container, "flex flex-col gap-10 py-16 md:py-24")}>
-            <SectionHeading id="audiences-title" title={t.audiences.title} subtitle={t.audiences.subtitle} />
+            <SectionHeading id="audiences-title" eyebrow={t.audiences.eyebrow} lead={t.audiences.titleLead} em={t.audiences.titleEm} subtitle={t.audiences.subtitle} />
             <div className="grid gap-4 lg:grid-cols-3">
               {t.audiences.items.map((a) => {
                 const Icon = AUDIENCE_ICONS[a.key];
                 return (
-                  <article key={a.key} className="surface flex flex-col gap-4 rounded-3xl p-6">
-                    <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-foreground text-background">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                    <h3 className="text-lg font-semibold text-foreground">{a.title}</h3>
+                  <article
+                    key={a.key}
+                    className={cn(
+                      "flex flex-col gap-4 rounded-md p-6 md:p-7",
+                      a.key === "donors" ? "surface-accent" : "surface bg-background",
+                    )}
+                  >
+                    <Icon aria-hidden className="size-6 text-brand" />
+                    <h3 className="font-display text-xl leading-tight font-bold tracking-[-0.02em] text-foreground">{a.title}</h3>
                     <p className="text-sm leading-relaxed text-muted-foreground">{a.body}</p>
-                    <ul className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
+                    <ul className="mt-auto flex flex-col gap-2.5 border-t border-border pt-4">
                       {a.points.map((p) => (
-                        <li key={p} className="flex items-center gap-2 text-sm text-foreground">
-                          <CircleCheck aria-hidden className="size-4 shrink-0 text-primary" />
+                        <li key={p} className="flex items-center gap-2.5 text-sm text-foreground">
+                          <CircleCheck aria-hidden className="size-4 shrink-0 text-brand" />
                           {p}
                         </li>
                       ))}
@@ -145,23 +184,25 @@ export default function HomePage() {
 
         {/* Eligibility */}
         <section id="eligibility" aria-labelledby="eligibility-title" className={cn(container, "scroll-mt-20 py-16 md:py-24")}>
-          <div className="surface grid gap-8 rounded-3xl p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
+          <div className="surface grid gap-10 rounded-md p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
             <div className="flex flex-col gap-4">
-              <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary-subtle text-primary">
-                <ClipboardCheck aria-hidden className="size-5" />
-              </span>
-              <h2 id="eligibility-title" className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-                {t.eligibility.title}
+              <p className="eyebrow">
+                <ClipboardCheck aria-hidden className="size-3.5" />
+                {t.eligibility.eyebrow}
+              </p>
+              <h2 id="eligibility-title" className="font-display text-[clamp(1.8rem,1.1rem+2.4vw,3.6rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+                {t.eligibility.titleLead}
+                <em>{t.eligibility.titleEm}</em>
               </h2>
-              <p className="text-base text-muted-foreground">{t.eligibility.body}</p>
+              <p className="max-w-[60ch] text-lg text-muted-foreground">{t.eligibility.body}</p>
               <Link href="/eligibility" className={cn(buttonVariants({ size: "lg" }), "h-12 w-fit px-6")}>
                 {t.eligibility.cta}
               </Link>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">
               {t.eligibility.points.map((p) => (
-                <li key={p} className="flex items-center gap-3 rounded-2xl bg-muted px-4 py-4 text-sm font-medium text-foreground">
-                  <CircleCheck aria-hidden className="size-5 shrink-0 text-primary" />
+                <li key={p} className="flex items-center gap-3 rounded-md border border-border bg-background px-4 py-4 text-sm font-medium text-foreground">
+                  <CircleCheck aria-hidden className="size-5 shrink-0 text-brand" />
                   {p}
                 </li>
               ))}
@@ -172,17 +213,17 @@ export default function HomePage() {
         {/* FAQ */}
         <section id="faq" aria-labelledby="faq-title" className={cn(container, "grid scroll-mt-20 gap-10 pb-16 md:pb-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]")}>
           <div className="flex flex-col gap-4">
-            <SectionHeading id="faq-title" title={t.faq.title} subtitle={t.faq.subtitle} />
+            <SectionHeading id="faq-title" eyebrow={t.faq.eyebrow} lead={t.faq.titleLead} em={t.faq.titleEm} subtitle={t.faq.subtitle} />
             <Link href="/faq" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-fit")}>
               {t.faq.more}
             </Link>
           </div>
           <div className="flex flex-col gap-3">
             {FAQ_PREVIEW.map((item) => (
-              <details key={item.id} className="surface group rounded-2xl px-5 py-1 [&_summary::-webkit-details-marker]:hidden">
+              <details key={item.id} className="surface group rounded-md px-5 py-1 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-medium text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                   {item.question}
-                  <span aria-hidden className="text-xl text-muted-foreground transition-transform group-open:rotate-45">
+                  <span aria-hidden className="font-mono text-xl text-brand transition-transform group-open:rotate-45">
                     +
                   </span>
                 </summary>
@@ -194,36 +235,28 @@ export default function HomePage() {
 
         {/* Closing call to action */}
         <section aria-labelledby="cta-title" className={cn(container, "pb-16 md:pb-24")}>
-          <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 text-primary-foreground sm:px-12 md:py-16">
-            <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/10" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-32 left-1/3 size-80 rounded-full bg-white/5" />
-            <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="flex max-w-2xl flex-col gap-3">
-                <h2 id="cta-title" className="text-2xl font-semibold tracking-tight md:text-4xl">
-                  {t.cta.title}
-                </h2>
-                <p className="text-base text-white/85">{t.cta.body}</p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/register"
-                  className="inline-flex h-12 items-center justify-center rounded-lg bg-white px-6 text-sm font-semibold text-red-700 transition-colors outline-none hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/60"
-                >
-                  {t.cta.primary}
-                </Link>
-                <Link
-                  href="/centres"
-                  className="inline-flex h-12 items-center justify-center rounded-lg border border-white/40 px-6 text-sm font-semibold text-white transition-colors outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-white/60"
-                >
-                  {t.cta.secondary}
-                </Link>
-              </div>
+          <div className="surface-accent flex flex-col gap-8 rounded-md px-6 py-12 sm:px-12 md:flex-row md:items-end md:justify-between md:py-16">
+            <div className="flex max-w-3xl flex-col gap-4">
+              <p className="eyebrow">{t.cta.eyebrow}</p>
+              <h2 id="cta-title" className="font-display text-[clamp(1.8rem,1.1rem+2.4vw,3.6rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+                {t.cta.titleLead}
+                <em>{t.cta.titleEm}</em>
+              </h2>
+              <p className="max-w-[60ch] text-lg text-muted-foreground">{t.cta.body}</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6")}>
+                {t.cta.primary}
+              </Link>
+              <Link href="/centres" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 px-6")}>
+                {t.cta.secondary}
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card/60">
+      <footer className="border-t border-border bg-card">
         <div className={cn(container, "grid gap-8 py-10 md:grid-cols-[minmax(0,1.5fr)_1fr_1fr]")}>
           <div className="flex flex-col gap-3">
             <BrandMark />
@@ -247,7 +280,7 @@ export default function HomePage() {
             ]}
           />
         </div>
-        <div className={cn(container, "border-t border-border py-5 text-xs text-muted-foreground")}>
+        <div className={cn(container, "label-mono border-t border-border py-5")}>
           {t.footer.rights(year)}
         </div>
       </footer>
@@ -258,7 +291,7 @@ export default function HomePage() {
 function FooterLinks({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <nav aria-label={title} className="flex flex-col gap-2">
-      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <p className="label-mono">{title}</p>
       {links.map((l) => (
         <Link key={l.href} href={l.href} className="w-fit py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
           {l.label}
@@ -273,16 +306,15 @@ function HeroPreview() {
   const h = t.hero;
   return (
     <figure aria-label={h.previewLabel} className="relative mx-auto mb-10 w-full max-w-md lg:mx-0 lg:mb-0 lg:ml-auto">
-      <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-[radial-gradient(closest-side,var(--ambient-1),transparent)] opacity-80 dark:opacity-100" />
-      <div className="surface relative flex flex-col gap-5 rounded-3xl p-6 shadow-[var(--elevation-3)]">
+      <div className="surface-accent relative flex flex-col gap-5 rounded-md p-6">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{h.previewLabel}</span>
+          <span className="label-mono">{h.previewLabel}</span>
           <UrgencyBadge urgency="urgent" size="sm" />
         </div>
         <div className="flex items-center gap-4">
           <BloodTypeBadge type="O-" />
           <div className="flex min-w-0 flex-col">
-            <p className="text-base font-semibold text-foreground">{h.previewTitle}</p>
+            <p className="font-display text-base font-bold tracking-[-0.01em] text-foreground">{h.previewTitle}</p>
             <p className="text-sm text-muted-foreground">{h.previewBody}</p>
           </div>
         </div>
@@ -295,7 +327,7 @@ function HeroPreview() {
           </span>
         </div>
       </div>
-      <div className="surface absolute -bottom-12 -left-4 flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[var(--elevation-2)] sm:-left-8">
+      <div className="surface absolute -bottom-12 -left-4 flex items-center gap-3 rounded-md px-4 py-3 sm:-left-8">
         <span className="inline-flex size-9 items-center justify-center rounded-full bg-green-50 text-green-700">
           <Users aria-hidden className="size-4" />
         </span>

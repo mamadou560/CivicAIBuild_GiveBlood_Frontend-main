@@ -31,7 +31,7 @@ export function PlaceholderScreen({
       )}
     >
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-slate-900 md:text-3xl">{title}</h1>
+        <h1 className="page-title text-slate-900 md:text-3xl">{title}</h1>
         {description && <p className="text-sm text-slate-600">{description}</p>}
       </header>
       {children}

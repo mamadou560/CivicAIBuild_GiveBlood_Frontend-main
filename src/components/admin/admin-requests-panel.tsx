@@ -244,7 +244,7 @@ export function AdminRequestsPanel() {
   return (
     <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold text-slate-900">
+        <h1 className="page-title text-slate-900">
           {messages.admin.requests.title}
         </h1>
         <p className="text-sm text-slate-600">
