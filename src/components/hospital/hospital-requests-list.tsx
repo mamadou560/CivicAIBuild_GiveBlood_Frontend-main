@@ -17,6 +17,8 @@ import {
   type StaffRequestListFilter,
 } from "@/lib/supabase/staff-requests";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/query-states";
+import { ClipboardList } from "lucide-react";
 
 const FILTERS: { value: StaffRequestListFilter; label: string }[] = [
   { value: "active", label: messages.hospital.requests.filterActive },
@@ -153,18 +155,23 @@ export function HospitalRequestsList() {
           </Button>
         </div>
       ) : !query.data || query.data.items.length === 0 ? (
-        <div className={cn(cardClass, "flex flex-col items-start gap-4 p-4 sm:p-6")}>
-          <p className="text-sm text-muted-foreground">
-            {filter === "active"
-              ? messages.hospital.requests.listEmptyActive
-              : messages.hospital.requests.listEmpty}
-          </p>
-          {filter === "active" ? (
-            <Link href="/hospital/requests/new" className={primaryActionClass}>
-              {messages.hospital.requests.newCta}
-            </Link>
-          ) : null}
-        </div>
+        <EmptyState
+          preview="list"
+          icon={<ClipboardList aria-hidden className="size-5" />}
+          title={filter === "active" ? messages.pages.empty.activeTitle : messages.pages.empty.requestsTitle}
+          message={
+            filter === "active"
+              ? messages.pages.empty.activeBody
+              : messages.hospital.requests.listEmpty
+          }
+          action={
+            filter === "active" ? (
+              <Link href="/hospital/requests/new" className={primaryActionClass}>
+                {messages.hospital.requests.newCta}
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="flex min-w-0 flex-col gap-3">
           <ul className="flex flex-col gap-3">

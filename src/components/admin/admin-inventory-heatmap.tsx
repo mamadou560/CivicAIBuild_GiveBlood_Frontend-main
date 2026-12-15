@@ -8,6 +8,8 @@ import {
 } from "@/lib/admin/dashboard-utils";
 import { messages } from "@/lib/i18n/messages";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/query-states";
+import { PackageOpen } from "lucide-react";
 
 function formatUpdatedAt(value: string | undefined): string {
   if (!value) return messages.admin.dashboard.heatmapUpdatedUnknown;
@@ -69,9 +71,12 @@ export function AdminInventoryHeatmap({
       {isPending ? (
         <Skeleton className="h-64 w-full" />
       ) : rows.length === 0 ? (
-        <p className="rounded-lg bg-slate-50 px-3 py-12 text-center text-sm text-slate-500">
-          {messages.admin.dashboard.heatmapEmpty}
-        </p>
+        <EmptyState
+          preview="grid"
+          icon={<PackageOpen aria-hidden className="size-5" />}
+          title={messages.pages.empty.heatmapTitle}
+          message={messages.pages.empty.heatmapBody}
+        />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] border-collapse text-sm">

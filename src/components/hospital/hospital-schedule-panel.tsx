@@ -24,6 +24,8 @@ import {
 } from "@/lib/supabase/staff-schedule";
 import type { DonorResponseDisplayStatus } from "@/lib/supabase/staff-responses";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/query-states";
+import { CalendarClock } from "lucide-react";
 
 const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
@@ -134,9 +136,12 @@ export function HospitalSchedulePanel() {
       ) : (
         <div className="flex min-w-0 flex-col gap-6">
           {items.length === 0 ? (
-            <p className={cn(cardClass, "px-4 py-6 text-center text-sm text-muted-foreground")}>
-              {messages.hospital.schedule.emptyAll}
-            </p>
+            <EmptyState
+              preview="list"
+              icon={<CalendarClock aria-hidden className="size-5" />}
+              title={messages.pages.empty.scheduleTitle}
+              message={messages.pages.empty.scheduleBody}
+            />
           ) : null}
           {BUCKETS.map(({ key, title, empty }) => {
             const rows = byBucket(key);

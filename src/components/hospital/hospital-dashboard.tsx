@@ -30,6 +30,8 @@ import {
   type StaffBloodRequestListItem,
 } from "@/lib/supabase/staff-requests";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/query-states";
+import { PackageOpen } from "lucide-react";
 
 const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
@@ -164,7 +166,7 @@ export function HospitalDashboard() {
         </div>
       </div>
 
-      <div className="order-2 grid grid-cols-1 items-start gap-4 lg:order-3 lg:grid-cols-2">
+      <div className="order-2 grid grid-cols-1 items-stretch gap-4 lg:order-3 lg:grid-cols-2">
         <BloodStock
           items={inventoryQuery.data}
           loading={inventoryQuery.isLoading}
@@ -214,7 +216,7 @@ function BloodStock({
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-24 w-full rounded-xl" />
@@ -231,11 +233,22 @@ function BloodStock({
           </Button>
         </div>
       ) : !items || items.length === 0 ? (
-        <p className={cn(cardClass, "px-4 py-6 text-sm text-muted-foreground")}>
-          {messages.hospital.dashboard.stockEmpty}
-        </p>
+        <EmptyState
+          preview="grid"
+          icon={<PackageOpen aria-hidden className="size-5" />}
+          title={messages.pages.empty.stockTitle}
+          message={messages.pages.empty.stockBody}
+          action={
+            <Link
+              href="/hospital/inventory"
+              className={cn(buttonVariants({ variant: "outline" }), secondaryActionClass)}
+            >
+              {messages.pages.empty.openInventory}
+            </Link>
+          }
+        />
       ) : (
-        <ul className="grid grid-cols-2 gap-3">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
           {items.map((item) => (
             <li key={item.blood_type}>
               <article
@@ -312,14 +325,17 @@ function ActiveRequests({
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <div className={cn(cardClass, "flex flex-col items-start gap-3 p-4 sm:p-5")}>
-          <p className="text-sm text-muted-foreground">
-            {messages.hospital.dashboard.activeEmpty}
-          </p>
-          <Link href="/hospital/requests/new" className={primaryActionClass}>
-            {messages.hospital.dashboard.activePostCta}
-          </Link>
-        </div>
+        <EmptyState
+          preview="list"
+          icon={<ClipboardList aria-hidden className="size-5" />}
+          title={messages.pages.empty.activeTitle}
+          message={messages.pages.empty.activeBody}
+          action={
+            <Link href="/hospital/requests/new" className={primaryActionClass}>
+              {messages.hospital.dashboard.activePostCta}
+            </Link>
+          }
+        />
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((request) => (

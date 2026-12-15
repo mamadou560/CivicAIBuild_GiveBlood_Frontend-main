@@ -162,7 +162,7 @@ export function HospitalDonationRecords() {
         ) : query.isError ? (
           <ErrorState onRetry={() => void query.refetch()} />
         ) : filtered.length === 0 ? (
-          <EmptyState message={(query.data ?? []).length === 0 ? t.empty : c.noResults} />
+          <EmptyState preview="list" title={messages.pages.empty.donationsTitle} message={(query.data ?? []).length === 0 ? t.empty : c.noResults} />
         ) : (
           <>
             <p className="text-sm text-muted-foreground" aria-live="polite">

@@ -108,7 +108,7 @@ export function HospitalStaffPanel() {
         ) : query.isError ? (
           <ErrorState onRetry={() => void query.refetch()} />
         ) : query.data.length === 0 ? (
-          <EmptyState message={t.empty} />
+          <EmptyState preview="list" title={messages.pages.empty.staffTitle} message={t.empty} />
         ) : (
           <div className="overflow-x-auto">
             <Table>

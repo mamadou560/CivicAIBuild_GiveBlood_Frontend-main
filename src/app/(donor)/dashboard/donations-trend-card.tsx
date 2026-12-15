@@ -1,15 +1,16 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, TrendingUp } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DonationRecord } from "@/lib/api/donor";
 import { messages } from "@/lib/i18n/messages";
 import { useDonations } from "@/lib/queries/donor";
 import { cardDelayStyle, cardMotionClass } from "./card-motion";
+import { EmptyState, ErrorState } from "@/components/shared/query-states";
 
 export function DonationsTrendCard() {
-  const { data, isPending, isError } = useDonations(true);
+  const { data, isPending, isError, refetch } = useDonations(true);
 
   return (
     <section
@@ -34,9 +35,7 @@ export function DonationsTrendCard() {
         {isPending ? (
           <Skeleton className="h-44 w-full" />
         ) : isError ? (
-          <p className="rounded-lg bg-background px-3 py-12 text-center text-sm text-muted-foreground">
-            {messages.dashboard.chartEmpty}
-          </p>
+          <ErrorState onRetry={() => void refetch()} />
         ) : (
           <DonationsBarChart donations={data ?? []} />
         )}
@@ -51,9 +50,13 @@ function DonationsBarChart({ donations }: { donations: DonationRecord[] }) {
 
   if (max === 0) {
     return (
-      <p className="rounded-lg bg-background px-3 py-12 text-center text-sm text-muted-foreground">
-        {messages.dashboard.chartEmpty}
-      </p>
+      <EmptyState
+        className="h-full"
+        preview="line"
+        icon={<TrendingUp aria-hidden className="size-5" />}
+        title={messages.pages.empty.donationsChartTitle}
+        message={messages.pages.empty.donationsChartBody}
+      />
     );
   }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { Droplet, RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { messages } from "@/lib/i18n/messages";
 import { donorKeys, useBloodGroupStats } from "@/lib/queries/donor";
 import type { BloodGroupStat } from "@/lib/supabase/blood-group-stats";
 import { cardDelayStyle, cardMotionClass } from "./card-motion";
+import { EmptyState } from "@/components/shared/query-states";
 
 /** Featured types shown individually; remaining types roll into Others. */
 const PRIMARY_ORDER = ["O+", "A+", "B+", "AB+", "O-"] as const satisfies readonly BloodType[];
@@ -87,9 +88,13 @@ export function BloodGroupStatsCard() {
           </Button>
         </div>
       ) : total === 0 ? (
-        <p className="mt-4 flex-1 rounded-lg bg-background px-3 py-10 text-center text-sm text-muted-foreground">
-          {messages.dashboard.bloodGroupEmpty}
-        </p>
+        <EmptyState
+          className="mt-4"
+          preview="donut"
+          icon={<Droplet aria-hidden className="size-5" />}
+          title={messages.pages.empty.bloodGroupTitle}
+          message={messages.pages.empty.bloodGroupBody}
+        />
       ) : (
         <div className="mt-4 flex flex-1 items-center gap-4">
           <BloodGroupDonut segments={segments} total={total} />

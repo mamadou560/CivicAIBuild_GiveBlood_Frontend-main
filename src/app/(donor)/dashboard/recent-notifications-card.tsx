@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Check, Info } from "lucide-react";
+import { Bell, BellRing, Check, Info } from "lucide-react";
 
 import type { Donor, DonorRequestView } from "@/lib/api/donor";
 import { messages } from "@/lib/i18n/messages";
 import { useActiveRequests } from "@/lib/queries/donor";
 import { cn } from "@/lib/utils";
 import { cardDelayStyle, cardMotionClass } from "./card-motion";
+import { EmptyState } from "@/components/shared/query-states";
 
 export interface RecentNotificationsCardProps {
   donor: Donor;
@@ -42,9 +43,21 @@ export function RecentNotificationsCard({
       </div>
 
       {items.length === 0 ? (
-        <p className="mt-4 flex-1 rounded-lg bg-background px-3 py-10 text-center text-sm text-muted-foreground">
-          {messages.dashboard.recentNotificationsEmpty}
-        </p>
+        <EmptyState
+          className="mt-4"
+          preview="list"
+          icon={<BellRing aria-hidden className="size-5" />}
+          title={messages.pages.empty.notificationsTitle}
+          message={messages.pages.empty.notificationsBody}
+          action={
+            <Link
+              href="/inbox"
+              className="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {messages.pages.empty.openInbox}
+            </Link>
+          }
+        />
       ) : (
         <ul className="relative z-1 mt-4 flex flex-1 flex-col gap-2">
           {items.map((item) => (

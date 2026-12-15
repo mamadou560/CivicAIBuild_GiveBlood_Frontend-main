@@ -199,7 +199,7 @@ function StaffTab() {
         ) : query.isError ? (
           <ErrorState onRetry={() => void query.refetch()} />
         ) : rows.length === 0 ? (
-          <EmptyState message={t.empty} />
+          <EmptyState preview="list" title={messages.pages.empty.usersTitle} message={t.empty} />
         ) : (
           <>
             <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -321,7 +321,7 @@ function AdminsTab() {
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState message={t.empty} />
+        <EmptyState preview="list" title={messages.pages.empty.usersTitle} message={t.empty} />
       ) : (
         <div className="overflow-x-auto">
           <Table>

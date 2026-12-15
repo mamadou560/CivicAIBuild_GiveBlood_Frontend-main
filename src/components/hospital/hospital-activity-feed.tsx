@@ -120,7 +120,7 @@ export function HospitalActivityFeed() {
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : groups.length === 0 ? (
-        <EmptyState message={t.empty} />
+        <EmptyState preview="list" title={messages.pages.empty.activityTitle} message={t.empty} />
       ) : (
         <div className="flex flex-col gap-6">
           {groups.map((g) => (

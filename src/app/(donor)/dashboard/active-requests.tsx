@@ -11,6 +11,7 @@ import { messages } from "@/lib/i18n/messages";
 import { donorKeys, useActiveRequests } from "@/lib/queries/donor";
 import { cn } from "@/lib/utils";
 import { cardDelayStyle, cardMotionClass } from "./card-motion";
+import { EmptyState } from "@/components/shared/query-states";
 
 const DASHBOARD_PREVIEW_COUNT = 3;
 
@@ -77,15 +78,12 @@ export function ActiveRequests() {
             ))}
           </ul>
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl bg-background px-4 py-8 text-center">
-            <Bell aria-hidden className="size-8 text-muted-foreground" />
-            <p className="text-sm font-medium text-foreground">
-              {messages.dashboard.activeRequestsEmpty}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {messages.dashboard.activeRequestsEmptyHint}
-            </p>
-          </div>
+          <EmptyState
+            preview="list"
+            icon={<Bell aria-hidden className="size-5" />}
+            title={messages.dashboard.activeRequestsEmpty}
+            message={messages.dashboard.activeRequestsEmptyHint}
+          />
         )}
       </div>
 

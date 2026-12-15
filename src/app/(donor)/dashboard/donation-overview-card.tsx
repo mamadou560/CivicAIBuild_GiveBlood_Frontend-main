@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, History } from "lucide-react";
+import { ChevronRight, HeartPulse, History } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DonationRecord, Donor } from "@/lib/api/donor";
@@ -9,6 +9,7 @@ import { messages } from "@/lib/i18n/messages";
 import { useDonations } from "@/lib/queries/donor";
 import { cn } from "@/lib/utils";
 import { cardDelayStyle, cardMotionClass } from "./card-motion";
+import { EmptyState, ErrorState } from "@/components/shared/query-states";
 
 const ML_PER_DONATION = 450;
 const LIVES_PER_DONATION = 3;
@@ -18,7 +19,7 @@ export interface DonationOverviewCardProps {
 }
 
 export function DonationOverviewCard({ donor }: DonationOverviewCardProps) {
-  const { data, isPending, isError } = useDonations(true);
+  const { data, isPending, isError, refetch } = useDonations(true);
   const total = donor.total_donations ?? 0;
   const totalMlDisplay = `${(total * ML_PER_DONATION).toLocaleString()} ml`;
   const livesDisplay = String(total * LIVES_PER_DONATION);
@@ -61,9 +62,7 @@ export function DonationOverviewCard({ donor }: DonationOverviewCardProps) {
         {isPending ? (
           <Skeleton className="h-36 w-full" />
         ) : isError ? (
-          <p className="rounded-lg bg-background px-3 py-10 text-center text-xs text-muted-foreground">
-            {messages.dashboard.chartEmpty}
-          </p>
+          <ErrorState onRetry={() => void refetch()} />
         ) : (
           <DonationYearChart donations={data ?? []} />
         )}
@@ -116,9 +115,13 @@ function DonationYearChart({ donations }: { donations: DonationRecord[] }) {
 
   if (!hasData) {
     return (
-      <p className="rounded-lg bg-background px-3 py-10 text-center text-xs text-muted-foreground">
-        {messages.dashboard.chartEmpty}
-      </p>
+      <EmptyState
+        className="h-full"
+        preview="bars"
+        icon={<HeartPulse aria-hidden className="size-5" />}
+        title={messages.pages.empty.donationsChartTitle}
+        message={messages.pages.empty.donationsChartBody}
+      />
     );
   }
 

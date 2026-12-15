@@ -17,6 +17,8 @@ import {
 import type { AdminStatsOverview } from "@/lib/api/admin";
 import { messages } from "@/lib/i18n/messages";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/query-states";
+import { BarChart3 } from "lucide-react";
 
 const FULFILLMENT_COLORS = {
   fulfilled: "#16a34a", // green-600
@@ -69,9 +71,13 @@ function ChartCard({
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <p className="flex h-full items-center justify-center rounded-lg bg-slate-50 px-3 py-12 text-center text-sm text-slate-500">
-      {message}
-    </p>
+    <EmptyState
+      className="h-full"
+      preview="bars"
+      icon={<BarChart3 aria-hidden className="size-5" />}
+      title={messages.pages.empty.chartTitle}
+      message={`${message} ${messages.pages.empty.chartBody}`}
+    />
   );
 }
 

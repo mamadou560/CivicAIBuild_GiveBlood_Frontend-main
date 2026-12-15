@@ -108,7 +108,7 @@ export function InboxView() {
       ) : inbox.isError ? (
         <ErrorState onRetry={() => void inbox.refetch()} />
       ) : visible.length === 0 ? (
-        <EmptyState message={items.length === 0 ? t.empty : t.emptyFiltered} />
+        <EmptyState preview="list" title={messages.pages.empty.inboxTitle} message={items.length === 0 ? t.empty : t.emptyFiltered} />
       ) : (
         <ul className="flex flex-col gap-3">
           {visible.map((item) => {
