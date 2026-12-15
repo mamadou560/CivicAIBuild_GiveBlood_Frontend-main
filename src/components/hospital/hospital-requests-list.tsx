@@ -41,7 +41,7 @@ const FILTERS: { value: StaffRequestListFilter; label: string }[] = [
 
 const PER_PAGE = 20;
 
-const cardClass = "card-accent rounded-xl border border-border bg-card shadow-sm";
+const cardClass = "rounded-xl border border-border bg-card shadow-sm";
 
 const secondaryActionClass =
   "h-11 border-border bg-card text-primary hover:bg-primary-subtle hover:text-primary-hover";

@@ -33,7 +33,7 @@ export function AdminInventoryHeatmap({
 
   return (
     <section
-      className="card-accent rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
+      className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
       aria-labelledby="admin-heatmap-title"
     >
       <header className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">

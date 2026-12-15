@@ -252,7 +252,7 @@ export function AdminRequestsPanel() {
         </p>
       </header>
 
-      <div className="card-accent grid grid-cols-1 gap-3 rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="admin-request-hospital">
             {messages.admin.requests.hospitalLabel}
@@ -355,7 +355,7 @@ export function AdminRequestsPanel() {
         </div>
       ) : null}
 
-      <div className="card-accent overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-slate-200">
+      <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-slate-200">
         {query.isPending && !query.data ? (
           <div className="space-y-2 p-4">
             <Skeleton className="h-10 w-full" />

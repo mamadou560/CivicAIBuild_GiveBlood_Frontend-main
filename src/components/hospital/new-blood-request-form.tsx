@@ -173,7 +173,7 @@ export function NewBloodRequestForm() {
 
       <div
         role="status"
-        className="card-accent flex gap-3 rounded-xl border border-border bg-card px-4 py-3 text-foreground shadow-sm"
+        className="flex gap-3 rounded-xl border border-border bg-card px-4 py-3 text-foreground shadow-sm"
       >
         <RadioTower aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
@@ -187,7 +187,7 @@ export function NewBloodRequestForm() {
       </div>
 
       <form
-        className="card-accent flex flex-col gap-8 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6"
+        className="flex flex-col gap-8 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6"
         onSubmit={onSubmit}
         noValidate
       >

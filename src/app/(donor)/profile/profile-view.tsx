@@ -109,7 +109,7 @@ function ProfileHeader({ donor }: { donor: Donor }) {
         )}
       </div>
 
-      <article className="card-accent flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+      <article className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
         <Row
           icon={<Phone aria-hidden className="size-4 text-muted-foreground" />}
           label={messages.profile.contactTitle}
@@ -160,7 +160,7 @@ function EligibilityCard({
     : messages.profile.nextEligibleNone;
 
   return (
-    <article className="card-accent flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+    <article className="flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex min-w-0 flex-col gap-1">
         <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {messages.profile.eligibilityTitle}

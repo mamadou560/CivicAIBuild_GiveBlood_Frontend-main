@@ -131,8 +131,6 @@
 
   --radius: 3px;
 
-  --accent-strip: #dc2626;
-
   /* The reference uses hairline borders, not shadows. Only overlays lift. */
   --elevation-1: none;
   --elevation-2: 0 1px 0 rgb(10 10 10 / 0.03);
@@ -204,8 +202,6 @@
   --series-1: #f43f5e;
   --series-2: #c79500;
   --series-3: #24b072;
-
-  --accent-strip: #dc2626;
 
   --elevation-1: none;
   --elevation-2: none;
@@ -341,59 +337,10 @@
   border: 1px solid var(--border);
 }
 
-/* Highlighted surface: neutral hairline, a faint rose wash, and accent strips
-   at two corners (see the card accent rules below). */
+/* Highlighted surface: rose hairline and a faint rose wash. */
 @utility surface-accent {
-  border: 1px solid var(--border);
+  border: 1px solid rgb(244 63 94 / 0.45);
   background: linear-gradient(165deg, rgb(244 63 94 / 0.11), rgb(244 63 94 / 0.02)), var(--card);
-}
-
-/* ---------- Card accent strips ----------
- * Cards keep their neutral hairline; a short rose strip sits on the top edge
- * and runs a little way down the left edge from the top-left corner.
- * Featured cards (surface-accent) carry strips at two opposite corners.
- * Cards with a coloured status rail on the left get the top strip only, so
- * the status colour is never painted over.
- * In the components layer, so utilities such as `absolute` still win.
- */
-@layer components {
-  .surface,
-  .surface-accent,
-  .card-accent {
-    position: relative;
-  }
-
-  .surface::before,
-  .surface-accent::before,
-  .card-accent::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    pointer-events: none;
-    background:
-      linear-gradient(var(--accent-strip), var(--accent-strip)) left top / 44px 2px no-repeat,
-      linear-gradient(var(--accent-strip), var(--accent-strip)) left top / 2px 100% no-repeat;
-  }
-
-  .surface-accent::before {
-    background:
-      linear-gradient(var(--accent-strip), var(--accent-strip)) left top / 64px 2px no-repeat,
-      linear-gradient(var(--accent-strip), var(--accent-strip)) left top / 2px 100% no-repeat,
-      linear-gradient(var(--accent-strip), var(--accent-strip)) right bottom / 64px 2px no-repeat,
-      linear-gradient(var(--accent-strip), var(--accent-strip)) right bottom / 2px 32px no-repeat;
-  }
-
-  .card-accent[class*="border-l-4"]::before,
-  .surface[class*="border-l-4"]::before {
-    background: linear-gradient(var(--accent-strip), var(--accent-strip)) 4px top / 44px 2px no-repeat;
-  }
-
-  /* overflow-hidden clips the border box; keep the strip inside the padding edge. */
-  .card-accent[class*="overflow-hidden"]::before,
-  .surface[class*="overflow-hidden"]::before {
-    inset: 0;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

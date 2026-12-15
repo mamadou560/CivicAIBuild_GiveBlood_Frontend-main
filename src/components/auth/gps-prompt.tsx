@@ -50,7 +50,7 @@ export function GpsPrompt({ onAllow, onSkip }: GpsPromptProps) {
   return (
     <section
       aria-labelledby="gps-prompt-title"
-      className="card-accent flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 text-center shadow-sm"
+      className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 text-center shadow-sm"
     >
       <span className="flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary">
         <MapPin aria-hidden className="size-6" />

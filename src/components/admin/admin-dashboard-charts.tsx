@@ -54,7 +54,7 @@ function ChartCard({
 }) {
   return (
     <section
-      className="card-accent flex min-h-72 flex-col rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
+      className="flex min-h-72 flex-col rounded-xl bg-card p-4 shadow-sm ring-1 ring-slate-200"
       aria-label={title}
     >
       <header className="mb-3">
