@@ -636,6 +636,28 @@ export type Database = {
           created_at: string;
         }[];
       };
+      donor_response_history: {
+        Args: Record<string, never>;
+        Returns: {
+          response_id: number;
+          request_id: number;
+          response_status: string;
+          responded_at: string | null;
+          arrived_at: string | null;
+          donated_at: string | null;
+          alerted_at: string;
+          blood_type: string;
+          urgency: "critical" | "urgent" | "routine";
+          request_status:
+            | "open"
+            | "partially_fulfilled"
+            | "fulfilled"
+            | "expired"
+            | "cancelled";
+          hospital_name: string;
+          hospital_city: string;
+        }[];
+      };
       donor_request_by_id: {
         Args: { p_request_id: number };
         Returns: {
