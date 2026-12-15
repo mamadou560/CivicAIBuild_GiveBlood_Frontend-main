@@ -27,9 +27,42 @@ const common = {
   viewAs: "View as",
 };
 
+/** Titles and next steps for sections that have nothing to show yet. */
+const empty = {
+  donationsChartTitle: "Your donation story starts here",
+  donationsChartBody:
+    "Each donation you make is added to this chart, so you can see your impact grow over the year.",
+  bloodGroupTitle: "Donor numbers are on the way",
+  bloodGroupBody:
+    "As donors in The Gambia register, you'll see how each blood type is represented.",
+  notificationsTitle: "You're all caught up",
+  notificationsBody:
+    "Alerts for nearby requests and updates about your donations will show up here.",
+  openInbox: "Open inbox",
+  stockTitle: "Stock levels not set yet",
+  stockBody: "Record units on hand for each blood type so shortages show up here and on the national map.",
+  openInventory: "Set stock levels",
+  activeTitle: "No open blood requests",
+  activeBody: "When you post a request, matching donors are alerted and their responses appear here in real time.",
+  scheduleTitle: "No donors scheduled today",
+  scheduleBody: "Donors who accept a request are listed here, from expected through to donation completed.",
+  requestsTitle: "No blood requests here",
+  chartTitle: "Not enough data yet",
+  chartBody: "This chart fills in as donors register and centres post requests.",
+  heatmapTitle: "No stock reported yet",
+  heatmapBody: "Once donation centres record their stock, shortages across the country appear here.",
+  historyTitle: "No responses yet",
+  inboxTitle: "Your inbox is empty",
+  activityTitle: "Quiet so far",
+  donationsTitle: "No donations recorded",
+  staffTitle: "No team members yet",
+  usersTitle: "No accounts found",
+};
+
 export const pageMessages = {
   range,
   common,
+  empty,
 
   history: {
     title: "Donation history",
@@ -141,6 +174,15 @@ export const pageMessages = {
       pregnancy: "Wait until a doctor has cleared you to donate.",
       interval: "Leave 3 months between donations so your body can recover.",
     },
+    tipsTitle: "Before you donate",
+    tips: [
+      "Eat a proper meal in the three hours before you donate.",
+      "Drink plenty of water the day before and on the day.",
+      "Get a good night's sleep.",
+      "Bring a photo ID.",
+      "Plan for about an hour. Giving blood itself takes around ten minutes.",
+    ],
+    tipsFooter: "One donation can help save up to three lives.",
     eligibleTitle: "You can likely donate",
     eligibleBody:
       "Nothing here stops you from giving blood. Staff will confirm with a quick check when you arrive.",

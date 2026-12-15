@@ -3,6 +3,7 @@
  * for future locales (Wolof, Mandinka, Fula). Never inline user-facing
  * copy in components — add it here and reference by key.
  */
+import { homeMessages } from "./messages-home";
 import { pageMessages } from "./messages-pages";
 
 export const messages = {
@@ -849,4 +850,5 @@ export const messages = {
     },
   },
   pages: pageMessages,
+  home: homeMessages,
 } as const;
