@@ -34,6 +34,7 @@ import { messages } from "@/lib/i18n/messages";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -360,9 +361,8 @@ function RegisterPageInner() {
                 description={messages.auth.passwordHelper}
                 error={form.formState.errors.password?.message}
               >
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   autoComplete="new-password"
                   className="h-11"
                   aria-invalid={

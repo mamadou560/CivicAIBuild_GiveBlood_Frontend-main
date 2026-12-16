@@ -59,6 +59,34 @@ export async function signUpDonorWithEmail(
   return data;
 }
 
+/** Where password-reset links land: the callback exchanges the code, then opens /reset-password. */
+export function passwordResetRedirectTo(): string {
+  return `${appOrigin()}/auth/callback?next=/reset-password`;
+}
+
+/**
+ * Email a password-reset link. Resolves the same way whether or not the email
+ * is registered, so the form cannot be used to discover accounts.
+ */
+export async function sendDonorPasswordReset(email: string): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    email.trim().toLowerCase(),
+    { redirectTo: passwordResetRedirectTo() },
+  );
+  if (error) throw error;
+}
+
+/** Set a new password for the signed-in (recovery) session. */
+export async function updateDonorPassword(password: string): Promise<Session> {
+  const supabase = createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) throw new Error("No session after password update");
+  return data.session;
+}
+
 export async function signInDonorWithPassword(email: string, password: string) {
   const supabase = createClient();
   const { data, error } = await supabase.auth.signInWithPassword({

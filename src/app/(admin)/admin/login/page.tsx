@@ -9,6 +9,7 @@ import { Droplets, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useAdminAuth } from "@/lib/auth/admin-auth-context";
 import { messages } from "@/lib/i18n/messages";
@@ -147,9 +148,8 @@ function AdminLoginInner() {
           <Label htmlFor="admin-password">
             {messages.admin.login.passwordLabel}
           </Label>
-          <Input
+          <PasswordInput
             id="admin-password"
-            type="password"
             autoComplete="off"
             readOnly={!passwordReady}
             onFocus={() => setPasswordReady(true)}

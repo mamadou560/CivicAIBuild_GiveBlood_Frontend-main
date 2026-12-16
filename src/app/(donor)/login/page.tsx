@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import { toAuthUiError } from "@/lib/supabase/auth-errors";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { cn } from "@/lib/utils";
 
 const loginSchema = z.object({
@@ -98,6 +99,7 @@ function LoginPageInner() {
 
   const emailError = form.formState.errors.email?.message;
   const passwordError = form.formState.errors.password?.message;
+  const typedEmail = useWatch({ control: form.control, name: "email" });
 
   return (
     <section className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-8">
@@ -158,10 +160,17 @@ function LoginPageInner() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">{messages.auth.passwordLabel}</Label>
-          <Input
+          <div className="flex items-baseline justify-between gap-3">
+            <Label htmlFor="password">{messages.auth.passwordLabel}</Label>
+            <Link
+              href={forgotHref(typedEmail)}
+              className="text-sm font-medium text-primary transition-colors hover:text-primary-hover"
+            >
+              {messages.auth.forgotPasswordLink}
+            </Link>
+          </div>
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             className="h-11 bg-card aria-invalid:border-border aria-invalid:ring-0"
             aria-invalid={Boolean(passwordError) || undefined}
@@ -216,6 +225,14 @@ function sanitizeRedirect(value: string | null): string | null {
   if (!value.startsWith("/") || value.startsWith("//")) return null;
   if (value.startsWith("/login")) return null;
   return value;
+}
+
+/** Carry a typed email over to the reset form. */
+function forgotHref(typed: string | undefined): string {
+  const parsed = emailSchema.safeParse(typed ?? "");
+  return parsed.success
+    ? `/forgot-password?email=${encodeURIComponent(parsed.data)}`
+    : "/forgot-password";
 }
 
 function sanitizePrefillEmail(value: string | null): string | null {

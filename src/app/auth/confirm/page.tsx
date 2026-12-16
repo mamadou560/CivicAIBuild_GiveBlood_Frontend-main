@@ -23,8 +23,16 @@ export default function AuthConfirmPage() {
     const errorDescription =
       hashParams.get("error_description") ?? query.get("error_description") ?? "";
 
+    const isReset =
+      hashParams.get("type") === "recovery" ||
+      query.get("next") === "/reset-password";
+
     void (async () => {
       if (error) {
+        if (isReset) {
+          router.replace("/reset-password?error=invalid");
+          return;
+        }
         const expired = /expir/i.test(`${error} ${errorDescription}`);
         router.replace(
           expired ? "/verify-email?error=expired" : "/verify-email?error=invalid",
@@ -38,6 +46,12 @@ export default function AuthConfirmPage() {
           access_token: accessToken,
           refresh_token: refreshToken,
         });
+        if (isReset) {
+          router.replace(
+            sessionError ? "/reset-password?error=invalid" : "/reset-password",
+          );
+          return;
+        }
         router.replace(
           sessionError
             ? "/verify-email?error=invalid"
@@ -46,7 +60,9 @@ export default function AuthConfirmPage() {
         return;
       }
 
-      router.replace("/verify-email?error=invalid");
+      router.replace(
+        isReset ? "/reset-password?error=invalid" : "/verify-email?error=invalid",
+      );
     })();
   }, [router]);
 

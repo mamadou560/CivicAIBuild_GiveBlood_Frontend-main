@@ -10,6 +10,7 @@ import { Droplets, Loader2 } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useStaffAuth } from "@/lib/auth/staff-auth-context";
@@ -156,9 +157,8 @@ function HospitalLoginInner() {
             <Label htmlFor="staff-password">
               {messages.hospital.login.passwordLabel}
             </Label>
-            <Input
+            <PasswordInput
               id="staff-password"
-              type="password"
               autoComplete="off"
               readOnly={!passwordReady}
               onFocus={() => setPasswordReady(true)}
