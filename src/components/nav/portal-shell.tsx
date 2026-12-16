@@ -13,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useAlertWaveHeartbeat } from "@/lib/alerts/use-wave-heartbeat";
 import { messages } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
@@ -149,6 +150,7 @@ export function PortalShell({
 }: PortalShellProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  useAlertWaveHeartbeat();
 
   return (
     <div className="min-h-dvh">

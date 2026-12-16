@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ActiveRequestRow } from "@/components/donor/active-request-row";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAlertWaveHeartbeat } from "@/lib/alerts/use-wave-heartbeat";
 import { messages } from "@/lib/i18n/messages";
 import { donorKeys, useActiveRequests } from "@/lib/queries/donor";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ const DASHBOARD_PREVIEW_COUNT = 3;
 export function ActiveRequests() {
   const queryClient = useQueryClient();
   const { data, isPending, isError, isFetching } = useActiveRequests();
+  useAlertWaveHeartbeat();
   const preview = data?.slice(0, DASHBOARD_PREVIEW_COUNT) ?? [];
 
   return (

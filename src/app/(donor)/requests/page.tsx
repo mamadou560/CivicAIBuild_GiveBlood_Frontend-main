@@ -8,6 +8,7 @@ import { ActiveRequestRow } from "@/components/donor/active-request-row";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RequireAuth } from "@/lib/auth/require-auth";
+import { useAlertWaveHeartbeat } from "@/lib/alerts/use-wave-heartbeat";
 import { messages } from "@/lib/i18n/messages";
 import { donorKeys, useActiveRequests } from "@/lib/queries/donor";
 
@@ -22,6 +23,7 @@ export default function RequestsPage() {
 function RequestsContent() {
   const queryClient = useQueryClient();
   const { data, isPending, isError, isFetching } = useActiveRequests();
+  useAlertWaveHeartbeat();
 
   return (
     <div className="dashboard-surface min-h-full">
