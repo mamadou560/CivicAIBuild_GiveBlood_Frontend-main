@@ -67,6 +67,12 @@ const STATUS_OPTIONS: BloodRequestStatus[] = [
   "cancelled",
 ];
 
+// Requests still collecting donors (alert waves may still go out).
+const CANCELLABLE_STATUSES: ReadonlySet<string> = new Set<BloodRequestStatus>([
+  "open",
+  "partially_fulfilled",
+]);
+
 const URGENCY_OPTIONS: Urgency[] = ["critical", "urgent", "routine"];
 
 const columnHelper = legacyCreateColumnHelper<AdminBloodRequest>();
@@ -209,14 +215,20 @@ export function AdminRequestsPanel() {
                 id: "actions",
                 header: messages.admin.requests.colActions,
                 cell: ({ row }) => {
-                  const canCancel = row.original.status === "open";
+                  if (!CANCELLABLE_STATUSES.has(row.original.status ?? "")) {
+                    return (
+                      <span className="text-muted-foreground" aria-hidden>
+                        —
+                      </span>
+                    );
+                  }
                   return (
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       className="h-9"
-                      disabled={!canCancel || cancelMutation.isPending}
+                      disabled={cancelMutation.isPending}
                       onClick={() => setConfirmRequest(row.original)}
                     >
                       {messages.admin.requests.cancel}
