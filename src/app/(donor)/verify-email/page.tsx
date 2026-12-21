@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Droplets, Loader2 } from "lucide-react";
+import { Droplets, Loader2, MailWarning } from "lucide-react";
 
 import { useAuth } from "@/lib/auth/auth-context";
 import { completePendingDonorProfile } from "@/lib/auth/pending-donor";
@@ -13,9 +13,11 @@ import {
   getSession,
   isEmailConfirmed,
   resendDonorVerificationEmail,
+  verifyDonorEmailCode,
 } from "@/lib/supabase/auth";
 import { toAuthUiError } from "@/lib/supabase/auth-errors";
-import { buttonVariants } from "@/components/ui/button";
+import type { Session } from "@supabase/supabase-js";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -57,6 +59,8 @@ function VerifyEmailInner() {
   const emailFromQuery = searchParams.get("email") ?? "";
 
   const [email, setEmail] = React.useState(emailFromQuery);
+  const [code, setCode] = React.useState("");
+  const [checkingCode, setCheckingCode] = React.useState(false);
   const [resending, setResending] = React.useState(false);
   const [completing, setCompleting] = React.useState(status === "verified");
   const [banner, setBanner] = React.useState<string | null>(() => {
@@ -68,6 +72,33 @@ function VerifyEmailInner() {
   });
   const [tone, setTone] = React.useState<"error" | "success">(
     status === "verified" ? "success" : "error",
+  );
+
+  /** Create the donors row from the saved sign-up, then open the dashboard. */
+  const finish = React.useCallback(
+    async (session: Session, isCancelled: () => boolean = () => false) => {
+      setCompleting(true);
+      setTone("success");
+      setBanner(messages.auth.verifyEmailSuccess);
+
+      try {
+        const donor = await completePendingDonorProfile(session.user.id);
+        if (isCancelled()) return;
+        if (donor) {
+          login(donor);
+          router.replace("/dashboard");
+          return;
+        }
+        router.replace("/register?complete=1");
+      } catch (error) {
+        if (isCancelled()) return;
+        const uiError = toAuthUiError(error);
+        setCompleting(false);
+        setTone("error");
+        setBanner(uiError.message);
+      }
+    },
+    [login, router],
   );
 
   React.useEffect(() => {
@@ -91,32 +122,38 @@ function VerifyEmailInner() {
         return;
       }
 
-      setCompleting(true);
-      setTone("success");
-      setBanner(messages.auth.verifyEmailSuccess);
-
-      try {
-        const donor = await completePendingDonorProfile(session.user.id);
-        if (cancelled) return;
-        if (donor) {
-          login(donor);
-          router.replace("/dashboard");
-          return;
-        }
-        router.replace("/register?complete=1");
-      } catch (error) {
-        if (cancelled) return;
-        const uiError = toAuthUiError(error);
-        setCompleting(false);
-        setTone("error");
-        setBanner(uiError.message);
-      }
+      await finish(session, () => cancelled);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [status, errorKind, login, router]);
+  }, [status, errorKind, finish]);
+
+  const handleVerifyCode = async () => {
+    const nextEmail = email.trim().toLowerCase();
+    const nextCode = code.replace(/\s+/g, "");
+    if (!nextEmail || !nextCode) {
+      setTone("error");
+      setBanner(messages.auth.verifyCodeMissing);
+      return;
+    }
+    setCheckingCode(true);
+    try {
+      const session = await verifyDonorEmailCode(nextEmail, nextCode);
+      await finish(session);
+    } catch (error) {
+      const uiError = toAuthUiError(error);
+      setTone("error");
+      setBanner(
+        uiError.code === "OTP_EXPIRED" || uiError.code === "OTP_INVALID"
+          ? messages.auth.verifyCodeInvalid
+          : uiError.message,
+      );
+    } finally {
+      setCheckingCode(false);
+    }
+  };
 
   const handleResend = async () => {
     const nextEmail = email.trim().toLowerCase();
@@ -178,42 +215,95 @@ function VerifyEmailInner() {
           {messages.auth.verifyEmailSuccess}
         </p>
       ) : (
-        <form
-          className="flex flex-col gap-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleResend();
-          }}
-        >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="verify-email">{messages.auth.emailLabel}</Label>
-            <Input
-              id="verify-email"
-              type="email"
-              autoComplete="email"
-              className="h-11"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </div>
-          <button
-            type="submit"
-            className={cn(
-              buttonVariants({ variant: "default" }),
-              "h-11 bg-primary text-primary-foreground hover:bg-primary/90",
-            )}
-            disabled={resending}
+        <>
+          <form
+            className="flex flex-col gap-5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleVerifyCode();
+            }}
           >
-            {resending ? (
-              <>
-                <Loader2 aria-hidden className="mr-2 size-4 animate-spin" />
-                Sending…
-              </>
-            ) : (
-              messages.auth.resendVerification
-            )}
-          </button>
-        </form>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="verify-email">{messages.auth.emailLabel}</Label>
+              <Input
+                id="verify-email"
+                type="email"
+                autoComplete="email"
+                className="h-11"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="verify-code">{messages.auth.verifyCodeLabel}</Label>
+              <Input
+                id="verify-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9 ]*"
+                maxLength={12}
+                aria-describedby="verify-code-helper"
+                className="h-11 text-lg tracking-[0.3em]"
+                value={code}
+                onChange={(event) =>
+                  setCode(event.target.value.replace(/[^0-9 ]/g, ""))
+                }
+              />
+              <p id="verify-code-helper" className="text-xs text-slate-500">
+                {messages.auth.verifyCodeHelper}
+              </p>
+            </div>
+            <button
+              type="submit"
+              className={cn(
+                buttonVariants({ variant: "default" }),
+                "h-11 bg-primary text-primary-foreground hover:bg-primary/90",
+              )}
+              disabled={checkingCode}
+            >
+              {checkingCode ? (
+                <>
+                  <Loader2 aria-hidden className="mr-2 size-4 animate-spin" />
+                  {messages.auth.verifyCodeChecking}
+                </>
+              ) : (
+                messages.auth.verifyCodeSubmit
+              )}
+            </button>
+          </form>
+
+          <div className="flex gap-3 rounded-xl bg-muted/60 p-4 ring-1 ring-border">
+            <MailWarning aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-600" />
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-medium text-foreground">
+                {messages.auth.spamTitle}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {messages.auth.spamBody}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-slate-600">{messages.auth.resendPrompt}</p>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              disabled={resending}
+              onClick={() => void handleResend()}
+            >
+              {resending ? (
+                <>
+                  <Loader2 aria-hidden className="mr-2 size-4 animate-spin" />
+                  Sending…
+                </>
+              ) : (
+                messages.auth.resendVerification
+              )}
+            </Button>
+          </div>
+        </>
       )}
 
       <p className="text-center text-sm text-slate-500">

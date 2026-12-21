@@ -47,5 +47,14 @@ enable_signup = true
 enable_confirmations = true
 double_confirm_changes = true
 
+# Branded templates (also paste them into the hosted project's Email Templates).
+[auth.email.template.confirmation]
+subject = "Your GiveBlood verification code: {{ .Token }}"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your GiveBlood password"
+content_path = "./supabase/templates/recovery.html"
+
 [functions.send-alert-email]
 verify_jwt = true

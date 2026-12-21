@@ -115,6 +115,23 @@ export async function resendDonorVerificationEmail(email: string) {
   if (error) throw error;
 }
 
+/**
+ * Confirm a sign-up with the one-time code printed in the verification email
+ * (fallback for when the link is blocked, e.g. in a spam folder). Using either
+ * the code or the link spends the same token.
+ */
+export async function verifyDonorEmailCode(email: string, code: string): Promise<Session> {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: email.trim().toLowerCase(),
+    token: code.replace(/\s+/g, ""),
+    type: "email",
+  });
+  if (error) throw error;
+  if (!data.session) throw new Error("No session after email verification");
+  return data.session;
+}
+
 export async function signOutDonor() {
   const supabase = createClient();
   const { error } = await supabase.auth.signOut();

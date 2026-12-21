@@ -61,6 +61,7 @@ export async function sendResendEmail(
   subject: string,
   text: string,
   config?: AlertEmailConfig,
+  html?: string,
 ): Promise<string> {
   const resolved = config ?? getAlertEmailConfig();
   if (!resolved) {
@@ -80,6 +81,7 @@ export async function sendResendEmail(
         to: [to],
         subject,
         text,
+        ...(html ? { html } : {}),
       }),
       signal: AbortSignal.timeout(15_000),
     });
@@ -158,6 +160,7 @@ export async function sendSmtpEmail(
   subject: string,
   text: string,
   config?: SmtpEmailConfig,
+  html?: string,
 ): Promise<string> {
   const resolved = config ?? getSmtpEmailConfig();
   if (!resolved) {
@@ -189,6 +192,7 @@ export async function sendSmtpEmail(
       to,
       subject,
       text,
+      ...(html ? { html } : {}),
     });
     return info.messageId || "smtp";
   } catch (err) {

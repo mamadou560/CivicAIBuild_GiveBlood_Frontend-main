@@ -29,9 +29,59 @@ function shortHospital(name: string): string {
   return `${trimmed.slice(0, 31)}`;
 }
 
+/** Sentence case: all-caps subjects are a common spam signal. */
 export function emergencyAlertSubject(input: EmergencyAlertInput): string {
-  const tag = input.urgency === "routine" ? "REQUEST" : "URGENT";
+  const tag = input.urgency === "routine" ? "Blood request" : "Urgent";
   return `${tag}: ${input.bloodType} blood needed at ${shortHospital(input.hospitalName)}`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function emailButton(href: string, label: string, primary: boolean): string {
+  const bg = primary ? "#dc2626" : "#ffffff";
+  const fg = primary ? "#ffffff" : "#0f172a";
+  const border = primary ? "#dc2626" : "#cbd5e1";
+  return `<a href="${escapeHtml(href)}" style="display:block;margin:0 0 10px 0;padding:13px 18px;border:1px solid ${border};border-radius:8px;background:${bg};color:${fg};font-size:15px;font-weight:bold;text-align:center;text-decoration:none;">${escapeHtml(label)}</a>`;
+}
+
+/**
+ * HTML version of the alert, sent alongside the plain text (text-only bulk
+ * mail scores worse with spam filters). Same signed one-tap reply links.
+ */
+export function emergencyAlertEmailHtml(input: EmergencyAlertInput): string {
+  const token = createReplyToken(input.donorId, input.requestId);
+  const details = `${alertAppOrigin()}/requests/${input.requestId}`;
+  const hospital = escapeHtml(input.hospitalName.trim());
+  const city = escapeHtml(input.city);
+  const blood = escapeHtml(input.bloodType);
+  const urgency =
+    input.urgency === "critical" ? "Critical" : input.urgency === "urgent" ? "Urgent" : "Routine";
+  return `<!DOCTYPE html>
+<html lang="en"><body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:24px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
+<tr><td style="padding:28px 28px 12px 28px;">
+<p style="margin:0 0 16px 0;font-size:15px;font-weight:bold;color:#dc2626;">GiveBlood Gambia</p>
+<h1 style="margin:0 0 8px 0;font-size:20px;line-height:1.3;">${blood} blood is needed</h1>
+<p style="margin:0 0 4px 0;font-size:15px;line-height:1.5;color:#334155;">${hospital}, ${city}</p>
+<p style="margin:0 0 20px 0;font-size:14px;color:#64748b;">Priority: ${urgency}</p>
+<p style="margin:0 0 12px 0;font-size:15px;font-weight:bold;">Can you donate?</p>
+${emailButton(replyLink(token, "accepted"), "Yes, I can come", true)}
+${emailButton(replyLink(token, "declined"), "Not this time", false)}
+<p style="margin:12px 0 20px 0;font-size:14px;"><a href="${escapeHtml(details)}" style="color:#dc2626;">See the request details</a></p>
+</td></tr>
+<tr><td style="padding:16px 28px 24px 28px;border-top:1px solid #e2e8f0;">
+<p style="margin:0;font-size:12px;line-height:1.5;color:#64748b;">You get this email because you registered as a blood donor with GiveBlood Gambia and chose email alerts. To pause alerts, turn off availability in your donor profile.</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>`;
 }
 
 export function emergencyAlertBody(input: EmergencyAlertInput): string {
@@ -61,6 +111,7 @@ async function deliverEmail(
   to: string,
   subject: string,
   body: string,
+  html?: string,
 ): Promise<{ status: "sent" | "failed"; providerId: string | null; error?: string }> {
   const errors: string[] = [];
 
@@ -77,7 +128,7 @@ async function deliverEmail(
   const smtp = getSmtpEmailConfig();
   if (smtp) {
     try {
-      const id = await sendSmtpEmail(to, subject, body, smtp);
+      const id = await sendSmtpEmail(to, subject, body, smtp, html);
       return { status: "sent", providerId: id };
     } catch (err) {
       errors.push(err instanceof Error ? err.message : "Send failed");
@@ -92,7 +143,7 @@ async function deliverEmail(
       const id = await sendResendEmail(to, subject, body, {
         ...resend,
         from: resendFromAddress(resend.from),
-      });
+      }, html);
       return { status: "sent", providerId: id };
     } catch (err) {
       errors.push(err instanceof Error ? err.message : "Send failed");
@@ -121,7 +172,7 @@ export async function sendEmergencyAlerts(
   const to = input.email?.trim().toLowerCase() ?? "";
 
   const result = to
-    ? await deliverEmail(to, subject, emergencyAlertEmailText(input))
+    ? await deliverEmail(to, subject, emergencyAlertEmailText(input), emergencyAlertEmailHtml(input))
     : {
         status: "failed" as const,
         providerId: null,

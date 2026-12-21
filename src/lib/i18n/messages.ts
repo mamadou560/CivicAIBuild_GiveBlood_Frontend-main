@@ -75,18 +75,29 @@ export const messages = {
     passwordHelper: "At least 8 characters.",
     invalidCredentials: "Email or password is incorrect.",
     emailNotConfirmed:
-      "Verify your email before signing in. Check your inbox for the link.",
+      "Verify your email before signing in. Use the link or the code in the email we sent you.",
     verifyEmailTitle: "Verify your email",
     verifyEmailBody:
-      "We sent a verification link to your email. Open it to activate your account.",
+      "We sent you an email with a verification link and a code. Click the link, or type the code below.",
+    verifyCodeLabel: "Verification code",
+    verifyCodeHelper: "The number code shown in the email.",
+    verifyCodeSubmit: "Verify",
+    verifyCodeChecking: "Checking…",
+    verifyCodeInvalid: "That code is wrong or has expired. Check the latest email, or send a new one.",
+    verifyCodeMissing: "Enter your email and the code from the email.",
+    spamTitle: "Can't find the email?",
+    spamBody:
+      "Look in your Spam or Junk folder for an email from GiveBlood. If it's there, mark it as \"Not spam\" so blood request alerts reach your inbox. Links in spam are switched off, but you can still type the code.",
+    resendPrompt: "Didn't get it, or the code expired?",
     resendVerification: "Resend verification email",
-    resendVerificationSent: "Verification email sent. Check your inbox.",
+    resendVerificationSent:
+      "New email sent with a fresh link and code. Check your inbox and Spam folder.",
     verifyEmailExpired:
-      "That verification link expired or was already used. Request a new email and open it on this computer.",
+      "That verification link expired or was already used. If you already verified, sign in. Otherwise send a new email below and use its link or code.",
     verifyEmailInvalid:
-      "That verification link expired or was already used. Request a new email and open it on this computer.",
+      "That verification link expired or was already used. If you already verified, sign in. Otherwise send a new email below and use its link or code.",
     verifyEmailSuccess: "Email verified. Setting up your account…",
-    verifyEmailMissing: "Enter the email you registered with to resend the link.",
+    verifyEmailMissing: "Enter the email you registered with to send a new email.",
     showPassword: "Show password",
     hidePassword: "Hide password",
     forgotPasswordLink: "Forgot password?",
