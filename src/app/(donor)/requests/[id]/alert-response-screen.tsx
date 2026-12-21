@@ -1,18 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock, Info, MapPin, Phone, Siren } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Info,
+  Loader2,
+  MapPin,
+  Navigation,
+  Phone,
+  Siren,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { BloodTypeBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/errors";
-import type { BloodTypeWithAny, DonorRequestView, Urgency } from "@/lib/api/donor";
+import type { BloodTypeWithAny, Urgency } from "@/lib/api/donor";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/auth-context";
 import { messages } from "@/lib/i18n/messages";
-import { useDonorRequest, useRespondToRequest } from "@/lib/queries/donor";
+import {
+  useDonorRequest,
+  useMarkEnRoute,
+  useRespondToRequest,
+} from "@/lib/queries/donor";
+import type { DonorRequestDetail } from "@/lib/supabase/donor-queries";
 
 import { HospitalMap } from "./hospital-map";
 
@@ -44,7 +59,7 @@ export function AlertResponseScreen({ requestId }: AlertResponseScreenProps) {
   return <AlertResponseContent request={request} />;
 }
 
-function AlertResponseContent({ request }: { request: DonorRequestView }) {
+function AlertResponseContent({ request }: { request: DonorRequestDetail }) {
   const { donor } = useAuth();
   const urgency: Urgency = (request.urgency ?? "routine") as Urgency;
   const { banner, Icon: UrgencyIcon } = URGENCY_STYLES[urgency];
@@ -69,6 +84,7 @@ function AlertResponseContent({ request }: { request: DonorRequestView }) {
           : null;
 
   const mutation = useRespondToRequest(request.id ?? 0);
+  const enRoute = useMarkEnRoute(request.id ?? 0);
 
   const handleRespond = (status: "accepted" | "declined") => {
     mutation.mutate(status, {
@@ -128,6 +144,20 @@ function AlertResponseContent({ request }: { request: DonorRequestView }) {
           <AcceptedPanel
             contactName={request.contact_name}
             contactPhone={request.contact_phone}
+            enRouteAt={request.my_en_route_at}
+            checkedIn={Boolean(request.my_arrived_at || request.my_donated_at)}
+            directionsHref={
+              typeof request.hospital_latitude === "number" &&
+              typeof request.hospital_longitude === "number"
+                ? `https://www.google.com/maps/dir/?api=1&destination=${request.hospital_latitude},${request.hospital_longitude}`
+                : null
+            }
+            enRoutePending={enRoute.isPending}
+            onEnRoute={() =>
+              enRoute.mutate(undefined, {
+                onError: () => toast.error(messages.request.enRouteError),
+              })
+            }
           />
         ) : respondedStatus === "declined" ? (
           <DeclinedPanel />
@@ -250,9 +280,19 @@ function ResponseActions({
 function AcceptedPanel({
   contactName,
   contactPhone,
+  enRouteAt,
+  checkedIn,
+  directionsHref,
+  enRoutePending,
+  onEnRoute,
 }: {
   contactName: string | null | undefined;
   contactPhone: string | null | undefined;
+  enRouteAt: string | null;
+  checkedIn: boolean;
+  directionsHref: string | null;
+  enRoutePending: boolean;
+  onEnRoute: () => void;
 }) {
   return (
     <div className="mt-auto flex flex-col gap-3 rounded-xl bg-green-50 p-4 ring-1 ring-green-200">
@@ -262,9 +302,51 @@ function AcceptedPanel({
           <p className="text-sm font-semibold text-green-900">
             {messages.request.acceptedTitle}
           </p>
-          <p className="text-sm text-green-800">{messages.request.acceptedBody}</p>
+          <p className="text-sm text-green-800">
+            {checkedIn
+              ? messages.request.arrivedNote
+              : enRouteAt
+                ? messages.request.enRouteDone(
+                    new Date(enRouteAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
+                  )
+                : messages.request.acceptedBody}
+          </p>
         </div>
       </div>
+      {!checkedIn && !enRouteAt ? (
+        <Button
+          type="button"
+          onClick={onEnRoute}
+          disabled={enRoutePending}
+          className="h-12 w-full bg-green-700 text-base font-semibold text-white hover:bg-green-700/90 disabled:bg-green-700/70"
+        >
+          {enRoutePending ? (
+            <>
+              <Loader2 aria-hidden className="mr-2 size-4 animate-spin" />
+              {messages.request.enRouteSending}
+            </>
+          ) : (
+            <>
+              <Navigation aria-hidden className="mr-2 size-4" />
+              {messages.request.enRouteCta}
+            </>
+          )}
+        </Button>
+      ) : null}
+      {!checkedIn && directionsHref ? (
+        <a
+          href={directionsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-green-800 ring-1 ring-green-300 transition-colors hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+        >
+          <MapPin aria-hidden className="size-4" />
+          {messages.request.directionsCta}
+        </a>
+      ) : null}
       {contactName && contactPhone && (
         <a
           href={`tel:${contactPhone}`}

@@ -40,6 +40,8 @@ const SECTION_RAIL: Record<ScheduleBucket, string> = {
 
 const STATUS_CLASS: Record<DonorResponseDisplayStatus, string> = {
   accepted: "bg-warning-light text-warning",
+  en_route: "bg-warning-light text-warning",
+  no_show: "bg-slate-100 text-muted-foreground",
   arrived: "bg-success-light text-success",
   donated: "bg-success-light text-success",
   declined: "bg-slate-100 text-muted-foreground",

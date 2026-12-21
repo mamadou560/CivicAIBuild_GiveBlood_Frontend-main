@@ -4,6 +4,7 @@ import {
   BarChart3,
   Building2,
   ClipboardList,
+  KeyRound,
   LayoutDashboard,
   UserCog,
   Users,
@@ -43,6 +44,11 @@ const NAV = [
     href: "/admin/users",
     label: messages.admin.nav.users,
     Icon: UserCog,
+  },
+  {
+    href: "/admin/account",
+    label: messages.admin.nav.account,
+    Icon: KeyRound,
   },
 ] as const;
 

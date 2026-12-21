@@ -4,6 +4,8 @@ import type { DonorResponseDisplayStatus } from "@/lib/supabase/staff-responses"
 
 const STYLES: Record<DonorResponseDisplayStatus, string> = {
   accepted: "bg-green-50 text-green-800 ring-green-200",
+  en_route: "bg-sky-50 text-sky-800 ring-sky-200",
+  no_show: "bg-slate-100 text-slate-700 ring-slate-200",
   arrived: "bg-sky-50 text-sky-800 ring-sky-200",
   donated: "bg-red-50 text-red-800 ring-red-200",
   declined: "bg-slate-100 text-slate-700 ring-slate-200",

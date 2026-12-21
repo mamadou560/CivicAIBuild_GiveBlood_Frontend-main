@@ -18,7 +18,9 @@ import {
   fetchActiveRequests,
   fetchDonations,
   fetchDonorRequest,
+  markDonorEnRoute,
   respondToDonorRequest,
+  type DonorRequestDetail,
   updateDonorAvailability,
   updateDonorProfile,
 } from "@/lib/supabase/donor-queries";
@@ -101,6 +103,21 @@ export function useRespondToRequest(id: number) {
       );
       queryClient.invalidateQueries({ queryKey: donorKeys.request(id) });
       queryClient.invalidateQueries({ queryKey: donorKeys.activeRequests });
+    },
+  });
+}
+
+export function useMarkEnRoute(id: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => markDonorEnRoute(id),
+    onSuccess: (enRouteAt) => {
+      queryClient.setQueryData<DonorRequestDetail | undefined>(
+        donorKeys.request(id),
+        (prev) => (prev ? { ...prev, my_en_route_at: enRouteAt } : prev),
+      );
+      queryClient.invalidateQueries({ queryKey: donorKeys.request(id) });
     },
   });
 }

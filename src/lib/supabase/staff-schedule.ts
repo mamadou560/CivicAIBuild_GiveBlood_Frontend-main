@@ -44,6 +44,8 @@ type ScheduleRow = {
   blood_request_id: number;
   status: "accepted" | "declined" | "no_response";
   responded_at: string | null;
+  en_route_at: string | null;
+  no_show_at: string | null;
   arrived_at: string | null;
   donated_at: string | null;
   donors: DonorJoin | DonorJoin[] | null;
@@ -74,7 +76,7 @@ function bucketFor(
   donatedAt: string | null,
   since: string,
 ): ScheduleBucket | null {
-  if (display === "accepted") return "expected";
+  if (display === "accepted" || display === "en_route") return "expected";
   if (display === "arrived") return "on_site";
   if (display === "donated" && donatedAt && donatedAt >= since) {
     return "completed";
@@ -96,7 +98,8 @@ export async function listStaffScheduleToday(
     .from("donor_responses")
     .select(
       `
-      id, blood_request_id, status, responded_at, arrived_at, donated_at,
+      id, blood_request_id, status, responded_at, en_route_at, no_show_at,
+      arrived_at, donated_at,
       donors (
         id, name, is_verified,
         blood_types ( code )

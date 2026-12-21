@@ -123,6 +123,8 @@ export type Database = {
           responded_at: string | null;
           arrived_at: string | null;
           donated_at: string | null;
+          en_route_at: string | null;
+          no_show_at: string | null;
           created_at: string;
         };
         Insert: {
@@ -133,6 +135,8 @@ export type Database = {
           responded_at?: string | null;
           arrived_at?: string | null;
           donated_at?: string | null;
+          en_route_at?: string | null;
+          no_show_at?: string | null;
           created_at?: string;
         };
         Update: {
@@ -413,6 +417,7 @@ export type Database = {
           provider_message_id: string | null;
           sent_at: string | null;
           delivered_at: string | null;
+          error_message: string | null;
           created_at: string;
         };
         Insert: {
@@ -435,6 +440,7 @@ export type Database = {
           provider_message_id?: string | null;
           sent_at?: string | null;
           delivered_at?: string | null;
+          error_message?: string | null;
           created_at?: string;
         };
         Update: {
@@ -457,6 +463,7 @@ export type Database = {
           provider_message_id?: string | null;
           sent_at?: string | null;
           delivered_at?: string | null;
+          error_message?: string | null;
           created_at?: string;
         };
         Relationships: [];
@@ -566,6 +573,29 @@ export type Database = {
       staff_mark_response_donated: {
         Args: { p_response_id: number };
         Returns: undefined;
+      };
+      staff_mark_response_no_show: {
+        Args: { p_response_id: number };
+        Returns: undefined;
+      };
+      staff_request_alert_deliveries: {
+        Args: { p_request_id: number };
+        Returns: {
+          donor_id: number;
+          channel: string;
+          status: string;
+          sent_at: string | null;
+          error_message: string | null;
+          created_at: string;
+        }[];
+      };
+      donor_mark_en_route: {
+        Args: { p_request_id: number };
+        Returns: string;
+      };
+      donor_respond_via_link: {
+        Args: { p_donor_id: number; p_request_id: number; p_status: string };
+        Returns: string;
       };
       staff_verify_donor: {
         Args: { p_donor_id: number; p_blood_type_code: string };
@@ -679,6 +709,9 @@ export type Database = {
           contact_phone: string | null;
           my_response: string | null;
           created_at: string;
+          my_en_route_at: string | null;
+          my_arrived_at: string | null;
+          my_donated_at: string | null;
         }[];
       };
       donor_respond_to_request: {

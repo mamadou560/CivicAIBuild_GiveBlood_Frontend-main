@@ -97,7 +97,11 @@ function useTabs() {
  */
 export function useDonorNavHidden() {
   const pathname = usePathname();
-  return pathname === "/" || pathname.startsWith("/requests/");
+  return (
+    pathname === "/" ||
+    pathname === "/respond" ||
+    pathname.startsWith("/requests/")
+  );
 }
 
 /** Mobile: floating glass tab bar. Hidden from md up (sidebar takes over). */

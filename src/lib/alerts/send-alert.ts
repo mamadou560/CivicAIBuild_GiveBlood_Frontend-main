@@ -7,6 +7,7 @@ import {
   sendSmtpEmail,
   sendViaSupabaseFunction,
 } from "@/lib/alerts/send-email";
+import { createReplyToken, replyLink } from "@/lib/alerts/response-link";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type AlertChannel = "email";
@@ -39,6 +40,20 @@ export function emergencyAlertBody(input: EmergencyAlertInput): string {
   return [
     `${tag}: ${input.bloodType} blood needed at ${shortHospital(input.hospitalName)}, ${input.city}.`,
     `Open this link to accept or decline: ${link}`,
+  ].join("\n\n");
+}
+
+/** Email text with signed one-tap reply links. Not stored: the log keeps emergencyAlertBody. */
+export function emergencyAlertEmailText(input: EmergencyAlertInput): string {
+  const tag = input.urgency === "routine" ? "REQUEST" : "URGENT";
+  const token = createReplyToken(input.donorId, input.requestId);
+  const details = `${alertAppOrigin()}/requests/${input.requestId}`;
+  return [
+    `${tag}: ${input.bloodType} blood needed at ${shortHospital(input.hospitalName)}, ${input.city}.`,
+    "Can you donate? Tap one:",
+    `YES, I can come:\n${replyLink(token, "accepted")}`,
+    `NO, not this time:\n${replyLink(token, "declined")}`,
+    `See the details: ${details}`,
   ].join("\n\n");
 }
 
@@ -106,7 +121,7 @@ export async function sendEmergencyAlerts(
   const to = input.email?.trim().toLowerCase() ?? "";
 
   const result = to
-    ? await deliverEmail(to, subject, body)
+    ? await deliverEmail(to, subject, emergencyAlertEmailText(input))
     : {
         status: "failed" as const,
         providerId: null,
@@ -124,6 +139,8 @@ export async function sendEmergencyAlerts(
     status: result.status,
     provider_message_id: result.providerId,
     sent_at: result.status === "sent" ? now : null,
+    error_message:
+      result.status === "failed" ? (result.error ?? "Send failed").slice(0, 500) : null,
   });
   if (error) {
     throw new Error(error.message);

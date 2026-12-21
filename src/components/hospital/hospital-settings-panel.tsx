@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Loader2, LogOut, RefreshCw } from "lucide-react";
 
+import { ChangePasswordCard } from "@/components/auth/change-password-card";
 import { PhoneInput } from "@/components/auth/phone-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,7 @@ import {
   updateStaffAccountSettings,
   updateStaffHospitalSettings,
 } from "@/lib/supabase/staff-settings";
+import { createStaffClient } from "@/lib/supabase/staff-client";
 
 const cardClass = "rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6";
 
@@ -348,6 +350,12 @@ export function HospitalSettingsPanel() {
             : messages.hospital.settings.accountSave}
         </Button>
       </form>
+
+      <ChangePasswordCard
+        email={staff.email}
+        getClient={createStaffClient}
+        className="xl:col-span-2"
+      />
 
       <div className={cn(cardClass, "flex flex-col gap-3 xl:col-span-2")}>
         <h2 className="text-lg font-semibold text-foreground">

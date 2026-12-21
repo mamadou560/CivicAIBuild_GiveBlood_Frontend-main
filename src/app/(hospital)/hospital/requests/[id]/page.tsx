@@ -5,7 +5,16 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Phone, RadioTower, RefreshCw } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  Mail,
+  MailCheck,
+  MailX,
+  Phone,
+  RadioTower,
+  RefreshCw,
+} from "lucide-react";
 
 import { UrgencyBadge, VerificationBadge } from "@/components/badges";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -19,10 +28,14 @@ import {
 } from "@/lib/supabase/staff-requests";
 import {
   fetchHospitalCoords,
+  listStaffAlertDeliveries,
   listStaffDonorResponses,
   markStaffResponseArrived,
   markStaffResponseDonated,
+  markStaffResponseNoShow,
+  summarizeDeliveries,
   summarizeResponses,
+  type AlertDelivery,
   type DonorResponseDisplayStatus,
   type StaffDonorResponse,
 } from "@/lib/supabase/staff-responses";
@@ -41,6 +54,8 @@ const REQUEST_RAIL: Record<StaffBloodRequest["urgency"], string> = {
 
 const RESPONSE_RAIL: Record<DonorResponseDisplayStatus, string> = {
   accepted: "border-l-4 border-l-warning",
+  en_route: "border-l-4 border-l-warning",
+  no_show: "border-l-4 border-l-border",
   arrived: "border-l-4 border-l-warning",
   donated: "border-l-4 border-l-success",
   declined: "border-l-4 border-l-border",
@@ -49,6 +64,8 @@ const RESPONSE_RAIL: Record<DonorResponseDisplayStatus, string> = {
 
 const RESPONSE_STATUS: Record<DonorResponseDisplayStatus, string> = {
   accepted: "bg-success-light text-success",
+  en_route: "bg-success-light text-success",
+  no_show: "bg-slate-100 text-muted-foreground",
   arrived: "bg-warning-light text-warning",
   donated: "bg-success-light text-success",
   declined: "bg-slate-100 text-muted-foreground",
@@ -98,6 +115,14 @@ export default function HospitalRequestDetailPage() {
     refetchIntervalInBackground: false,
   });
 
+  const deliveriesQuery = useQuery({
+    queryKey: ["hospital", "requests", requestId, "deliveries"],
+    queryFn: () => listStaffAlertDeliveries(requestId),
+    enabled: validId && Boolean(requestQuery.data),
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+  });
+
   const invalidate = async () => {
     await Promise.all([
       queryClient.invalidateQueries({
@@ -114,6 +139,25 @@ export default function HospitalRequestDetailPage() {
     mutationFn: markStaffResponseArrived,
     onSuccess: async () => {
       toast.success(messages.hospital.requests.arrivalSuccess);
+      await invalidate();
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === "CONFLICT") {
+        toast.error(messages.hospital.requests.conflictToast);
+        void invalidate();
+        return;
+      }
+      toast.error(messages.hospital.requests.actionError, {
+        description:
+          error instanceof Error ? error.message : messages.errors.genericBody,
+      });
+    },
+  });
+
+  const noShowMutation = useMutation({
+    mutationFn: markStaffResponseNoShow,
+    onSuccess: async () => {
+      toast.success(messages.hospital.requests.noShowSuccess);
       await invalidate();
     },
     onError: (error) => {
@@ -201,12 +245,15 @@ export default function HospitalRequestDetailPage() {
 
   const responses = responsesQuery.data ?? [];
   const stats = summarizeResponses(responses);
+  const deliveries = deliveriesQuery.data ?? new Map<number, AlertDelivery>();
   const busyId =
     arrivedMutation.isPending
       ? arrivedMutation.variables
       : donatedMutation.isPending
         ? donatedMutation.variables
-        : null;
+        : noShowMutation.isPending
+          ? noShowMutation.variables
+          : null;
 
   const bloodLabel =
     request.blood_type === "any"
@@ -327,6 +374,11 @@ export default function HospitalRequestDetailPage() {
                 <StatChip tone="success">
                   {messages.hospital.requests.statsAvailable(stats.available)}
                 </StatChip>
+                {stats.enRoute > 0 ? (
+                  <StatChip tone="success">
+                    {messages.hospital.requests.statsEnRoute(stats.enRoute)}
+                  </StatChip>
+                ) : null}
                 <StatChip tone="warning">
                   {messages.hospital.requests.statsArrived(stats.arrived)}
                 </StatChip>
@@ -339,9 +391,18 @@ export default function HospitalRequestDetailPage() {
                 <StatChip tone="warning">
                   {messages.hospital.requests.statsNoResponse(stats.noResponse)}
                 </StatChip>
+                {stats.noShow > 0 ? (
+                  <StatChip tone="neutral">
+                    {messages.hospital.requests.statsNoShow(stats.noShow)}
+                  </StatChip>
+                ) : null}
               </ul>
             ) : null}
           </div>
+
+          {deliveriesQuery.isSuccess ? (
+            <AlertDeliverySummary deliveries={deliveries} />
+          ) : null}
         </article>
 
         <div
@@ -437,7 +498,13 @@ export default function HospitalRequestDetailPage() {
                 key={row.id}
                 row={row}
                 busy={busyId === row.id}
+                delivery={
+                  deliveriesQuery.isSuccess
+                    ? (deliveries.get(row.donor_id) ?? null)
+                    : undefined
+                }
                 onArrive={() => arrivedMutation.mutate(row.id)}
+                onNoShow={() => noShowMutation.mutate(row.id)}
                 onDonate={() => donatedMutation.mutate(row.id)}
               />
             ))}
@@ -451,12 +518,17 @@ export default function HospitalRequestDetailPage() {
 function ResponseCard({
   row,
   busy,
+  delivery,
   onArrive,
+  onNoShow,
   onDonate,
 }: {
   row: StaffDonorResponse;
   busy: boolean;
+  /** undefined while loading or unavailable; null when no email was logged. */
+  delivery: AlertDelivery | null | undefined;
   onArrive: () => void;
+  onNoShow: () => void;
   onDonate: () => void;
 }) {
   const bloodLabel =
@@ -499,12 +571,31 @@ function ResponseCard({
               : "—"}
           </span>
         </p>
+        {delivery !== undefined || row.display_status === "en_route" ? (
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {delivery !== undefined ? <DeliveryNote delivery={delivery} /> : null}
+            {row.display_status === "en_route" && row.en_route_at ? (
+              <span>
+                {messages.hospital.requests.enRouteSince(
+                  new Date(row.en_route_at).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                )}
+              </span>
+            ) : null}
+            {row.display_status === "no_show" ? (
+              <span>{messages.hospital.requests.noShowHint}</span>
+            ) : null}
+          </p>
+        ) : null}
       </div>
       <div className="shrink-0 sm:w-auto">
         <ResponseAction
           status={row.display_status}
           busy={busy}
           onArrive={onArrive}
+          onNoShow={onNoShow}
           onDonate={onDonate}
         />
       </div>
@@ -516,28 +607,43 @@ function ResponseAction({
   status,
   busy,
   onArrive,
+  onNoShow,
   onDonate,
 }: {
   status: DonorResponseDisplayStatus;
   busy: boolean;
   onArrive: () => void;
+  onNoShow: () => void;
   onDonate: () => void;
 }) {
-  if (status === "accepted") {
+  if (status === "accepted" || status === "en_route" || status === "no_show") {
     return (
-      <Button
-        type="button"
-        variant="outline"
-        className={cn(secondaryActionClass, "w-full sm:w-auto")}
-        disabled={busy}
-        onClick={onArrive}
-      >
-        {busy ? (
-          <Loader2 aria-hidden className="size-4 animate-spin" />
-        ) : (
-          messages.hospital.requests.confirmArrival
-        )}
-      </Button>
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+        {status !== "no_show" ? (
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11 w-full text-muted-foreground hover:text-foreground sm:w-auto"
+            disabled={busy}
+            onClick={onNoShow}
+          >
+            {messages.hospital.requests.markNoShow}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          className={cn(secondaryActionClass, "w-full sm:w-auto")}
+          disabled={busy}
+          onClick={onArrive}
+        >
+          {busy ? (
+            <Loader2 aria-hidden className="size-4 animate-spin" />
+          ) : (
+            messages.hospital.requests.confirmArrival
+          )}
+        </Button>
+      </div>
     );
   }
 
@@ -567,6 +673,96 @@ function ResponseAction({
   }
 
   return null;
+}
+
+function AlertDeliverySummary({
+  deliveries,
+}: {
+  deliveries: Map<number, AlertDelivery>;
+}) {
+  const { sent, failed } = summarizeDeliveries(deliveries);
+  const total = sent + failed;
+
+  return (
+    <div
+      className={cn(
+        "mt-4 flex gap-3 rounded-lg border px-3 py-3",
+        failed > 0
+          ? "border-emergency/30 bg-emergency/5"
+          : "border-border bg-slate-50",
+      )}
+    >
+      {failed > 0 ? (
+        <MailX aria-hidden className="mt-0.5 size-5 shrink-0 text-emergency" />
+      ) : (
+        <Mail aria-hidden className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+      )}
+      <div className="min-w-0 text-sm">
+        <p className="font-semibold text-foreground">
+          {messages.hospital.requests.alertsTitle}
+          {total > 0 ? (
+            <span className="font-normal text-muted-foreground">
+              {" · "}
+              {messages.hospital.requests.alertsSummary(sent, failed)}
+            </span>
+          ) : null}
+        </p>
+        <p className="mt-0.5 text-muted-foreground">
+          {total === 0
+            ? messages.hospital.requests.alertsNone
+            : failed > 0
+              ? messages.hospital.requests.alertsFailedHint
+              : null}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function DeliveryNote({ delivery }: { delivery: AlertDelivery | null }) {
+  if (!delivery) {
+    return (
+      <span className="inline-flex items-center gap-1">
+        <Mail aria-hidden className="size-3.5" />
+        {messages.hospital.requests.alertNotSent}
+      </span>
+    );
+  }
+  if (delivery.status === "failed") {
+    return (
+      <span
+        className="inline-flex items-center gap-1 font-medium text-emergency"
+        title={delivery.error_message ?? undefined}
+      >
+        <MailX aria-hidden className="size-3.5" />
+        {messages.hospital.requests.alertFailed}
+        {delivery.error_message ? (
+          <span className="font-normal text-muted-foreground">
+            ({shortReason(delivery.error_message)})
+          </span>
+        ) : null}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1">
+      <MailCheck aria-hidden className="size-3.5 text-success" />
+      {messages.hospital.requests.alertSent}
+      {delivery.sent_at ? (
+        <span>
+          {new Date(delivery.sent_at).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function shortReason(message: string): string {
+  const oneLine = message.replace(/\s+/g, " ").trim();
+  return oneLine.length > 60 ? `${oneLine.slice(0, 59)}…` : oneLine;
 }
 
 function RequestStatusPill({ status }: { status: StaffBloodRequest["status"] }) {

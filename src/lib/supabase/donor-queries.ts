@@ -33,6 +33,16 @@ type DonorRequestRpcRow = {
   contact_phone: string | null;
   my_response: string | null;
   created_at: string;
+  my_en_route_at?: string | null;
+  my_arrived_at?: string | null;
+  my_donated_at?: string | null;
+};
+
+/** Request detail plus the donor’s own arrival progress (detail RPC only). */
+export type DonorRequestDetail = DonorRequestView & {
+  my_en_route_at: string | null;
+  my_arrived_at: string | null;
+  my_donated_at: string | null;
 };
 
 function donorCoordinates(donor: Donor): { lat: number; lon: number } {
@@ -179,7 +189,7 @@ export async function requireAuthenticatedDonor(): Promise<{
 
 export async function fetchDonorRequest(
   requestId: number,
-): Promise<DonorRequestView> {
+): Promise<DonorRequestDetail> {
   const { supabase, donor } = await requireAuthenticatedDonor();
   const { lat, lon } = donorCoordinates(donor);
 
@@ -196,7 +206,22 @@ export async function fetchDonorRequest(
     });
   }
 
-  return mapRpcToView(row, lat, lon);
+  return {
+    ...mapRpcToView(row, lat, lon),
+    my_en_route_at: row.my_en_route_at ?? null,
+    my_arrived_at: row.my_arrived_at ?? null,
+    my_donated_at: row.my_donated_at ?? null,
+  };
+}
+
+/** Tell the hospital the donor has set off. Idempotent; returns the timestamp. */
+export async function markDonorEnRoute(requestId: number): Promise<string> {
+  const { supabase } = await requireAuthenticatedDonor();
+  const { data, error } = await supabase.rpc("donor_mark_en_route", {
+    p_request_id: requestId,
+  });
+  if (error) mapRpcError(error);
+  return String(data);
 }
 
 export async function respondToDonorRequest(

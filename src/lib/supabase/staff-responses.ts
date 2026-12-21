@@ -11,6 +11,8 @@ export type DonorResponseBaseStatus =
 
 export type DonorResponseDisplayStatus =
   | DonorResponseBaseStatus
+  | "en_route"
+  | "no_show"
   | "arrived"
   | "donated";
 
@@ -21,6 +23,8 @@ export interface StaffDonorResponse {
   status: DonorResponseBaseStatus;
   display_status: DonorResponseDisplayStatus;
   responded_at: string | null;
+  en_route_at: string | null;
+  no_show_at: string | null;
   arrived_at: string | null;
   donated_at: string | null;
   donor_name: string;
@@ -46,13 +50,15 @@ type ResponseRow = {
   donor_id: number;
   status: DonorResponseBaseStatus;
   responded_at: string | null;
+  en_route_at: string | null;
+  no_show_at: string | null;
   arrived_at: string | null;
   donated_at: string | null;
   donors: DonorJoin | DonorJoin[] | null;
 };
 
 const RESPONSE_SELECT = `
-  id, blood_request_id, donor_id, status, responded_at, arrived_at, donated_at,
+  id, blood_request_id, donor_id, status, responded_at, en_route_at, no_show_at, arrived_at, donated_at,
   donors (
     id, name, is_verified, latitude, longitude,
     blood_types ( code )
@@ -74,11 +80,15 @@ function nestedCode(
 
 export function displayStatusFromRow(row: {
   status: DonorResponseBaseStatus;
+  en_route_at?: string | null;
+  no_show_at?: string | null;
   arrived_at: string | null;
   donated_at: string | null;
 }): DonorResponseDisplayStatus {
   if (row.donated_at) return "donated";
   if (row.arrived_at) return "arrived";
+  if (row.status === "accepted" && row.no_show_at) return "no_show";
+  if (row.status === "accepted" && row.en_route_at) return "en_route";
   return row.status;
 }
 
@@ -115,7 +125,7 @@ function mapResponse(
       ),
     );
     const shown = displayStatusFromRow(row);
-    if (shown === "accepted" || shown === "arrived") {
+    if (shown === "accepted" || shown === "en_route") {
       eta = etaMinutesFromDistance(distanceKm);
     }
   }
@@ -127,6 +137,8 @@ function mapResponse(
     status: row.status,
     display_status: displayStatusFromRow(row),
     responded_at: row.responded_at,
+    en_route_at: row.en_route_at,
+    no_show_at: row.no_show_at,
     arrived_at: row.arrived_at,
     donated_at: row.donated_at,
     donor_name: donor.name,
@@ -230,10 +242,57 @@ export async function markStaffResponseDonated(
   if (error) throw mapRpcError(error);
 }
 
+export async function markStaffResponseNoShow(
+  responseId: number,
+): Promise<void> {
+  const supabase = createStaffClient();
+  const { error } = await supabase.rpc("staff_mark_response_no_show", {
+    p_response_id: responseId,
+  });
+  if (error) throw mapRpcError(error);
+}
+
+export interface AlertDelivery {
+  donor_id: number;
+  status: "queued" | "sent" | "delivered" | "failed";
+  sent_at: string | null;
+  error_message: string | null;
+  created_at: string;
+}
+
+/** Latest emergency-alert delivery per donor for one request, keyed by donor id. */
+export async function listStaffAlertDeliveries(
+  requestId: number,
+): Promise<Map<number, AlertDelivery>> {
+  const supabase = createStaffClient();
+  const { data, error } = await supabase.rpc("staff_request_alert_deliveries", {
+    p_request_id: requestId,
+  });
+  if (error) throw mapRpcError(error);
+
+  const map = new Map<number, AlertDelivery>();
+  for (const row of (data ?? []) as AlertDelivery[]) {
+    map.set(Number(row.donor_id), row);
+  }
+  return map;
+}
+
+export function summarizeDeliveries(deliveries: Map<number, AlertDelivery>) {
+  let sent = 0;
+  let failed = 0;
+  for (const row of deliveries.values()) {
+    if (row.status === "failed") failed += 1;
+    else sent += 1;
+  }
+  return { sent, failed };
+}
+
 export function summarizeResponses(responses: StaffDonorResponse[]) {
   let available = 0;
   let declined = 0;
   let noResponse = 0;
+  let enRoute = 0;
+  let noShow = 0;
   let arrived = 0;
   let donated = 0;
 
@@ -248,6 +307,12 @@ export function summarizeResponses(responses: StaffDonorResponse[]) {
       case "no_response":
         noResponse += 1;
         break;
+      case "en_route":
+        enRoute += 1;
+        break;
+      case "no_show":
+        noShow += 1;
+        break;
       case "arrived":
         arrived += 1;
         break;
@@ -257,5 +322,5 @@ export function summarizeResponses(responses: StaffDonorResponse[]) {
     }
   }
 
-  return { available, declined, noResponse, arrived, donated };
+  return { available, declined, noResponse, enRoute, noShow, arrived, donated };
 }
