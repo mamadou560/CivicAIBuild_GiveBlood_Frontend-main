@@ -48,7 +48,8 @@ export async function POST() {
     if (!running) {
       lastRunAt = now;
       running = processDueAlertWaves()
-        .then((results) => results.length)
+        // A failed late-match sweep alerted nobody: don't make dashboards refetch.
+        .then((results) => results.filter((r) => !(r.lateMatch && r.skipped)).length)
         .finally(() => {
           running = null;
         });

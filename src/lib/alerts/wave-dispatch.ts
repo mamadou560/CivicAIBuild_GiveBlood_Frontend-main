@@ -36,6 +36,8 @@ export interface DispatchedWaveResult {
   waveNumber: 1 | 2 | 3;
   donorsAlerted: number;
   skipped?: string;
+  /** Donors matched after this wave went out (late registrants etc.). */
+  lateMatch?: boolean;
 }
 
 function nestedCode(
@@ -381,6 +383,99 @@ export async function scheduleAlertWaves(
   return wave1;
 }
 
+/**
+ * Alert donors who became matchable after a request's waves went out: new
+ * registrants, donors who added a blood group, or switched availability back
+ * on. Uses the same filters as the waves, within the radius already reached.
+ * Only donors whose response row this call inserts are emailed, so
+ * overlapping runs (cron + dashboard heartbeat) never double-send.
+ */
+async function alertLateDonors(
+  supabase: ServiceClient,
+): Promise<DispatchedWaveResult[]> {
+  const { data: open, error } = await supabase
+    .from("blood_requests")
+    .select("id, current_wave")
+    .in("status", ["open", "partially_fulfilled"])
+    .gt("expires_at", new Date().toISOString())
+    .gte("current_wave", 1);
+  if (error) throw new Error(error.message);
+
+  const results: DispatchedWaveResult[] = [];
+  for (const row of open ?? []) {
+    const waveNumber = Math.min(Math.max(row.current_wave, 1), 3) as 1 | 2 | 3;
+    try {
+      const ctx = await loadRequestContext(supabase, row.id);
+      if (!ctx) continue;
+
+      const candidates = await loadCandidates(supabase, row.id);
+      const ranked = rankDonorsForRequest(
+        candidates,
+        ctx.bloodType,
+        ctx.latitude,
+        ctx.longitude,
+        WAVE_RADIUS_KM[waveNumber],
+        haversineKm,
+      );
+      if (ranked.length === 0) continue;
+
+      const { data: inserted, error: insertError } = await supabase
+        .from("donor_responses")
+        .upsert(
+          ranked.map((donor) => ({
+            blood_request_id: row.id,
+            donor_id: donor.id,
+            status: "no_response" as const,
+          })) as never,
+          { onConflict: "blood_request_id,donor_id", ignoreDuplicates: true },
+        )
+        .select("donor_id");
+      if (insertError) throw new Error(insertError.message);
+
+      const newIds = new Set(
+        ((inserted ?? []) as Array<{ donor_id: number }>).map((r) => r.donor_id),
+      );
+      if (newIds.size === 0) continue;
+
+      const byId = new Map(candidates.map((c) => [c.id, c]));
+      for (const donorId of newIds) {
+        const full = byId.get(donorId);
+        if (!full) continue;
+        try {
+          await sendEmergencyAlerts({
+            donorId,
+            requestId: row.id,
+            email: await resolveDonorEmail(supabase, full),
+            phone: full.phone,
+            bloodType: ctx.bloodType,
+            hospitalName: ctx.hospitalName,
+            city: ctx.city,
+            urgency: ctx.urgency,
+          });
+        } catch {
+          // One donor's email/log failure must not block the rest.
+        }
+      }
+
+      results.push({
+        requestId: row.id,
+        waveNumber,
+        donorsAlerted: newIds.size,
+        lateMatch: true,
+      });
+    } catch (err) {
+      results.push({
+        requestId: row.id,
+        waveNumber,
+        donorsAlerted: 0,
+        lateMatch: true,
+        skipped: err instanceof Error ? err.message : "late_match_failed",
+      });
+    }
+  }
+  return results;
+}
+
 export async function processDueAlertWaves(): Promise<DispatchedWaveResult[]> {
   const supabase = createAdminClient();
   await supabase.rpc("cancel_stale_alert_waves");
@@ -405,6 +500,18 @@ export async function processDueAlertWaves(): Promise<DispatchedWaveResult[]> {
         skipped: err instanceof Error ? err.message : "dispatch_failed",
       });
     }
+  }
+
+  try {
+    results.push(...(await alertLateDonors(supabase)));
+  } catch (err) {
+    results.push({
+      requestId: 0,
+      waveNumber: 1,
+      donorsAlerted: 0,
+      lateMatch: true,
+      skipped: err instanceof Error ? err.message : "late_match_failed",
+    });
   }
 
   return results;
