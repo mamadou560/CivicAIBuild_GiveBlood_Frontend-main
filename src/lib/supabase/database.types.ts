@@ -601,6 +601,10 @@ export type Database = {
         Args: { p_donor_id: number; p_blood_type_code: string };
         Returns: undefined;
       };
+      donor_set_blood_type: {
+        Args: { p_blood_type_code: string };
+        Returns: undefined;
+      };
       is_active_hospital_staff: {
         Args: Record<string, never>;
         Returns: boolean;

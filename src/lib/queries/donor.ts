@@ -22,6 +22,7 @@ import {
   respondToDonorRequest,
   type DonorRequestDetail,
   updateDonorAvailability,
+  setDonorBloodType,
   updateDonorProfile,
 } from "@/lib/supabase/donor-queries";
 import { fetchBloodGroupStats } from "@/lib/supabase/blood-group-stats";
@@ -136,6 +137,19 @@ export function useBloodGroupStats(enabled = true) {
     queryFn: fetchBloodGroupStats,
     enabled,
     staleTime: 60_000,
+  });
+}
+
+export function useSetDonorBloodType() {
+  const { login } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: setDonorBloodType,
+    onSuccess: (updated) => {
+      login(updated);
+      queryClient.setQueryData(donorKeys.me, updated);
+    },
   });
 }
 

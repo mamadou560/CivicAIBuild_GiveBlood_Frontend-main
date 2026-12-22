@@ -159,6 +159,9 @@ export const messages = {
     bloodGroupPositive: "Positive",
     bloodGroupNegative: "Negative",
     bloodGroupUnknown: "Unknown",
+    bloodGroupUnknownBody:
+      "We don't know your blood group yet, so we can't match you to blood requests. Add it when you know it, or get tested at a donation centre.",
+    bloodGroupAddCta: "Add your blood group",
     availabilityTitle: "Available to donate",
     availabilityStatusLabel: "Availability Status",
     availabilityAvailable: "Available",
@@ -243,6 +246,16 @@ export const messages = {
     faqCta: "Frequently asked questions",
     editTitle: "Edit profile",
     editDescription: "Update your phone, city, or location.",
+    editDescriptionWithBlood: "Update your blood group, phone, city, or location.",
+    bloodTypeSection: "Blood group",
+    bloodTypePlaceholder: "Select your blood group",
+    bloodTypeHelper:
+      "Only choose a group you know from a test or donor card. A donation centre will confirm it.",
+    bloodTypeUnknownHint:
+      "Blood group unknown. Add it so we can match you to blood requests.",
+    bloodTypeLocked:
+      "Your blood group was confirmed by a donation centre. Ask the centre to change it.",
+    bloodTypeRequired: "Choose one of the eight blood groups.",
     phoneChangeNotice:
       "This number is for donation-centre contact. It is not used to sign in.",
     phoneSection: "Phone",
@@ -629,6 +642,7 @@ export const messages = {
       verifyBody: (name: string) =>
         `Confirm or correct the blood type for ${name}.`,
       verifyBloodTypeLabel: "Blood type",
+      verifyPickType: "Select the blood type from the test result.",
       verifyConfirm: "Confirm verification",
       verifyCancel: "Cancel",
       verifySuccess: "Donor verified.",

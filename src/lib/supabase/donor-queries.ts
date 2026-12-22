@@ -11,6 +11,7 @@ import { ApiError } from "@/lib/api/errors";
 import { messages } from "@/lib/i18n/messages";
 import { findCity } from "@/lib/constants/cities";
 import { haversineKm, roundDistanceKm } from "@/lib/geo/haversine";
+import type { BloodType } from "@/lib/constants/blood-types";
 import { createClient } from "@/lib/supabase/client";
 import {
   DONOR_SELECT,
@@ -323,6 +324,36 @@ export async function fetchDonations(): Promise<DonationRecord[]> {
   return (data ?? []).map((row) =>
     mapDonationRow(row as unknown as DonationRow),
   );
+}
+
+/**
+ * Record the signed-in donor's own blood group (e.g. after registering with
+ * "I don't know my blood type"). Refused once a centre has verified it.
+ */
+export async function setDonorBloodType(bloodType: BloodType): Promise<Donor> {
+  const supabase = createClient();
+  const { error } = await supabase.rpc("donor_set_blood_type", {
+    p_blood_type_code: bloodType,
+  });
+  if (error) {
+    if (error.message.includes("BLOOD_TYPE_VERIFIED")) {
+      throw new ApiError(409, {
+        code: "CONFLICT",
+        message: messages.profile.bloodTypeLocked,
+        details: { blood_type: [messages.profile.bloodTypeLocked] },
+      });
+    }
+    if (error.message.includes("VALIDATION_FAILED")) {
+      throw new ApiError(400, {
+        code: "VALIDATION_FAILED",
+        message: messages.profile.bloodTypeRequired,
+        details: { blood_type: [messages.profile.bloodTypeRequired] },
+      });
+    }
+    throw error;
+  }
+  const { donor } = await requireAuthenticatedDonor();
+  return donor;
 }
 
 export async function updateDonorProfile(

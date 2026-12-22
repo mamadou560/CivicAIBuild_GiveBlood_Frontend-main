@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Droplets, HelpCircle, History, MapPin, Phone, Settings } from "lucide-react";
 
 import { BloodTypeBadge, VerificationBadge } from "@/components/badges";
@@ -17,6 +18,8 @@ import { ProfileSignOutButton } from "./sign-out-button";
 
 export function ProfileView() {
   const { donor, status } = useAuth();
+  // Dashboard "Add your blood group" links here with ?edit=blood.
+  const openEditor = useSearchParams().get("edit") === "blood";
 
   if (status === "initializing" || (status === "authenticated" && !donor)) {
     return <ProfileSkeleton />;
@@ -64,7 +67,7 @@ export function ProfileView() {
         ))}
       </nav>
       <div className="flex flex-col gap-2 lg:col-start-1">
-        <EditProfileDialog donor={donor} />
+        <EditProfileDialog donor={donor} defaultOpen={openEditor} />
         <ProfileSignOutButton />
       </div>
       </div>
@@ -99,6 +102,11 @@ function ProfileHeader({ donor }: { donor: Donor }) {
           />
           <VerificationBadge verified={verified} />
         </div>
+        {(donor.blood_type ?? "unknown") === "unknown" && (
+          <p className="text-sm text-muted-foreground">
+            {messages.profile.bloodTypeUnknownHint}
+          </p>
+        )}
         {!verified && (
           <Link
             href="/centres"

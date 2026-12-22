@@ -61,7 +61,8 @@ export function HospitalDonorsDirectory() {
   const [page, setPage] = React.useState(1);
   const [verifyTarget, setVerifyTarget] =
     React.useState<StaffDonorListItem | null>(null);
-  const [verifyType, setVerifyType] = React.useState<BloodType>("O+");
+  // null until staff pick one: never pre-fill a group for an unknown donor.
+  const [verifyType, setVerifyType] = React.useState<BloodType | null>(null);
 
   React.useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -102,6 +103,7 @@ export function HospitalDonorsDirectory() {
   const verifyMutation = useMutation({
     mutationFn: async () => {
       if (!verifyTarget) throw new Error("No donor selected");
+      if (!verifyType) throw new Error("No blood type selected");
       await verifyStaffDonor(verifyTarget.id, verifyType);
     },
     onSuccess: async () => {
@@ -123,7 +125,7 @@ export function HospitalDonorsDirectory() {
   const openVerify = (donor: StaffDonorListItem) => {
     setVerifyTarget(donor);
     setVerifyType(
-      donor.blood_type === "unknown" ? "O+" : (donor.blood_type as BloodType),
+      donor.blood_type === "unknown" ? null : (donor.blood_type as BloodType),
     );
   };
 
@@ -417,6 +419,11 @@ export function HospitalDonorsDirectory() {
                 );
               })}
             </div>
+            {verifyType === null ? (
+              <p className="text-xs text-muted-foreground">
+                {messages.hospital.donors.verifyPickType}
+              </p>
+            ) : null}
           </fieldset>
 
           <DialogFooter className="border-border bg-card">
@@ -432,7 +439,7 @@ export function HospitalDonorsDirectory() {
             <Button
               type="button"
               className="h-11 w-full sm:w-auto"
-              disabled={verifyMutation.isPending}
+              disabled={verifyMutation.isPending || verifyType === null}
               onClick={() => verifyMutation.mutate()}
             >
               {verifyMutation.isPending ? (
