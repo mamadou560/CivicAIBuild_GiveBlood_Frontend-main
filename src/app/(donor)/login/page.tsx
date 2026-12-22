@@ -79,7 +79,9 @@ function LoginPageInner() {
         return;
       }
       login(nextDonor);
-      router.replace(redirectTo ?? "/dashboard");
+      // Full page load: donor pages were prefetched while signed out, and
+      // router.replace would reuse that cached redirect to /login.
+      window.location.replace(redirectTo ?? "/dashboard");
     } catch (error) {
       const uiError = toAuthUiError(error);
       if (uiError.code === "EMAIL_NOT_CONFIRMED") {

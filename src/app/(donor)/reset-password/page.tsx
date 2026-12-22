@@ -104,7 +104,9 @@ function ResetPasswordInner() {
       const donor = await bootstrapSession();
       if (donor) {
         login(donor);
-        router.replace("/dashboard");
+        // Full page load: donor pages were prefetched while signed out, and
+        // router.replace would reuse that cached redirect to /login.
+        window.location.replace("/dashboard");
       } else {
         router.replace("/register?complete=1");
       }

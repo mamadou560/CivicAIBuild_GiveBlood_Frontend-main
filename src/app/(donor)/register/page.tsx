@@ -209,7 +209,9 @@ function RegisterPageInner() {
           email: profileInput.email ?? session.user.email ?? null,
         });
         login(donor);
-        router.replace("/dashboard");
+        // Full page load: donor pages were prefetched while signed out, and
+        // router.replace would reuse that cached redirect to /login.
+        window.location.replace("/dashboard");
         return;
       }
 
@@ -239,7 +241,9 @@ function RegisterPageInner() {
         });
         clearPendingDonor();
         login(donor);
-        router.replace("/dashboard");
+        // Full page load: donor pages were prefetched while signed out, and
+        // router.replace would reuse that cached redirect to /login.
+        window.location.replace("/dashboard");
         return;
       }
 

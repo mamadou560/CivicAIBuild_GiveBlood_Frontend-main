@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Droplets, Loader2, MailWarning } from "lucide-react";
 
@@ -50,7 +50,6 @@ async function waitForConfirmedSession(attempts = 8) {
 }
 
 function VerifyEmailInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
 
@@ -84,12 +83,14 @@ function VerifyEmailInner() {
       try {
         const donor = await completePendingDonorProfile(session.user.id);
         if (isCancelled()) return;
+        // Full page load, not router.replace: Next prefetched the donor
+        // pages while signed out and would reuse that redirect to /login.
         if (donor) {
           login(donor);
-          router.replace("/dashboard");
+          window.location.replace("/dashboard");
           return;
         }
-        router.replace("/register?complete=1");
+        window.location.replace("/register?complete=1");
       } catch (error) {
         if (isCancelled()) return;
         const uiError = toAuthUiError(error);
@@ -98,7 +99,7 @@ function VerifyEmailInner() {
         setBanner(uiError.message);
       }
     },
-    [login, router],
+    [login],
   );
 
   React.useEffect(() => {
