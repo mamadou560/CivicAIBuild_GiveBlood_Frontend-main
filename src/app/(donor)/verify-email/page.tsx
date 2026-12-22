@@ -18,9 +18,13 @@ import {
 import { toAuthUiError } from "@/lib/supabase/auth-errors";
 import type { Session } from "@supabase/supabase-js";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CodeInput } from "@/components/ui/code-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+
+/** Must match Supabase Auth > Email > "Email OTP Length". */
+const CODE_LENGTH = 6;
 
 export default function VerifyEmailPage() {
   return (
@@ -131,10 +135,11 @@ function VerifyEmailInner() {
     };
   }, [status, errorKind, finish]);
 
-  const handleVerifyCode = async () => {
+  const handleVerifyCode = async (submitted: string = code) => {
+    if (checkingCode) return;
     const nextEmail = email.trim().toLowerCase();
-    const nextCode = code.replace(/\s+/g, "");
-    if (!nextEmail || !nextCode) {
+    const nextCode = submitted.replace(/\D/g, "");
+    if (!nextEmail || nextCode.length !== CODE_LENGTH) {
       setTone("error");
       setBanner(messages.auth.verifyCodeMissing);
       return;
@@ -145,12 +150,10 @@ function VerifyEmailInner() {
       await finish(session);
     } catch (error) {
       const uiError = toAuthUiError(error);
+      const badCode = uiError.code === "OTP_EXPIRED" || uiError.code === "OTP_INVALID";
+      if (badCode) setCode("");
       setTone("error");
-      setBanner(
-        uiError.code === "OTP_EXPIRED" || uiError.code === "OTP_INVALID"
-          ? messages.auth.verifyCodeInvalid
-          : uiError.message,
-      );
+      setBanner(badCode ? messages.auth.verifyCodeInvalid : uiError.message);
     } finally {
       setCheckingCode(false);
     }
@@ -237,18 +240,14 @@ function VerifyEmailInner() {
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="verify-code">{messages.auth.verifyCodeLabel}</Label>
-              <Input
+              <CodeInput
                 id="verify-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9 ]*"
-                maxLength={12}
-                aria-describedby="verify-code-helper"
-                className="h-11 text-lg tracking-[0.3em]"
+                length={CODE_LENGTH}
                 value={code}
-                onChange={(event) =>
-                  setCode(event.target.value.replace(/[^0-9 ]/g, ""))
-                }
+                onChange={setCode}
+                onComplete={(full) => void handleVerifyCode(full)}
+                disabled={checkingCode}
+                aria-describedby="verify-code-helper"
               />
               <p id="verify-code-helper" className="text-xs text-slate-500">
                 {messages.auth.verifyCodeHelper}

@@ -80,11 +80,11 @@ export const messages = {
     verifyEmailBody:
       "We sent you an email with a verification link and a code. Click the link, or type the code below.",
     verifyCodeLabel: "Verification code",
-    verifyCodeHelper: "The number code shown in the email.",
+    verifyCodeHelper: "Enter the 6-digit code from the email. You can paste it.",
     verifyCodeSubmit: "Verify",
     verifyCodeChecking: "Checking…",
     verifyCodeInvalid: "That code is wrong or has expired. Check the latest email, or send a new one.",
-    verifyCodeMissing: "Enter your email and the code from the email.",
+    verifyCodeMissing: "Enter your email and all 6 digits of the code.",
     spamTitle: "Can't find the email?",
     spamBody:
       "Look in your Spam or Junk folder for an email from GiveBlood. If it's there, mark it as \"Not spam\" so blood request alerts reach your inbox. Links in spam are switched off, but you can still type the code.",
